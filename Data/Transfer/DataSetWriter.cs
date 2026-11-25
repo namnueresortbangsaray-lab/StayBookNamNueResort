@@ -41,7 +41,8 @@ public static class DataSetWriter
             ["room_zones"] = await UpsertAsync(target, data.RoomZones, z => z.Id, cancellationToken),
             ["room_types"] = await UpsertAsync(target, data.RoomTypes, t => t.Id, cancellationToken),
             ["guests"] = await UpsertAsync(target, data.Guests, g => g.Id, cancellationToken),
-            ["stays"] = await UpsertAsync(target, data.Stays, s => s.Id, cancellationToken),
+            // One row per save: EF orders a batch by key, and the insertion order breaks ties between stays (StoreFunctions.RowId).
+            ["stays"] = await UpsertAsync(target, data.Stays, s => s.Id, cancellationToken, batchSize: 1),
             ["checkout_inspections"] = await UpsertAsync(target, data.CheckoutInspections, i => i.Id, cancellationToken),
             ["feedbacks"] = await UpsertAsync(target, data.Feedbacks, f => f.Id, cancellationToken),
             ["attachments"] = await UpsertAsync(target, data.Attachments, a => a.Id, cancellationToken),
@@ -69,12 +70,12 @@ public static class DataSetWriter
     ];
 
     /// <returns>The total number of rows in the target table afterwards.</returns>
-    private static async Task<int> UpsertAsync<T>(AppDbContext target, IReadOnlyList<T> rows, Func<T, Guid> key, CancellationToken cancellationToken)
+    private static async Task<int> UpsertAsync<T>(AppDbContext target, IReadOnlyList<T> rows, Func<T, Guid> key, CancellationToken cancellationToken, int batchSize = BatchSize)
         where T : class
     {
         var set = target.Set<T>();
         var existing = (await set.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken)).Select(key).ToHashSet();
-        foreach (var batch in rows.Chunk(BatchSize))
+        foreach (var batch in rows.Chunk(batchSize))
         {
             foreach (var row in batch)
             {

@@ -77,8 +77,18 @@ public static class ServiceCollectionExtensions
         services.AddSingleton(TimeProvider.System);
         var database = DatabaseSettings.FromConfiguration(configuration);
         services.AddSingleton(database);
-        services.AddDbContext<AppDbContext>((sp, options) =>
-            AppDbContextOptions.Configure(options, database.SqliteConnectionString, sp.GetRequiredService<TimeProvider>()));
+        if (database.Provider == DatabaseProvider.Postgres)
+        {
+            // Services depend on AppDbContext; on PostgreSQL that is a PostgresAppDbContext (its own migrations).
+            services.AddDbContext<AppDbContext, PostgresAppDbContext>((sp, options) =>
+                AppDbContextOptions.Configure(options, database.Provider, database.ConnectionString(), sp.GetRequiredService<TimeProvider>()));
+        }
+        else
+        {
+            services.AddDbContext<AppDbContext>((sp, options) =>
+                AppDbContextOptions.Configure(options, database.Provider, database.ConnectionString(), sp.GetRequiredService<TimeProvider>()));
+        }
+
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>();
 
         AddIdentity(services, auth);
@@ -147,6 +157,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<ICliCommand, SeedCommand>();
         services.AddScoped<ICliCommand, UserCreateCommand>();
         services.AddScoped<ICliCommand, DbBackupCommand>();
+        services.AddScoped<ICliCommand, DbTransferCommand>();
         services.AddScoped<ICliCommand, ImportPhpCommand>();
         return builder;
     }

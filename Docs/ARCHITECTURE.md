@@ -6,13 +6,13 @@ One ASP.NET Core project at the repository root (`StayBook.csproj`, assembly `St
 and one test project; `StayBook.sln` holds both.
 
 ```
-Context/        AppDbContext, entity configurations, value converters, interceptors, SQLite options, design-time factory
-Data/           Migrations (SQLite), Seed, Transfer (import writer), Legacy (v1 reader), Maintenance (backup)
+Context/        AppDbContext (+ PostgresAppDbContext), configurations, converters, interceptors, provider options, design-time factories
+Data/           Migrations (SQLite; Postgres/ for PostgreSQL), Seed, Transfer (import/transfer writer), Legacy (v1 reader), Maintenance (backup, export)
 Models/         Entities, Dtos, ViewModels
 Helpers/        Authorization, Cli, Extensions (DI and pipeline), Http, Identity, Middleware, Options, Storage, TagHelpers
 Controllers/    MVC + Api/V1          Services/   domain services, Validation, Errors
 Views/ Resources/ Scripts/ Styles/ build/ wwwroot/    Razor, .resx, front-end sources and output
-tests/StayBook.Tests   unit, data (SQLite), integration, baseline contract
+tests/StayBook.Tests   unit, data (SQLite + PostgreSQL), integration, baseline contract
 tests/baseline         recorded HTTP behaviour of v1, replay + compare scripts
 tests/smoke, tests/ui  curl/jq end-to-end test; axe-core and screenshot scripts
 Docs/  DESIGN.md       documentation; design system
@@ -54,15 +54,22 @@ endpoint, so they never trigger a login redirect.
 
 ## Data
 
-One EF Core model on SQLite (`Context/AppDbContextOptions`; PostgreSQL support was removed, D-28). Tables, columns,
-CHECK constraints and indexes keep the v1 schema. GUIDs are lowercase TEXT and timestamps UTC TEXT (`…+00:00`) via
-value converters.
+One EF Core model on SQLite or PostgreSQL/Supabase (`Database:Provider`, D-31; `Context/AppDbContextOptions` is the only
+place that picks the provider). On PostgreSQL the context is `PostgresAppDbContext`, a subclass whose only purpose is to
+keep its migrations (`Data/Migrations/Postgres`) apart from the SQLite ones (`Data/Migrations`) in the same assembly;
+services still depend on `AppDbContext`. Tables, columns, CHECK constraints and indexes keep the v1 schema. On SQLite
+GUIDs are lowercase TEXT and timestamps UTC TEXT (`…+00:00`) via value converters; on PostgreSQL they are native
+`uuid`/`timestamptz`/`date`/`boolean`, audit JSON is `jsonb`, text columns use the `C` collation (code-point order and
+ASCII-only `lower()`, as on SQLite), and every table has row level security on with no policies, so Supabase's Data API
+roles see nothing while the app (table owner) is unaffected. `db:transfer` copies all rows between the providers;
+`db:backup` on PostgreSQL exports into a SQLite file (`SqliteExport`). See `Docs/SUPABASE.md`.
 Interceptors set `created_at`/`updated_at` and SQLite pragmas (foreign keys, WAL, 5 s busy timeout). `deleted_at` is a
 global query filter; deletes are physical, as before. Search uses `lower(col) LIKE lower(@p)` (`StaySearchExtensions`).
 Stays are listed `check_in_date DESC, created_at DESC, rowid ASC` (snapshot, search, guest detail, CSV). `created_at`
 has second precision, so bookings saved in the same second tie; v1 returned those in insertion order, which the SQLite
-`rowid` reproduces. `SqliteFunctions.RowId(s.Id)` translates to the table's implicit `rowid` column (read-only, not in
-the model, no migration); guest summaries pick their first stay by `created_at, rowid` the same way. `VACUUM` may
+`rowid` reproduces. `StoreFunctions.RowId(s.Id)` translates to the table's implicit `rowid` column on SQLite (read-only,
+not in the model, no migration) and to the identity column `stays.rowid` on PostgreSQL (only in that model; transfers
+insert stays one at a time in rowid order, so the order carries over); guest summaries pick their first stay by `created_at, rowid` the same way. `VACUUM` may
 renumber rowids but keeps their order. Whether two bookings tie depends on timing, so `tests/baseline/compare.mjs`
 compares stays that share a check-in date as a set and checks the replay's own order against the rule.
 

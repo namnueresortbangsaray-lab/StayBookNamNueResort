@@ -1,4 +1,4 @@
-# Stay Book: ASP.NET Core on Kestrel with SQLite in named volumes.
+# Stay Book: ASP.NET Core on Kestrel; data in SQLite (named volume) or Supabase (Database__Provider, Docs/SUPABASE.md).
 #   cp .env.example .env && docker compose up -d --build   ->  http://localhost:8080
 # The project and volume names are those of v1, so an existing installation keeps its database and uploads.
 name: stay-book
@@ -48,7 +48,7 @@ services:
       storage-init:
         condition: service_completed_successfully
 
-  # Daily SQLite backup (VACUUM INTO, safe while the app runs) into the backups volume: one at start, then every
+  # Daily backup into the backups volume as a SQLite file (VACUUM INTO, or a full export when on Supabase): one at start, then every
   # BACKUP_INTERVAL_SECONDS (default 24 h); db:backup keeps the newest BACKUP_KEEP files. Copy that volume off this
   # machine as well (see README, Backup and restore).
   backup:

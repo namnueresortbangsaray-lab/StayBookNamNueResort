@@ -3,7 +3,7 @@
 Staff web app for the resort's guest logbook: room board, bookings, check-in/out with room inspection, guest history and
 lifetime stats, pricing, attachments, analytics, CSV export, roles and an audit trail. The UI is Thai.
 
-Built with ASP.NET Core MVC (.NET 10), EF Core with SQLite, ASP.NET Core Identity,
+Built with ASP.NET Core MVC (.NET 10), EF Core with SQLite or PostgreSQL/Supabase, ASP.NET Core Identity,
 Razor, Tailwind CSS and vanilla JavaScript, packaged for Docker.
 
 คู่มือผู้ใช้ภาษาไทย: [Docs/USAGE_TH.md](Docs/USAGE_TH.md)
@@ -34,7 +34,9 @@ Open <http://localhost:8080> and sign in with the seeded demo account:
 | `App__Timezone` | `Asia/Bangkok` | Display timezone ("today", default report month); data is stored in UTC |
 | `Database__AutoMigrate` | `true` | Apply EF Core migrations at startup |
 | `Database__Seed` | `true` | Create the demo admin and the five rooms when missing |
-| `ConnectionStrings__Sqlite` | `Data Source=/app/storage/database/staybook.db` | SQLite file (in the `staybook_database` volume) |
+| `Database__Provider` | `Sqlite` | `Sqlite` or `Postgres` (Supabase, see [Docs/SUPABASE.md](Docs/SUPABASE.md)) |
+| `ConnectionStrings__Sqlite` | `Data Source=/app/storage/database/staybook.db` | SQLite file (in the `staybook_database` volume); also the source of `db:transfer` |
+| `SUPABASE_DB_HOST`, `_PORT`, `_NAME`, `_USER`, `_PASSWORD`, `PGSQL_SSLMODE` | empty, `5432`, `postgres`, empty, empty, `Require` | PostgreSQL/Supabase connection (Session pooler); or `ConnectionStrings__Postgres` with the whole URI |
 | `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | demo values | Seeded administrator |
 | `Storage__Provider` | `Local` | File storage (`storage/uploads`, never public) |
 | `UPLOAD_MAX_BYTES` | `5242880` | Attachment limit (JPEG, PNG, WebP, PDF) |
@@ -43,7 +45,7 @@ Open <http://localhost:8080> and sign in with the seeded demo account:
 | `SESSION_LIFETIME` | `120` | Sign-in lifetime in minutes (sliding) |
 | `Auth__PasswordMinLength` | `10` | Minimum password length (no symbol or case rules) |
 | `Auth__SessionCheckSeconds` | `60` | How soon a password, role or status change signs out the user's other sessions |
-| `BACKUP_KEEP` | `7` | SQLite backups kept by `db:backup` |
+| `BACKUP_KEEP` | `7` | Backup files (SQLite format, on either provider) kept by `db:backup` |
 
 ## Make commands
 
@@ -54,13 +56,14 @@ Open <http://localhost:8080> and sign in with the seeded demo account:
 | `make dev` | `dotnet watch` + Tailwind watcher on <http://localhost:8082> |
 | `make migrate` / `make seed` | Apply migrations / seed |
 | `make user-create NAME_ARG="ชื่อ" EMAIL=a@b.c PASSWORD=... ROLE=front_desk` | Create a staff account (`admin`, `front_desk`, `housekeeping`) |
-| `make backup` | SQLite online backup into the `staybook_backups` volume |
+| `make backup` | Backup into the `staybook_backups` volume (SQLite file; a full export when running on PostgreSQL) |
+| `make transfer` | Copy the SQLite data into Supabase/PostgreSQL (`FLAGS=--dry-run` to preview) |
 | `make import-php` | Import an existing v1 installation (see below) |
 | `make test` / `make format-check` / `make smoke` | Tests, formatting, end-to-end smoke test |
-| `make migrations-add NAME=AddX` | Create a migration in `Data/Migrations` |
+| `make migrations-add NAME=AddX` | Create a migration in `Data/Migrations` and `Data/Migrations/Postgres` |
 
 Inside the container the CLI is `dotnet StayBook.dll <command>`:
-`migrate`, `seed`, `user:create`, `db:backup`,
+`migrate`, `seed`, `user:create`, `db:backup`, `db:transfer --from=sqlite --to=postgres [--truncate] [--dry-run]`,
 `import:php --sqlite=<file> [--uploads=<dir>] [--truncate] [--dry-run]`.
 
 ## Development without Docker
@@ -80,14 +83,16 @@ The code is one project at the repository root; see the layout in [Docs/ARCHITEC
 
 ### EF Core migrations
 
-Migrations live in `Data/Migrations` (`dotnet tool restore` installs `dotnet-ef`):
+Migrations live in `Data/Migrations` (SQLite) and `Data/Migrations/Postgres` (PostgreSQL); every model change needs
+both (`dotnet tool restore` installs `dotnet-ef`):
 
 ```bash
-dotnet ef migrations add <Name> --project StayBook.csproj --output-dir Data/Migrations
+dotnet ef migrations add <Name> --project StayBook.csproj --context AppDbContext --output-dir Data/Migrations
+dotnet ef migrations add <Name> --project StayBook.csproj --context PostgresAppDbContext --output-dir Data/Migrations/Postgres
 ```
 
-The app applies pending migrations on startup (`Database__AutoMigrate=true`) or with `make migrate`. A test fails if the
-model has changes without a migration.
+The app applies pending migrations on startup (`Database__AutoMigrate=true`) or with `make migrate`. A test per provider
+fails if the model has changes without a migration.
 
 ## Tests
 
@@ -95,7 +100,8 @@ model has changes without a migration.
 dotnet test StayBook.sln
 ```
 
-Runs unit tests, data tests on SQLite, `WebApplicationFactory` integration tests, and a contract test that replays the
+Runs unit tests, data tests on SQLite and on PostgreSQL 17 (Testcontainers, needs Docker; or set `STAYBOOK_TEST_POSTGRES`
+to an admin connection string), `WebApplicationFactory` integration tests, and a contract test that replays the
 recorded HTTP behaviour of v1 (`tests/baseline/`, needs Node).
 
 `tests/smoke/smoke-test.sh` (curl + jq) checks a running instance end to end.
@@ -104,12 +110,14 @@ recorded HTTP behaviour of v1 (`tests/baseline/`, needs Node).
 
 - The `backup` service makes one at start and then every 24 hours (`BACKUP_INTERVAL_SECONDS`) while the stack runs;
   `make backup` makes one now. Both write `stay-book-YYYYmmdd-HHMMSS.sqlite` into the `staybook_backups` volume, which keeps
-  the newest `BACKUP_KEEP` files (default 7).
+  the newest `BACKUP_KEEP` files (default 7). On PostgreSQL/Supabase the backup is a full export into the same SQLite
+  format (the free Supabase plan keeps no downloadable backups).
 - Copy backups off this machine regularly, for example:
   `docker run --rm -v stay-book_staybook_backups:/b:ro -v "$PWD/offsite:/out" alpine cp -r /b/. /out/`
 - Back up the `staybook_uploads` volume together with the database; files and rows belong together.
 - Restore: stop the stack, copy a backup over `/app/storage/database/staybook.db` in the `staybook_database` volume
-  (delete `staybook.db-wal`/`-shm`), start again.
+  (delete `staybook.db-wal`/`-shm`), start again. On Supabase restore with `db:transfer --from=sqlite --to=postgres
+  --truncate` from the backup file ([Docs/SUPABASE.md](Docs/SUPABASE.md)).
 - `staybook_keys` holds the Data Protection keys; losing it only signs everyone out.
 
 ## Upgrading an existing v1 installation
@@ -169,6 +177,6 @@ caching, forwarded headers) in front of the non-root Kestrel container. For a ho
 
 ## Documentation
 
-[API](Docs/API.md) · [Architecture](Docs/ARCHITECTURE.md) · [Deployment](Docs/DEPLOYMENT.md) · [Railway](Docs/RAILWAY.md) ·
+[API](Docs/API.md) · [Architecture](Docs/ARCHITECTURE.md) · [Deployment](Docs/DEPLOYMENT.md) · [Supabase](Docs/SUPABASE.md) · [Railway](Docs/RAILWAY.md) ·
 [Project knowledge](Docs/PROJECT_KNOWLEDGE.md) · [Migration plan and deviations](Docs/DOTNET_MIGRATION_PLAN.md) ·
 [Design system](DESIGN.md) · [UI audit and assumptions](Docs/design/UI_AUDIT.md)

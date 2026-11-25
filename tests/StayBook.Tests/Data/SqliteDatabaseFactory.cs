@@ -1,7 +1,11 @@
+using StayBook.Context;
+
 namespace StayBook.Tests.Data;
 
 public sealed class SqliteDatabaseFactory : IDatabaseFactory, IDisposable
 {
+    public DatabaseProvider Provider => DatabaseProvider.Sqlite;
+
     private readonly string directory = Directory.CreateTempSubdirectory("staybook-tests-").FullName;
 
     public Task<string> CreateDatabaseAsync() =>

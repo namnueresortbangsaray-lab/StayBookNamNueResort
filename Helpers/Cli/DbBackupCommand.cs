@@ -9,11 +9,11 @@ public sealed class DbBackupCommand(DatabaseSettings settings, IOptions<StorageO
 {
     public string Name => "db:backup";
 
-    public string Usage => "db:backup   (SQLite VACUUM INTO storage/backups, keeps BACKUP_KEEP files)";
+    public string Usage => "db:backup   (SQLite file in storage/backups: VACUUM INTO, or a full export on Postgres; keeps BACKUP_KEEP files)";
 
     public async Task<int> RunAsync(CliArguments arguments, TextWriter output, TextWriter error, CancellationToken cancellationToken)
     {
-        var path = await SqliteBackup.CreateAsync(settings.SqliteConnectionString, storage.Value.BackupsPath, backup.Value.Keep, time, cancellationToken);
+        var path = await SqliteBackup.CreateAsync(settings.Provider, settings.ConnectionString(), storage.Value.BackupsPath, backup.Value.Keep, time, cancellationToken);
         await output.WriteLineAsync(path);
         return 0;
     }

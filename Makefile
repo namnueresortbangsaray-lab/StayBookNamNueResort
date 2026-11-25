@@ -3,7 +3,7 @@ COMPOSE ?= docker compose
 CLI = $(COMPOSE) exec web dotnet StayBook.dll
 NAME ?= NewMigration
 
-.PHONY: up down logs shell prod-up dev migrate seed user-create backup import-php \
+.PHONY: up down logs shell prod-up dev migrate seed user-create backup import-php transfer \
         build assets test format format-check smoke migrations-add
 
 up:            ## Build and start (http://localhost:8080)
@@ -27,6 +27,8 @@ user-create:   ## make user-create NAME_ARG="..." EMAIL=... PASSWORD=... ROLE=fr
 	$(CLI) user:create --name="$(NAME_ARG)" --email=$(EMAIL) --password=$(PASSWORD) --role=$(or $(ROLE),front_desk)
 backup:
 	$(CLI) db:backup
+transfer:      ## Copy the SQLite data into Supabase/PostgreSQL (Docs/SUPABASE.md); FLAGS=--dry-run to preview
+	MSYS_NO_PATHCONV=1 $(COMPOSE) run --rm --no-deps web db:transfer --from=sqlite --to=postgres --truncate $(FLAGS)
 import-php:    ## Import the v1 database and uploads from the reused volumes
 	$(CLI) import:php --sqlite=/app/storage/database/stay_book.sqlite --uploads=/app/storage/uploads --truncate
 
@@ -43,5 +45,6 @@ format-check:
 smoke:
 	sh tests/smoke/smoke-test.sh
 
-migrations-add: ## make migrations-add NAME=AddSomething
-	dotnet ef migrations add $(NAME) --project StayBook.csproj --output-dir Data/Migrations
+migrations-add: ## make migrations-add NAME=AddSomething (SQLite and PostgreSQL sets)
+	dotnet ef migrations add $(NAME) --project StayBook.csproj --context AppDbContext --output-dir Data/Migrations
+	dotnet ef migrations add $(NAME) --project StayBook.csproj --context PostgresAppDbContext --output-dir Data/Migrations/Postgres

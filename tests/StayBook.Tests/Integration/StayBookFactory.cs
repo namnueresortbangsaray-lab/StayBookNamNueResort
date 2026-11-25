@@ -22,6 +22,7 @@ public class StayBookFactory : WebApplicationFactory<Program>
         var settings = new Dictionary<string, string>
         {
             ["ASPNETCORE_ENVIRONMENT"] = "Testing",
+            ["Database__Provider"] = "Sqlite",
             ["ConnectionStrings__Sqlite"] = $"Data Source={Path.Combine(Root, "staybook.db")};Pooling=False",
             ["Database__AutoMigrate"] = "true",
             ["Database__Seed"] = "true",

@@ -37,6 +37,14 @@ server block with your certificates to `nginx/default.conf`. Cookies follow the 
 
 The keys are stored unencrypted on the volume; restrict host access to it. Back up `database` and `uploads` together.
 
+## Database: SQLite or Supabase
+
+`Database__Provider=Sqlite` (default) keeps the data in `staybook_database`. With `Database__Provider=Postgres` the
+rows live in Supabase (or any PostgreSQL 15+) and the container needs outbound internet to the Supabase Session pooler
+(`aws-…pooler.supabase.com:5432`, IPv4). Uploads, ID card photos, logs and keys stay in the volumes either way.
+Switching, moving the data (`make transfer`), row level security and rollback: [SUPABASE.md](SUPABASE.md). The `backup`
+service keeps working on PostgreSQL: it exports every row into a SQLite file in `staybook_backups`.
+
 ## Updating
 
 ```bash

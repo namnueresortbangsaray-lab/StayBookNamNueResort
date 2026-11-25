@@ -38,12 +38,12 @@ public sealed record DataSet(
     {
     }
 
-    /// <summary>All tables but users. With <c>v1Schema</c>, stays are read without columns added after v1 (<c>booking_channel</c>).</summary>
+    /// <summary>All tables but users. With <c>v1Schema</c>, stays are read without columns added after v1 (<c>booking_channel</c>). Stays come in insertion order (<see cref="StoreFunctions.RowId"/>), so the target keeps their tie order.</summary>
     public static async Task<DataSet> ReadRestAsync(AppDbContext db, CancellationToken cancellationToken, bool v1Schema = false) => new(
         [],
         await db.Rooms.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken),
         await db.Guests.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken),
-        v1Schema ? await ReadV1StaysAsync(db, cancellationToken) : await db.Stays.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken),
+        v1Schema ? await ReadV1StaysAsync(db, cancellationToken) : await db.Stays.IgnoreQueryFilters().AsNoTracking().OrderBy(s => StoreFunctions.RowId(s.Id)).ToListAsync(cancellationToken),
         await db.CheckoutInspections.AsNoTracking().ToListAsync(cancellationToken),
         await db.Feedbacks.AsNoTracking().ToListAsync(cancellationToken),
         await db.Attachments.AsNoTracking().ToListAsync(cancellationToken),
@@ -52,6 +52,7 @@ public sealed record DataSet(
     private static Task<List<Stay>> ReadV1StaysAsync(AppDbContext db, CancellationToken cancellationToken) => db.Stays
         .IgnoreQueryFilters()
         .AsNoTracking()
+        .OrderBy(s => StoreFunctions.RowId(s.Id))
         .Select(s => new Stay
         {
             Id = s.Id,

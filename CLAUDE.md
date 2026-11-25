@@ -8,7 +8,7 @@ Knowledge: @Docs/ARCHITECTURE.md · @Docs/API.md · @Docs/DOTNET_MIGRATION_PLAN.
 "v1" = the previous implementation (git tag `php-original`).
 
 ## Stack
-ASP.NET Core MVC .NET 10, C# 13, EF Core 10 with SQLite only (PostgreSQL removed, D-28), Identity cookie auth with a
+ASP.NET Core MVC .NET 10, C# 13, EF Core 10 on SQLite or PostgreSQL/Supabase (`Database:Provider`, D-31), Identity cookie auth with a
 custom user store, Razor, Tailwind CLI + esbuild, vanilla JS modules, Serilog, xUnit, Docker (Kestrel; Nginx in prod).
 Display TZ Asia/Bangkok, store UTC.
 
@@ -20,27 +20,32 @@ One project, `StayBook.csproj` at the repository root (namespaces `StayBook.<Fol
 
 | Path | Contents |
 |---|---|
-| `Context/` | `AppDbContext`, `Configurations/`, `Conversions/`, `Interceptors/`, SQLite options/settings, `DbErrors`, search, design-time factory |
-| `Data/` | `Migrations/` (EF, SQLite), `Seed/`, `Transfer/` (import writer), `Legacy/` (v1 reader), `Maintenance/` (backup) |
+| `Context/` | `AppDbContext` (+ `PostgresAppDbContext`), `Configurations/`, `Conversions/`, `Interceptors/`, provider options/settings, `DbErrors`, `StoreFunctions`, search, design-time factories |
+| `Data/` | `Migrations/` (EF, SQLite) + `Migrations/Postgres/`, `Seed/`, `Transfer/` (import/transfer writer), `Legacy/` (v1 reader), `Maintenance/` (backup, SQLite export) |
 | `Models/` | `Entities/`, `Dtos/`, `ViewModels/` |
 | `Helpers/` | `Authorization/`, `Cli/`, `Extensions/` (DI, pipeline), `Http/`, `Identity/`, `Middleware/`, `Options/`, `Storage/`, `TagHelpers/` |
 | `Controllers/` (+ `Api/V1`), `Services/` (+ `Validation`, `Errors`), `Views/`, `Resources/` (.resx) | MVC and domain services |
 | `Scripts/`, `Styles/`, `build/`, `build.mjs`, `package.json`, `wwwroot/` | Front end (built into `wwwroot/css`, `js`, `fonts`, `icons.svg`, git-ignored) |
-| `tests/StayBook.Tests` | `Unit/`, `Data/` (SQLite), `Integration/` (WAF + baseline contract); `tests/baseline`, `tests/smoke`, `tests/ui` |
-| `Docs/`, `DESIGN.md` | Architecture, API, deployment, Railway, migration history; design system |
+| `tests/StayBook.Tests` | `Unit/`, `Data/` (SQLite + PostgreSQL via Testcontainers), `Integration/` (WAF + baseline contract, SQLite); `tests/baseline`, `tests/smoke`, `tests/ui` |
+| `Docs/`, `DESIGN.md` | Architecture, API, deployment, Supabase, Railway, migration history; design system |
 | `Dockerfile`, `nginx/`, `docker-compose*.yml`, `railway.json` | Images and hosting; dev/prod compose |
 
 ## Commands
 - Run: `cp .env.example .env && docker compose up -d --build` → http://localhost:8080 (admin@staybook.local / ChangeMe123!)
 - Local: `npm ci && npm run build && dotnet run --project StayBook.csproj`
 - Build/format/test: `dotnet build StayBook.sln -c Release` · `dotnet format StayBook.sln --verify-no-changes` · `dotnet test StayBook.sln` (needs Node for the contract test)
-- Migrations: `make migrations-add NAME=X` (= `dotnet ef migrations add X --project StayBook.csproj --output-dir Data/Migrations`)
-- CLI (in container): `dotnet StayBook.dll migrate|seed|user:create|db:backup|import:php`; Makefile wraps them
+- Migrations: `make migrations-add NAME=X` (= `dotnet ef migrations add X` twice: `--context AppDbContext --output-dir Data/Migrations`
+  and `--context PostgresAppDbContext --output-dir Data/Migrations/Postgres`)
+- CLI (in container): `dotnet StayBook.dll migrate|seed|user:create|db:backup|db:transfer|import:php`; Makefile wraps them
+- Supabase: `Docs/SUPABASE.md`; `make transfer` copies SQLite → PostgreSQL (`db:transfer --from=sqlite --to=postgres --truncate`)
 - Baseline replay: `BASE_URL=http://localhost:8080 BASELINE_OUT=replay node tests/baseline/capture.mjs && node tests/baseline/compare.mjs`
 
 ## Hard rules
 - Controllers thin; only `Context/`, `Data/` and `Services/` touch `AppDbContext`; no repository wrapper.
-- SQLite only (D-28): no provider switch; `Database:Provider` other than `sqlite` fails at start-up.
+- Two providers (D-31, reverses D-28): `Database:Provider` = `sqlite` or `postgres`; only `Context/` (options, model
+  differences in `AppDbContext`) and DI branch on it. Services take `AppDbContext`; on PostgreSQL it is a
+  `PostgresAppDbContext` (own migrations). Every PostgreSQL table gets RLS enabled with no policies in its migration;
+  never use Supabase's service-role or anon keys. Supabase credentials only in `.env`, never typed by an agent.
 - Namespaces follow folders (`StayBook.Helpers.Storage` in `Helpers/Storage/`); new code goes into the matching folder.
 - Parameterized queries only; never `Html.Raw` on user data; scripts only with the CSP nonce; uploads never under `wwwroot`.
 - API contract (paths, statuses, Thai messages, snake_case JSON and field order, envelope) must keep matching `tests/baseline/`;
@@ -55,19 +60,26 @@ One project, `StayBook.csproj` at the repository root (namespaces `StayBook.<Fol
   (D-30, `GuestFeedbackService`, public `/feedback/{token}`): keep that page free of guest names and phones, keep
   `[AllowAnonymous]` only on `GuestFeedbackController`, and never add a staff endpoint that writes `feedbacks`.
 - `TreatWarningsAsErrors`, code style enforced in build, `dotnet format` clean. One type per file, file-scoped namespaces.
-- Every model change needs a migration in `Data/Migrations` (a test fails otherwise); never rename existing migration ids.
+- Every model change needs a migration in `Data/Migrations` and `Data/Migrations/Postgres` (a test per provider fails
+  otherwise); never rename existing migration ids.
 - Rooms store zone/type names; `room_zones` / `room_types` only define the choices. Keep them in step through
   `RoomCategoryService` (rename cascades, delete guard) and `RoomCategorySync`, never by editing rooms or lists alone.
 - Never commit secrets, `.env`, SQLite files, uploads.
 
 ## Gotchas
 - EF SQLite stores `Guid` uppercase by default → `LowercaseGuidConverter`; timestamps are TEXT `yyyy-MM-ddTHH:mm:ss+00:00` (`UtcTimestampConverter`).
+  PostgreSQL uses native uuid/timestamptz/date/boolean, `jsonb` audit JSON, `C` collation on text (same sort as SQLite)
+  and an identity column `stays.rowid` in place of SQLite's implicit rowid (`StoreFunctions.RowId`).
+- Supabase: use the Session pooler (IPv4, `postgres.<ref>` user); the direct host is IPv6-only and Docker cannot reach it.
+  Run `db:transfer --truncate` before the app first starts on an empty Supabase, or the seeder's demo rows conflict.
 - Input coercion is deliberately loose (`Coerce`, `RequestInput`): `"650.50"`, `"on"`, `(int)"3x"`; don't swap in strict model binding.
 - Antiforgery tokens are user-bound: re-read the `csrf-token` meta after sign-in. Forms with a literal `action` need `asp-antiforgery="true"`.
 - Config is read while building services, so integration tests pass settings via environment variables (one test collection).
 - Git on Windows ignores case: ignore rules must be anchored (`/storage/`); an unanchored `storage/` hid `Helpers/Storage`
   from git until 2026-11-18. Check new folders with `git check-ignore -v <path>`.
 - Git Bash rewrites `/app/...` paths in `docker compose exec` args: prefix with `MSYS_NO_PATHCONV=1`.
+- The image entrypoint is `dotnet StayBook.dll`: `docker compose run web db:transfer …` (not `run web dotnet StayBook.dll …`,
+  which starts a second web app); `exec web dotnet StayBook.dll …` is right for a running container.
 - Volumes from v1 belong to uid 82; `storage-init` chowns them for uid 1654 on every start.
 
 ## UI / Design system
@@ -103,8 +115,11 @@ Font Prompt (branch `font-prompt`, 2026-11-01). Booking channels (branch `bookin
 to `StayDto`, added to `ADDED_KEYS` in `tests/baseline/compare.mjs` and left out of `DataSet.ReadV1StaysAsync`.
 Restructure (2026-11-18): one `StayBook` project at the root (layout above), PostgreSQL/Supabase removed (D-28),
 Railway config (`railway.json`, `Docs/RAILWAY.md`); 105 tests green.
-Stay order (2026-11-18): ties on `check_in_date, created_at` break by SQLite `rowid` (`SqliteFunctions.RowId`).
+Stay order (2026-11-18): ties on `check_in_date, created_at` break by insertion order (`StoreFunctions.RowId`).
 Guest feedback (2026-11-18, D-30): link + QR per checked-out booking, public form, reports card; 111 tests green. Repo: github.com/namnueresortbangsaray-lab/StayBookNamNueResort.
+Supabase (2026-11-25, D-31): PostgreSQL provider back; the live stack on port 8080 runs on the resort's Supabase project
+(Session pooler, ap-northeast-1) with all v1/SQLite data moved by `db:transfer`; SQLite file kept untouched for rollback;
+149 tests green on SQLite + PostgreSQL. The database password was once pasted into a chat: reset it in Supabase.
 
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.

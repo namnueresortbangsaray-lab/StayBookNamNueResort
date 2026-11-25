@@ -46,7 +46,7 @@ public sealed class TestServices : IAsyncDisposable
     public static async Task<TestServices> CreateAsync(IDatabaseFactory factory)
     {
         var connectionString = await factory.CreateDatabaseAsync();
-        var db = new AppDbContext(AppDbContextOptions.Create(connectionString, TimeProvider.System));
+        var db = AppDbContextOptions.CreateContext(factory.Provider, connectionString, TimeProvider.System);
         await db.Database.MigrateAsync();
         await new DatabaseSeeder(db, new LegacyBcryptPasswordHasher()).SeedAsync("admin@staybook.local", "ChangeMe123!");
         var admin = await db.Users.SingleAsync();

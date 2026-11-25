@@ -49,6 +49,10 @@ Pushes to `main` redeploy automatically; the volume keeps the data.
 ## Notes
 
 - One instance only: SQLite and a Railway volume do not support replicas.
+- With the data in Supabase instead (D-31), add `Database__Provider=Postgres` and the `SUPABASE_DB_*` variables (or
+  `ConnectionStrings__Postgres`) from [SUPABASE.md](SUPABASE.md) to the Railway variables. Keep the volume: uploads,
+  ID card photos and the Data Protection keys (which seal the guest feedback links) still live there. Never point a
+  public trial with sample data at the resort's real Supabase project.
 - The `backup` service of `docker-compose.yml` does not run here; use Railway's volume backups or download the database
   (`/app/storage/database/staybook.db`) from time to time.
 - To start the trial over: delete and re-create the volume (or the service).

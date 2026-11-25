@@ -1,13 +1,28 @@
 using System.Linq.Expressions;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using StayBook.Context.Conversions;
 using StayBook.Models.Entities;
 
 namespace StayBook.Context;
 
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(options)
+/// <summary>
+/// The application's EF Core context. On SQLite it is used as is; on PostgreSQL through
+/// <see cref="PostgresAppDbContext"/>, which builds the same model with native column types.
+/// </summary>
+public class AppDbContext : DbContext
 {
+    public AppDbContext(DbContextOptions<AppDbContext> options)
+        : base(options)
+    {
+    }
+
+    protected AppDbContext(DbContextOptions options)
+        : base(options)
+    {
+    }
+
     public DbSet<AppUser> Users => Set<AppUser>();
     public DbSet<Room> Rooms => Set<Room>();
     public DbSet<RoomZone> RoomZones => Set<RoomZone>();
@@ -22,8 +37,9 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        var postgres = Database.IsNpgsql();
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
-        SqliteFunctions.Register(modelBuilder);
+        StoreFunctions.Register(modelBuilder, postgres ? "bigint" : "INTEGER");
 
         foreach (var entity in modelBuilder.Model.GetEntityTypes())
         {
@@ -31,7 +47,16 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
             {
                 property.SetColumnName(ToSnakeCase(property.Name));
                 var type = Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
-                if (type == typeof(Guid))
+                if (postgres)
+                {
+                    // Byte order like SQLite's BINARY collation: the same sort order (v1 parity for Thai names,
+                    // whose leading vowels a language collation would skip), and lower() folds ASCII only, as on SQLite.
+                    if (type == typeof(string))
+                    {
+                        property.SetCollation("C");
+                    }
+                }
+                else if (type == typeof(Guid))
                 {
                     property.SetValueConverter(new LowercaseGuidConverter());
                 }
@@ -49,6 +74,19 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options) : DbCon
                     Expression.Constant(null, typeof(DateTimeOffset?)));
                 modelBuilder.Entity(entity.ClrType).HasQueryFilter(Expression.Lambda(notDeleted, row));
             }
+        }
+
+        if (postgres)
+        {
+            // uuid, timestamptz, date and boolean are native; the audit JSON is jsonb, as in the v1 PostgreSQL schema.
+            modelBuilder.Entity<AuditLog>().Property(a => a.BeforeJson).HasColumnType("jsonb").UseCollation(null);
+            modelBuilder.Entity<AuditLog>().Property(a => a.AfterJson).HasColumnType("jsonb").UseCollation(null);
+
+            // SQLite's implicit rowid as an explicit identity column (see StoreFunctions.RowId): set by the database
+            // on insert, never written by EF and not part of any DTO.
+            var rowId = modelBuilder.Entity<Stay>().Property<long>("RowId").HasColumnName("rowid").ValueGeneratedOnAdd().UseIdentityAlwaysColumn();
+            rowId.Metadata.SetBeforeSaveBehavior(PropertySaveBehavior.Ignore);
+            rowId.Metadata.SetAfterSaveBehavior(PropertySaveBehavior.Ignore);
         }
     }
 
