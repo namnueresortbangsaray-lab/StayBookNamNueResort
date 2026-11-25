@@ -160,7 +160,7 @@ BASE_URL=http://localhost:8080 node tests/ui/screenshots.mjs Docs/design/after-s
 ## Production
 
 See [Docs/DEPLOYMENT.md](Docs/DEPLOYMENT.md): `make prod-up` runs Nginx (gzip, security headers, upload limit, asset
-caching, forwarded headers) in front of the non-root Kestrel container. For a hosted trial on Railway see [Docs/RAILWAY.md](Docs/RAILWAY.md).
+caching, forwarded headers) in front of the non-root Kestrel container. For hosting on Railway (with Supabase, or a trial on SQLite) see [Docs/RAILWAY.md](Docs/RAILWAY.md).
 
 ## Troubleshooting
 
