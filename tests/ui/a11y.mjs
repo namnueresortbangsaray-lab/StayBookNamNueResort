@@ -1,5 +1,5 @@
 // Accessibility and responsive checks against a running instance. Exits 1 on any failure.
-// 1. axe-core on every screen and dialog in light and dark at phone, iPad and desktop widths (serious/critical fail).
+// 1. axe-core on every screen and dialog (and the receipt page) in light and dark at phone, iPad and desktop widths (serious/critical fail).
 // 2. Responsive sweep at phone, split-view, iPad and desktop widths: no horizontal page scroll; on touch widths
 //    every control is at least 44x44px and inputs use 16px text (iOS zooms below that).
 // Usage: BASE_URL=http://localhost:8097 node a11y.mjs
@@ -165,6 +165,8 @@ for (const theme of ['light', 'dark']) {
     await axe(page, label('command-palette'), '#command-dialog');
     await page.keyboard.press('Escape');
     await guestFeedbackPages(page, name => axe(page, label(name)));
+    await page.goto(`${base}/receipt`);
+    await axe(page, label('receipt'));
     await page.goto(`${base}/does-not-exist`);
     await axe(page, label('error-404'));
     await page.context().close();
@@ -196,6 +198,8 @@ for (const width of [390, 507, 640, 678, 768, 1024, 1180, 1440]) {
   }
   await closeAll(page);
   await guestFeedbackPages(page, name => sweep(page, `${width}/${name}`, touch));
+  await page.goto(`${base}/receipt`);
+  await sweep(page, `${width}/receipt`, touch);
   await page.context().close();
 }
 await browser.close();

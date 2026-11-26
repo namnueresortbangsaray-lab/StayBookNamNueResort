@@ -133,6 +133,7 @@ and disabled styles.
 | Field | `.label` (+ `.req`), `.field`, `.hint`, `.field-error` (filled from `[data-field-error]`), `.form-grid`, `.form-section` | Labels above inputs; errors with icon, linked by `aria-describedby` |
 | Checkbox / switch | `.check-row` + `.form-checkbox` (or `.form-radio`), `.switch` | `.fieldset-invalid` marks a fieldset with an error |
 | Rating scale | `fieldset` > `.rating` > `label.rating-option` (visually hidden radio + number + `sr-only` "n จาก 5"), `.rating-scale` | Guest feedback page (`/feedback/{token}`, `.guest-shell` + `.guest-card`); works without JavaScript |
+| Receipt sheet | `.receipt-frame` > `.receipt-sheet` > `.rc-copy` > `.rc-line` (`--y`, `--x1`, `--x2` in pt) with `b` labels and `.rc-fill` > `.rc-value[data-receipt]` | `/receipt`: the resort's Word receipt rebuilt at its measured positions in `Receipt Sarabun` (Sarabun sized like TH SarabunPSK); scaled to fit on screen, printed edge to edge on A4 (`@page receipt`), paper-white in both themes |
 | Segmented control | `.segmented` + `.segmented-item[aria-pressed]` | Booking view, report range, theme on login |
 | Tabs | `.tabs` + `.tab[role=tab]`; `selectTab()` | Arrow keys, Home/End |
 | Pill / chip | `.pill.tone-*` (status: icon + text); `.chip[aria-pressed]` in `.chip-row` (filters with counts) | |

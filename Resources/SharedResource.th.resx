@@ -1551,4 +1551,166 @@
   <data name="ui.reports.feedback_empty" xml:space="preserve">
     <value>ยังไม่มีลูกค้าตอบแบบประเมินสำหรับช่วงนี้ ส่งลิงก์ได้จากเมนูของ Booking ที่เช็กเอาต์แล้ว</value>
   </data>
+  <data name="ui.receipt.paper.address" xml:space="preserve">
+    <value>192/1 หมู่ 3 ต. บางเสร่ อ. สัตหีบ จ.ชลบุรี 20250</value>
+  </data>
+  <data name="ui.receipt.paper.phone" xml:space="preserve">
+    <value>โทร.089-7491101  094-5296712</value>
+  </data>
+  <data name="ui.receipt.paper.bill_no" xml:space="preserve">
+    <value>เลขที่</value>
+  </data>
+  <data name="ui.receipt.paper.bill_no_en" xml:space="preserve">
+    <value>Bill no.</value>
+  </data>
+  <data name="ui.receipt.paper.title" xml:space="preserve">
+    <value>ใบเสร็จรับเงิน</value>
+  </data>
+  <data name="ui.receipt.paper.title_en" xml:space="preserve">
+    <value>Official Receipt</value>
+  </data>
+  <data name="ui.receipt.paper.date" xml:space="preserve">
+    <value>วันที่</value>
+  </data>
+  <data name="ui.receipt.paper.date_en" xml:space="preserve">
+    <value>Date.</value>
+  </data>
+  <data name="ui.receipt.paper.received_from" xml:space="preserve">
+    <value>ได้รับเงินจาก</value>
+  </data>
+  <data name="ui.receipt.paper.received_from_en" xml:space="preserve">
+    <value>Received from.</value>
+  </data>
+  <data name="ui.receipt.paper.address_label" xml:space="preserve">
+    <value>ที่อยู่</value>
+  </data>
+  <data name="ui.receipt.paper.address_label_en" xml:space="preserve">
+    <value>Address.</value>
+  </data>
+  <data name="ui.receipt.paper.pay_for" xml:space="preserve">
+    <value>เพื่อชำระค่า</value>
+  </data>
+  <data name="ui.receipt.paper.pay_for_en" xml:space="preserve">
+    <value>In order to pay for.</value>
+  </data>
+  <data name="ui.receipt.paper.tax_id" xml:space="preserve">
+    <value>เลขประจำตัวผู้เสียภาษี</value>
+  </data>
+  <data name="ui.receipt.paper.tax_id_en" xml:space="preserve">
+    <value>Tax id.</value>
+  </data>
+  <data name="ui.receipt.paper.sum" xml:space="preserve">
+    <value>เป็นจำนวนเงิน</value>
+  </data>
+  <data name="ui.receipt.paper.sum_en" xml:space="preserve">
+    <value>The sum of bath.</value>
+  </data>
+  <data name="ui.receipt.paper.from" xml:space="preserve">
+    <value>เริ่มตั้งแต่</value>
+  </data>
+  <data name="ui.receipt.paper.from_en" xml:space="preserve">
+    <value>Commencing from.</value>
+  </data>
+  <data name="ui.receipt.paper.to" xml:space="preserve">
+    <value>ถึง</value>
+  </data>
+  <data name="ui.receipt.paper.to_en" xml:space="preserve">
+    <value>To.</value>
+  </data>
+  <data name="ui.receipt.paper.baht" xml:space="preserve">
+    <value>บาท</value>
+  </data>
+  <data name="ui.receipt.paper.baht_en" xml:space="preserve">
+    <value>Bath.</value>
+  </data>
+  <data name="ui.receipt.paper.collector" xml:space="preserve">
+    <value>ผู้รับเงิน</value>
+  </data>
+  <data name="ui.receipt.paper.collector_en" xml:space="preserve">
+    <value>Collector.</value>
+  </data>
+  <data name="ui.receipt.page_title" xml:space="preserve">
+    <value>ใบเสร็จรับเงิน</value>
+  </data>
+  <data name="ui.receipt.action" xml:space="preserve">
+    <value>ออกใบเสร็จรับเงิน</value>
+  </data>
+  <data name="ui.receipt.intro" xml:space="preserve">
+    <value>กรอกข้อมูลในฟอร์ม ตัวอย่างใบเสร็จจะเปลี่ยนตามทันที แล้วกดพิมพ์ ระบบไม่บันทึกใบเสร็จไว้</value>
+  </data>
+  <data name="ui.receipt.from_booking" xml:space="preserve">
+    <value>กรอกจาก Booking ของ {guest} · ห้อง {room} แก้ไขได้ทุกช่อง</value>
+  </data>
+  <data name="ui.receipt.back" xml:space="preserve">
+    <value>กลับหน้าหลัก</value>
+  </data>
+  <data name="ui.receipt.print" xml:space="preserve">
+    <value>พิมพ์ใบเสร็จ</value>
+  </data>
+  <data name="ui.receipt.clear" xml:space="preserve">
+    <value>ล้างข้อมูล</value>
+  </data>
+  <data name="ui.receipt.two_copies" xml:space="preserve">
+    <value>พิมพ์ 2 ฉบับบน A4 แผ่นเดียว (บนและล่าง)</value>
+  </data>
+  <data name="ui.receipt.two_copies_hint" xml:space="preserve">
+    <value>ไม่เลือก: พิมพ์ฉบับเดียวที่ครึ่งบนของกระดาษ</value>
+  </data>
+  <data name="ui.receipt.preview" xml:space="preserve">
+    <value>ตัวอย่างก่อนพิมพ์</value>
+  </data>
+  <data name="ui.receipt.section_customer" xml:space="preserve">
+    <value>ลูกค้า</value>
+  </data>
+  <data name="ui.receipt.section_payment" xml:space="preserve">
+    <value>การชำระเงิน</value>
+  </data>
+  <data name="ui.receipt.field.bill_no" xml:space="preserve">
+    <value>เลขที่ใบเสร็จ</value>
+  </data>
+  <data name="ui.receipt.field.date" xml:space="preserve">
+    <value>วันที่</value>
+  </data>
+  <data name="ui.receipt.field.received_from" xml:space="preserve">
+    <value>ได้รับเงินจาก</value>
+  </data>
+  <data name="ui.receipt.field.received_from_hint" xml:space="preserve">
+    <value>ชื่อบริษัทหรือชื่อลูกค้า</value>
+  </data>
+  <data name="ui.receipt.field.address" xml:space="preserve">
+    <value>ที่อยู่</value>
+  </data>
+  <data name="ui.receipt.field.pay_for" xml:space="preserve">
+    <value>เพื่อชำระค่า</value>
+  </data>
+  <data name="ui.receipt.field.tax_id" xml:space="preserve">
+    <value>เลขประจำตัวผู้เสียภาษี</value>
+  </data>
+  <data name="ui.receipt.field.tax_id_hint" xml:space="preserve">
+    <value>ของบริษัทลูกค้า 13 หลัก</value>
+  </data>
+  <data name="ui.receipt.field.amount" xml:space="preserve">
+    <value>จำนวนเงิน (บาท)</value>
+  </data>
+  <data name="ui.receipt.field.amount_words" xml:space="preserve">
+    <value>จำนวนเงินเป็นตัวอักษร</value>
+  </data>
+  <data name="ui.receipt.field.amount_words_hint" xml:space="preserve">
+    <value>เขียนให้จากจำนวนเงิน แก้ไขได้</value>
+  </data>
+  <data name="ui.receipt.field.from" xml:space="preserve">
+    <value>เริ่มตั้งแต่</value>
+  </data>
+  <data name="ui.receipt.field.to" xml:space="preserve">
+    <value>ถึง</value>
+  </data>
+  <data name="ui.receipt.field.collector" xml:space="preserve">
+    <value>ผู้รับเงิน</value>
+  </data>
+  <data name="ui.receipt.field.collector_hint" xml:space="preserve">
+    <value>เว้นว่างไว้เพื่อเซ็นชื่อด้วยมือ</value>
+  </data>
+  <data name="ui.receipt.pay_for_room" xml:space="preserve">
+    <value>ค่าห้องพัก ห้อง {room} จำนวน {n} คืน</value>
+  </data>
 </root>

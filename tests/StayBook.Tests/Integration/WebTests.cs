@@ -402,4 +402,50 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
         Assert.Equal("วิวสวย", summary.GetProperty("items")[0].GetProperty("comment").GetString());
         Assert.True((await Browser.EnvelopeAsync(await admin.GetAsync($"/api/v1/stays/{stayId}/feedback-link"))).GetProperty("data").GetProperty("submitted").GetBoolean());
     }
+
+    [Fact]
+    public async Task ReceiptPageIsFilledFromTheBookingForStaffWhoBook()
+    {
+        using var anonymous = app.CreateBrowser();
+        var redirect = await anonymous.GetAsync("/receipt");
+        Assert.Equal(HttpStatusCode.Redirect, redirect.StatusCode);
+        Assert.StartsWith("/login", redirect.Headers.Location?.OriginalString, StringComparison.Ordinal);
+
+        using var admin = app.CreateBrowser();
+        var token = await Browser.SignInAsync(admin, StayBookFactory.AdminEmail, StayBookFactory.AdminPassword);
+        var roomId = await app.QueryAsync(db => db.Rooms.OrderBy(r => r.SortOrder).Select(r => r.Id).Skip(3).FirstAsync());
+        var roomName = await app.QueryAsync(db => db.Rooms.Where(r => r.Id == roomId).Select(r => r.Name).FirstAsync());
+        var created = await Browser.SendJsonAsync(admin, HttpMethod.Post, "/api/v1/stays", new
+        {
+            guest_name = "บริษัท ใบเสร็จ จำกัด",
+            phone = "0844444444",
+            room_id = roomId,
+            check_in_date = "2031-08-01",
+            check_out_date = "2031-08-04",
+            guests = 1,
+        }, token);
+        var stay = (await Browser.EnvelopeAsync(created)).GetProperty("data");
+        var stayId = stay.GetProperty("id").GetString();
+        var amount = (stay.GetProperty("total_amount_satang").GetInt64() / 100m).ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+
+        var page = await admin.GetAsync($"/receipt?stay={stayId}");
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.True(page.Headers.CacheControl?.NoStore);
+        var html = await page.Content.ReadAsStringAsync();
+        Assert.Contains("value=\"บริษัท ใบเสร็จ จำกัด\"", html, StringComparison.Ordinal);
+        Assert.Contains($"value=\"ค่าห้องพัก ห้อง {roomName} จำนวน 3 คืน\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"from\" value=\"2031-08-01\"", html, StringComparison.Ordinal);
+        Assert.Contains("name=\"to\" value=\"2031-08-04\"", html, StringComparison.Ordinal);
+        Assert.Contains($"value=\"{amount}\"", html, StringComparison.Ordinal);
+        Assert.Contains("192/1 หมู่ 3 ต. บางเสร่ อ. สัตหีบ จ.ชลบุรี 20250", html, StringComparison.Ordinal);
+
+        // An unknown or malformed booking id gives a blank receipt rather than an error.
+        var blank = await (await admin.GetAsync("/receipt?stay=not-a-booking")).Content.ReadAsStringAsync();
+        Assert.DoesNotContain("บริษัท ใบเสร็จ จำกัด", blank, StringComparison.Ordinal);
+
+        await app.AddUserAsync("keeper-receipt@staybook.local", Roles.Housekeeping, "Housekeeping123!");
+        using var keeper = app.CreateBrowser();
+        await Browser.SignInAsync(keeper, "keeper-receipt@staybook.local", "Housekeeping123!");
+        Assert.Equal(HttpStatusCode.Forbidden, (await keeper.GetAsync($"/receipt?stay={stayId}")).StatusCode);
+    }
 }

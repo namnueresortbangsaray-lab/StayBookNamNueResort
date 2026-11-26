@@ -9,10 +9,12 @@ import { bindRowNavigation, columnMenuItems, highlight, renderTable, saveColumns
 import { shrinkImage } from './core/image.js';
 import { initTheme, themePreference } from './core/theme.js';
 import { button, closeDropdownMenu, emptyState, menuTriggerButton, openDropdownMenu, pill, selectTab, setButtonLoading } from './core/ui.js';
+import { initReceipt } from './receipt.js';
 
 initTheme();
 initPreferences();
 bindRowNavigation();
+if ($('#receipt-form')) initReceipt($('#receipt-form'));
 
 document.addEventListener('click', event => {
   const toggle = event.target.closest('[data-password-toggle]');
@@ -94,6 +96,7 @@ if ($('#app')) {
     if (canBook && status === 0) items.push({ action: 'edit-booking', id: stay.id, label: t('ui.booking.edit'), icon: 'edit' });
     if (canBook && status === 1) items.push({ action: 'extend', id: stay.id, label: t('ui.action.extend'), icon: 'clock' });
     if (canCheckout && status === 2 && stay.feedback_rating == null) items.push({ action: 'feedback-link', id: stay.id, label: t('ui.feedback_link.action'), icon: 'qr' });
+    if (canBook) items.push({ action: 'receipt', id: stay.id, label: t('ui.receipt.action'), icon: 'receipt' });
     items.push({ action: 'upload', id: stay.id, label: t('ui.action.upload'), icon: 'upload' });
     if (state.idPhotos?.has(stay.id)) items.push({ action: 'view-id-photo', id: stay.id, label: t('ui.id_photo.view'), icon: 'idCard' });
     if (canBook) {
@@ -977,6 +980,7 @@ if ($('#app')) {
     }
     $('#booking-dialog [data-dialog-title]').textContent = t(id ? 'ui.booking.edit' : 'ui.booking.new');
     f.querySelector('[data-submit-label]').textContent = t(id ? 'ui.save' : 'ui.booking.new');
+    $('#booking-receipt').href = id ? `/receipt?stay=${encodeURIComponent(id)}` : '/receipt';
     resetIdPhoto(id);
     updatePrice();
     resetDirty(f);
@@ -1519,6 +1523,7 @@ if ($('#app')) {
     }
     if (['checkout', 'extend', 'upload'].includes(a)) openAction(a, id);
     if (a === 'feedback-link') await openFeedbackLink(id);
+    if (a === 'receipt') window.open(`/receipt?stay=${encodeURIComponent(id)}`, '_blank', 'noopener');
     if (a === 'copy-feedback-link') await copyFeedbackLink();
 
     if (a === 'check-in') {

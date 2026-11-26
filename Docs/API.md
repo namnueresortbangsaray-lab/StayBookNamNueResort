@@ -58,6 +58,7 @@ Checks run in this order: 401 → 419 → 403 → 422/404/409.
 | GET | `/api/v1/stays/{id}/feedback-link` | checkout | Guest feedback link for a checked-out booking: `stay_id, url, qr_png, expires_on, submitted` (`qr_png` is a PNG data URI); 422 before check-out or after the answer period |
 | GET | `/api/v1/feedback?start=&end=` | any | Guest answers for bookings that start in the range (validated like the snapshot): counts, averages, `items` newest first |
 | GET / POST | `/feedback/{token}` | none (public) | Guest feedback page (HTML form, antiforgery `_token`); 404 for an unknown link |
+| GET | `/receipt?stay=` | booking | Receipt page (ใบเสร็จรับเงิน, HTML): a form beside an A4 preview with two half-page copies, filled from the booking when `stay` is a known id (otherwise blank); printed in the browser, nothing stored, `Cache-Control: no-store` |
 
 ID card photos are deleted automatically `IdPhotos__RetentionDays` (90) days after check-out, and with their booking or room.
 

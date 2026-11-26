@@ -65,6 +65,12 @@
     --c-selection: 36 70 126;
     --c-scrim: 3 7 14;
   }
+  /* The receipt preview stays paper-white in the dark theme: it shows what prints (light values above). */
+  [data-theme='dark'] .receipt-frame {
+    --c-surface: 255 255 255;
+    --c-ink: 20 33 61;
+    --c-line-strong: 195 207 223;
+  }
 }
 
 /* Theme-independent tokens: body text size (16px on phones), motion durations and easing. */

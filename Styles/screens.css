@@ -91,6 +91,75 @@
   /* The QR PNG carries its own white quiet zone, so it scans in the dark theme too; keep its pixels sharp. */
   .qr-image { @apply mx-auto block h-56 w-56 rounded border border-line; image-rendering: pixelated; }
 
+  /* ---------- Receipt (ใบเสร็จรับเงิน): form beside a preview of the A4 sheet that prints ---------- */
+  .receipt-shell { @apply mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8; }
+  .receipt-head { @apply mb-6 flex flex-col items-start gap-2; }
+  .receipt-layout { @apply grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]; }
+  .receipt-actions { @apply flex flex-wrap justify-end gap-3 border-t border-line px-4 py-3 sm:px-5; }
+  /* The sheet is laid out in pt at full A4 size and scaled to the frame's width (Scripts/receipt.js sets the scale). */
+  .receipt-frame { @apply relative overflow-hidden rounded-lg border border-line-strong bg-surface; aspect-ratio: 595.32 / 841.92; }
+  .receipt-sheet {
+    @apply absolute left-0 top-0 text-ink;
+    width: 595.32pt;
+    height: 841.92pt;
+    transform: scale(var(--receipt-scale, 1));
+    transform-origin: 0 0;
+    font-family: 'Receipt Sarabun', 'Prompt', sans-serif;
+    font-size: 14pt;
+    font-weight: 400;
+    line-height: 1;
+    /* Top of a line box to its baseline: line-height 1 with ascent 80% / descent 20% of the 65.5% size-adjusted em
+       (fonts.css) puts the baseline at (1 - 0.655) / 2 + 0.8 × 0.655 = 0.6965em. */
+    --rc-baseline: 0.6965em;
+  }
+  .rc-copy { position: absolute; left: 0; right: 0; top: 0; height: 415.87pt; }
+  .rc-copy[data-copy='2'] { top: 415.87pt; }
+  .receipt-sheet[data-copies='1'] .rc-copy[data-copy='2'] { visibility: hidden; }
+  /* One line of the Word receipt: --y is its baseline from the top of the copy, --x1/--x2 its ends (pt). */
+  .rc-line {
+    position: absolute;
+    left: calc(var(--x1) * 1pt);
+    width: calc((var(--x2) - var(--x1)) * 1pt);
+    top: calc(var(--y) * 1pt - var(--rc-baseline));
+    height: 1em;
+    display: flex;
+    align-items: baseline;
+    white-space: nowrap;
+  }
+  .rc-line b { flex: none; font-weight: 700; white-space: pre; }
+  .rc-center { justify-content: center; }
+  .rc-title { font-size: 18pt; }
+  /* The dotted leader the value is written on, like the row of full stops in the Word file. */
+  .rc-fill { position: relative; flex: 1 1 auto; min-width: 0; height: 1em; }
+  .rc-fill::before {
+    content: '';
+    position: absolute;
+    left: 0.6pt;
+    right: 0;
+    top: calc(var(--rc-baseline) - 1.1pt);
+    height: 1.1pt;
+    background-image: radial-gradient(circle, currentColor 0.42pt, transparent 0.56pt);
+    background-size: 3.32pt 1.1pt;
+    background-repeat: repeat-x;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  /* A typed value covers the dots under it (paper-coloured background), as typing over the full stops does in Word. */
+  .rc-value {
+    @apply bg-surface;
+    position: relative;
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    overflow: hidden;
+    padding: 0 2pt 0 4pt;
+    white-space: pre;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .rc-value:empty { background: none; }
+  .rc-value:empty::before { content: '\200b'; }
+
   /* ---------- Error page ---------- */
   .error-shell { @apply mx-auto flex min-h-[100dvh] max-w-xl flex-col justify-center px-6 py-12; }
   .error-code { @apply text-2xl font-semibold tabular-nums text-accent-ink; }

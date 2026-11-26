@@ -50,6 +50,7 @@ endpoint, so they never trigger a login redirect.
 | `UploadService` + `IFileStorage` | Signature sniffing, size limit, random names, private storage |
 | `IdPhotoService` + `IdPhotoRetentionService` | One ID card photo per booking (`stay_id_photos`, private storage); removed with the booking or room; a hosted job purges photos 90 days after check-out at start-up and daily |
 | `GuestFeedbackService` | Guest feedback (D-30): sealed per-booking link and QR code, the public form (`GuestFeedbackController`, one answer, `Feedback__LinkDays` after check-out), summary for the reports page |
+| `ReceiptService` | Starting values for the printable company receipt (`/receipt`, `ReceiptsController`): guest, room, nights, dates and net amount of a booking; the receipt itself is filled in and printed in the browser (`Scripts/receipt.js`) and never stored |
 | `AuditService` | `audit_logs` rows with before/after JSON for create, update, delete, check_in, check_out; `RecordSystemAsync` for jobs (no user, IP `system`) |
 
 ## Data

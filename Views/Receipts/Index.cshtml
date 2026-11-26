@@ -1,0 +1,165 @@
+@using System.Globalization
+@model ReceiptViewModel
+@{
+    ViewData["Title"] = $"{T["ui.receipt.page_title"]} · Stay Book · {T["app_name"]}";
+    var iso = (DateOnly? d) => d?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+    var amount = Model.AmountSatang is { } satang ? (satang / 100m).ToString("0.00", CultureInfo.InvariantCulture) : null;
+    var payFor = Model.RoomName is null ? null : T["ui.receipt.pay_for_room"].Value
+        .Replace("{room}", Model.RoomName, StringComparison.Ordinal)
+        .Replace("{n}", Model.Nights.ToString(CultureInfo.InvariantCulture), StringComparison.Ordinal);
+    string Paper(string key) => T[$"ui.receipt.paper.{key}"].Value;
+}
+@functions {
+    // Positions on the sheet in pt, measured from the resort's Word receipt (A4, two copies): baseline from the top
+    // of the copy (y) and the left and right ends of the line (x1, x2). Styles/screens.css ("Receipt") draws them.
+    static string At(string y, string x1 = "28.32", string x2 = "567") => $"--y:{y};--x1:{x1};--x2:{x2}";
+}
+@{
+    // One copy of the receipt. The values come from the form (Scripts/receipt.js fills every [data-receipt]).
+    void Line(string y, string label, string field, string x1 = "28.32", string x2 = "567")
+    {
+        <div class="rc-line" style="@At(y, x1, x2)"><b>@label</b><span class="rc-fill"><span class="rc-value" data-receipt="@field"></span></span></div>
+    }
+    void Caption(string y, string text, string x1 = "28.32")
+    {
+        <div class="rc-line" style="@At(y, x1)"><span>@text</span></div>
+    }
+    void Copy(int index)
+    {
+        <div class="rc-copy" data-copy="@index">
+          <div class="rc-line" style="@At("40.68", "28.32", "420")"><b>@Paper("address")</b></div>
+          @{ Line("40.68", Paper("bill_no") + " ", "bill_no", "460.42", "554.4"); }
+          <div class="rc-line rc-pre" style="@At("56.52", "28.32", "420")"><b>@Paper("phone")</b></div>
+          @{ Caption("56.52", Paper("bill_no_en"), "460.42"); }
+          <div class="rc-line rc-center rc-title" style="@At("75.72")"><b>@Paper("title")</b></div>
+          <div class="rc-line rc-center" style="@At("92.66")"><span>@Paper("title_en")</span></div>
+          @{
+              Line("108.5", Paper("date") + " ", "date", "424.39", "549.6");
+              Caption("124.34", Paper("date_en"), "424.39");
+              Line("140.18", Paper("received_from"), "received_from");
+              Caption("156.02", Paper("received_from_en"));
+              Line("171.74", Paper("address_label"), "address");
+              Caption("187.58", Paper("address_label_en"));
+              Line("203.42", Paper("pay_for"), "pay_for");
+              Caption("219.26", Paper("pay_for_en"));
+              Line("235.1", Paper("tax_id"), "tax_id");
+              Caption("250.94", Paper("tax_id_en"));
+              Line("266.69", Paper("sum"), "amount_words");
+              Caption("282.53", Paper("sum_en"));
+              Line("298.37", Paper("from"), "from", "28.32", "279");
+              Line("298.37", Paper("to"), "to", "280.37");
+              Caption("314.21", Paper("from_en"));
+              Caption("314.21", Paper("to_en"), "263.33");
+              Line("330.05", Paper("baht"), "amount");
+              Caption("345.89", Paper("baht_en"));
+              Line("377.45", Paper("collector"), "collector", "352.39");
+              Caption("393.29", Paper("collector_en"), "352.39");
+          }
+        </div>
+    }
+}
+<main id="main" class="receipt-shell" tabindex="-1">
+  <header class="receipt-head no-print">
+    <a class="btn btn-ghost btn-sm" href="~/"><icon name="back" /><span>@T["ui.receipt.back"]</span></a>
+    <h1 class="text-xl font-semibold text-ink">@T["ui.receipt.page_title"]</h1>
+    <p class="text-sm text-ink-muted">@T["ui.receipt.intro"]</p>
+    @if (Model.GuestName is not null)
+    {
+      <p class="alert tone-info mt-1"><icon name="info" /><span>@T["ui.receipt.from_booking"].Value.Replace("{guest}", Model.GuestName, StringComparison.Ordinal).Replace("{room}", Model.RoomName, StringComparison.Ordinal)</span></p>
+    }
+  </header>
+
+  <div class="receipt-layout">
+    <form id="receipt-form" class="card no-print" novalidate autocomplete="off">
+      <div class="card-body">
+        <section class="form-section">
+          <div class="form-grid">
+            <div>
+              <label class="label" for="receipt-bill-no">@T["ui.receipt.field.bill_no"]</label>
+              <input id="receipt-bill-no" class="field" name="bill_no" maxlength="20">
+            </div>
+            <div>
+              <label class="label" for="receipt-date">@T["ui.receipt.field.date"]</label>
+              <input id="receipt-date" class="field" type="date" name="date" value="@iso(Model.Today)" data-today="@iso(Model.Today)">
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="receipt-customer">
+          <h2 id="receipt-customer" class="form-section-title">@T["ui.receipt.section_customer"]</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="label" for="receipt-received-from">@T["ui.receipt.field.received_from"]</label>
+              <input id="receipt-received-from" class="field" name="received_from" maxlength="120" value="@Model.GuestName" aria-describedby="receipt-received-from-hint">
+              <p id="receipt-received-from-hint" class="hint">@T["ui.receipt.field.received_from_hint"]</p>
+            </div>
+            <div>
+              <label class="label" for="receipt-address">@T["ui.receipt.field.address"]</label>
+              <input id="receipt-address" class="field" name="address" maxlength="160">
+            </div>
+            <div>
+              <label class="label" for="receipt-tax-id">@T["ui.receipt.field.tax_id"]</label>
+              <input id="receipt-tax-id" class="field num" name="tax_id" maxlength="20" inputmode="numeric" aria-describedby="receipt-tax-id-hint">
+              <p id="receipt-tax-id-hint" class="hint">@T["ui.receipt.field.tax_id_hint"]</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="receipt-payment">
+          <h2 id="receipt-payment" class="form-section-title">@T["ui.receipt.section_payment"]</h2>
+          <div class="space-y-4">
+            <div>
+              <label class="label" for="receipt-pay-for">@T["ui.receipt.field.pay_for"]</label>
+              <input id="receipt-pay-for" class="field" name="pay_for" maxlength="140" value="@payFor">
+            </div>
+            <div class="form-grid">
+              <div>
+                <label class="label" for="receipt-from">@T["ui.receipt.field.from"]</label>
+                <input id="receipt-from" class="field" type="date" name="from" value="@iso(Model.CheckInDate)">
+              </div>
+              <div>
+                <label class="label" for="receipt-to">@T["ui.receipt.field.to"]</label>
+                <input id="receipt-to" class="field" type="date" name="to" value="@iso(Model.CheckOutDate)">
+              </div>
+            </div>
+            <div>
+              <label class="label" for="receipt-amount">@T["ui.receipt.field.amount"]</label>
+              <input id="receipt-amount" class="field num" type="number" name="amount" min="0" step="0.01" inputmode="decimal" value="@amount">
+            </div>
+            <div>
+              <label class="label" for="receipt-amount-words">@T["ui.receipt.field.amount_words"]</label>
+              <input id="receipt-amount-words" class="field" name="amount_words" maxlength="140" aria-describedby="receipt-amount-words-hint">
+              <p id="receipt-amount-words-hint" class="hint">@T["ui.receipt.field.amount_words_hint"]</p>
+            </div>
+            <div>
+              <label class="label" for="receipt-collector">@T["ui.receipt.field.collector"]</label>
+              <input id="receipt-collector" class="field" name="collector" maxlength="60" aria-describedby="receipt-collector-hint">
+              <p id="receipt-collector-hint" class="hint">@T["ui.receipt.field.collector_hint"]</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="form-section">
+          <label class="check-row">
+            <input type="checkbox" name="two_copies" class="form-checkbox check" checked aria-describedby="receipt-two-copies-hint">
+            <span>@T["ui.receipt.two_copies"]</span>
+          </label>
+          <p id="receipt-two-copies-hint" class="hint">@T["ui.receipt.two_copies_hint"]</p>
+        </section>
+      </div>
+      <div class="receipt-actions">
+        <button type="button" class="btn btn-secondary" data-action="receipt-clear"><icon name="close" /><span>@T["ui.receipt.clear"]</span></button>
+        <button type="button" class="btn btn-primary" data-action="receipt-print"><icon name="print" /><span>@T["ui.receipt.print"]</span></button>
+      </div>
+    </form>
+
+    <section class="receipt-preview" aria-labelledby="receipt-preview-title">
+      <h2 id="receipt-preview-title" class="card-title mb-3 no-print">@T["ui.receipt.preview"]</h2>
+      <div class="receipt-frame">
+        <div class="receipt-sheet" aria-hidden="true">
+          @{ Copy(1); Copy(2); }
+        </div>
+      </div>
+    </section>
+  </div>
+</main>

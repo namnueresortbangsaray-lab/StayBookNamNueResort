@@ -120,6 +120,9 @@ Guest feedback (2026-11-18, D-30): link + QR per checked-out booking, public for
 Supabase (2026-11-25, D-31): PostgreSQL provider back; the live stack on port 8080 runs on the resort's Supabase project
 (Session pooler, ap-northeast-1) with all v1/SQLite data moved by `db:transfer`; SQLite file kept untouched for rollback;
 149 tests green on SQLite + PostgreSQL. The database password was once pasted into a chat: reset it in Supabase.
+Company receipt (2026-11-26): `/receipt` (booking ability), the resort's Word ใบเสร็จรับเงิน rebuilt at its measured
+positions in Sarabun sized like TH SarabunPSK, two half-A4 copies per sheet, filled from a booking, printed in the
+browser and not stored; 150 tests green.
 
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
