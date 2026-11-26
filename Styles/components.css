@@ -93,6 +93,11 @@
   .check-row:has(:checked) { @apply border-primary/50 bg-primary-subtle/50; }
   .check-row:has(:focus-visible) { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
   .check-row .form-radio { @apply h-4 w-4 border-control bg-raised text-primary; }
+  /* The rules above set bg-raised with two classes, which outranks the forms plugin's :checked fill (currentColor)
+     and left a white tick on a white box; restore the filled state. */
+  .form-checkbox.check:checked,
+  .form-checkbox.check:indeterminate,
+  .check-row .form-radio:checked { @apply border-transparent bg-current; }
   .fieldset-invalid .check-row { @apply border-danger; }
 
   /* ---------- Rating scale (guest feedback): five radio buttons drawn as one row of buttons ---------- */
