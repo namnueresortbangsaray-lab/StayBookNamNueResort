@@ -19,13 +19,13 @@
   .chart .bar, .chart .bar-alt { fill: rgb(var(--c-ink-muted)) !important; }
 }
 
-/* Receipt page: only the A4 sheet, edge to edge (its own margins come from the Word layout). */
+/* Receipt page: only the receipt, on the top half of an A4 sheet (its margins come from the Word layout). */
 @page receipt { size: A4; margin: 0; }
 
 @media print {
   .receipt-shell { max-width: none !important; margin: 0 !important; padding: 0 !important; }
   .receipt-layout { display: block !important; }
   .receipt-preview { page: receipt; }
-  .receipt-frame { width: 210mm; height: 296mm; aspect-ratio: auto !important; overflow: hidden !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; }
+  .receipt-frame { width: 210mm; height: 148.5mm; aspect-ratio: auto !important; overflow: hidden !important; border: 0 !important; border-radius: 0 !important; background: transparent !important; }
   .receipt-sheet { transform: none !important; color: rgb(var(--c-ink)); }
 }

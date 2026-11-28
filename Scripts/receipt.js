@@ -1,4 +1,4 @@
-// Receipt page (ใบเสร็จรับเงิน): every field of the form is written onto both copies of the A4 sheet as you type;
+// Receipt page (ใบเสร็จรับเงิน): every field of the form is written onto the half-A4 receipt as you type;
 // the sheet is what prints. Nothing is sent to the server.
 import { $, $$ } from './core/dom.js';
 import { bahtText } from './core/baht.js';
@@ -38,7 +38,6 @@ export function initReceipt(form) {
       element.textContent = (FORMAT[name] ?? String)(value);
       fit(element);
     }
-    sheet.dataset.copies = form.elements.two_copies.checked ? '2' : '1';
   }
 
   form.addEventListener('input', event => {

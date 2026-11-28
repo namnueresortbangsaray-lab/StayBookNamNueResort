@@ -10,8 +10,8 @@
     string Paper(string key) => T[$"ui.receipt.paper.{key}"].Value;
 }
 @functions {
-    // Positions on the sheet in pt, measured from the resort's Word receipt (A4, two copies): baseline from the top
-    // of the copy (y) and the left and right ends of the line (x1, x2). Styles/screens.css ("Receipt") draws them.
+    // Positions in pt, measured from the resort's Word receipt (the top half of an A4 sheet): baseline from the top
+    // of the sheet (y) and the left and right ends of the line (x1, x2). Styles/screens.css ("Receipt") draws them.
     static string At(string y, string x1 = "28.32", string x2 = "567") => $"--y:{y};--x1:{x1};--x2:{x2}";
 }
 @{
@@ -24,9 +24,9 @@
     {
         <div class="rc-line" style="@At(y, x1)"><span>@text</span></div>
     }
-    void Copy(int index)
+    void Copy()
     {
-        <div class="rc-copy" data-copy="@index">
+        <div class="rc-copy">
           <div class="rc-line" style="@At("40.68", "28.32", "420")"><b>@Paper("address")</b></div>
           @{ Line("40.68", Paper("bill_no") + " ", "bill_no", "460.42", "554.4"); }
           <div class="rc-line rc-pre" style="@At("56.52", "28.32", "420")"><b>@Paper("phone")</b></div>
@@ -138,14 +138,6 @@
             </div>
           </div>
         </section>
-
-        <section class="form-section">
-          <label class="check-row">
-            <input type="checkbox" name="two_copies" class="form-checkbox check" checked aria-describedby="receipt-two-copies-hint">
-            <span>@T["ui.receipt.two_copies"]</span>
-          </label>
-          <p id="receipt-two-copies-hint" class="hint">@T["ui.receipt.two_copies_hint"]</p>
-        </section>
       </div>
       <div class="receipt-actions">
         <button type="button" class="btn btn-secondary" data-action="receipt-clear"><icon name="close" /><span>@T["ui.receipt.clear"]</span></button>
@@ -157,7 +149,7 @@
       <h2 id="receipt-preview-title" class="card-title mb-3 no-print">@T["ui.receipt.preview"]</h2>
       <div class="receipt-frame">
         <div class="receipt-sheet" aria-hidden="true">
-          @{ Copy(1); Copy(2); }
+          @{ Copy(); }
         </div>
       </div>
     </section>

@@ -1650,12 +1650,6 @@
   <data name="ui.receipt.clear" xml:space="preserve">
     <value>Clear</value>
   </data>
-  <data name="ui.receipt.two_copies" xml:space="preserve">
-    <value>Print two copies on one A4 sheet (top and bottom)</value>
-  </data>
-  <data name="ui.receipt.two_copies_hint" xml:space="preserve">
-    <value>Unticked: one copy on the top half of the sheet</value>
-  </data>
   <data name="ui.receipt.preview" xml:space="preserve">
     <value>Print preview</value>
   </data>

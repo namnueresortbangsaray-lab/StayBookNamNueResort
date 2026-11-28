@@ -91,17 +91,17 @@
   /* The QR PNG carries its own white quiet zone, so it scans in the dark theme too; keep its pixels sharp. */
   .qr-image { @apply mx-auto block h-56 w-56 rounded border border-line; image-rendering: pixelated; }
 
-  /* ---------- Receipt (ใบเสร็จรับเงิน): form beside a preview of the A4 sheet that prints ---------- */
+  /* ---------- Receipt (ใบเสร็จรับเงิน): form beside a preview of the half-A4 receipt that prints ---------- */
   .receipt-shell { @apply mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8; }
   .receipt-head { @apply mb-6 flex flex-col items-start gap-2; }
   .receipt-layout { @apply grid items-start gap-6 xl:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]; }
   .receipt-actions { @apply flex flex-wrap justify-end gap-3 border-t border-line px-4 py-3 sm:px-5; }
-  /* The sheet is laid out in pt at full A4 size and scaled to the frame's width (Scripts/receipt.js sets the scale). */
-  .receipt-frame { @apply relative overflow-hidden rounded-lg border border-line-strong bg-surface; aspect-ratio: 595.32 / 841.92; }
+  /* The sheet is laid out in pt at full size (A4 width, half its height) and scaled to the frame's width (receipt.js). */
+  .receipt-frame { @apply relative overflow-hidden rounded-lg border border-line-strong bg-surface; aspect-ratio: 595.32 / 415.87; }
   .receipt-sheet {
     @apply absolute left-0 top-0 text-ink;
     width: 595.32pt;
-    height: 841.92pt;
+    height: 415.87pt;
     transform: scale(var(--receipt-scale, 1));
     transform-origin: 0 0;
     font-family: 'Receipt Sarabun', 'Prompt', sans-serif;
@@ -113,8 +113,6 @@
     --rc-baseline: 0.6965em;
   }
   .rc-copy { position: absolute; left: 0; right: 0; top: 0; height: 415.87pt; }
-  .rc-copy[data-copy='2'] { top: 415.87pt; }
-  .receipt-sheet[data-copies='1'] .rc-copy[data-copy='2'] { visibility: hidden; }
   /* One line of the Word receipt: --y is its baseline from the top of the copy, --x1/--x2 its ends (pt). */
   .rc-line {
     position: absolute;

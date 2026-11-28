@@ -121,7 +121,7 @@ Supabase (2026-11-25, D-31): PostgreSQL provider back; the live stack on port 80
 (Session pooler, ap-northeast-1) with all v1/SQLite data moved by `db:transfer`; SQLite file kept untouched for rollback;
 149 tests green on SQLite + PostgreSQL. The database password was once pasted into a chat: reset it in Supabase.
 Company receipt (2026-11-26): `/receipt` (booking ability), the resort's Word ใบเสร็จรับเงิน rebuilt at its measured
-positions in Sarabun sized like TH SarabunPSK, two half-A4 copies per sheet, filled from a booking, printed in the
+positions in Sarabun sized like TH SarabunPSK, one copy on the top half of an A4 sheet, filled from a booking, printed in the
 browser and not stored; 150 tests green.
 
 ## Next steps

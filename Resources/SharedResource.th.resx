@@ -1650,12 +1650,6 @@
   <data name="ui.receipt.clear" xml:space="preserve">
     <value>ล้างข้อมูล</value>
   </data>
-  <data name="ui.receipt.two_copies" xml:space="preserve">
-    <value>พิมพ์ 2 ฉบับบน A4 แผ่นเดียว (บนและล่าง)</value>
-  </data>
-  <data name="ui.receipt.two_copies_hint" xml:space="preserve">
-    <value>ไม่เลือก: พิมพ์ฉบับเดียวที่ครึ่งบนของกระดาษ</value>
-  </data>
   <data name="ui.receipt.preview" xml:space="preserve">
     <value>ตัวอย่างก่อนพิมพ์</value>
   </data>
