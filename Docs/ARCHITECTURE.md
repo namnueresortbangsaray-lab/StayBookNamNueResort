@@ -93,5 +93,6 @@ compares stays that share a check-in date as a set and checks the replay's own o
 ## Front end
 
 Razor renders the login page and the dashboard shell; `Scripts/app.js` (bundled by esbuild) loads `/api/v1/snapshot`
-and renders the six sections. Tailwind compiles `Styles/app.css` against `Views/**/*.cshtml` and `Scripts/**/*.js`.
+and renders the six sections; the top-bar bell (`Scripts/arrival-alerts.js`) lists bookings checking in within three days
+and can raise browser notifications, from the same snapshot (no extra endpoint). Tailwind compiles `Styles/app.css` against `Views/**/*.cshtml` and `Scripts/**/*.js`.
 Assets are cache-busted with `asp-append-version`.

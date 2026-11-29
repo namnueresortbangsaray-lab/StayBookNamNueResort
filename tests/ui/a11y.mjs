@@ -53,6 +53,7 @@ async function guestFeedbackPages(page, check) {
 }
 const dialogs = [
   ['booking-form', 'today', '[data-action="new-booking"]:visible', '#booking-dialog'],
+  ['arrival-alerts', 'today', '[data-action="arrival-alerts"]:visible', '#alerts-dialog'],
   ['booking-id-photo', 'today', '[data-action="new-booking"]:visible', '#booking-dialog', null, pickIdPhoto],
   ['guest-profile', 'guests', '[data-action="guest-details"]:visible', '#guest-dialog'],
   ['room-form', 'rooms', '[data-action="new-room"]:visible', '#room-dialog', '#rooms-tab-rooms'],

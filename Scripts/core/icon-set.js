@@ -70,6 +70,8 @@ export const ICONS = {
   send: 'send',
   copy: 'copy',
   qr: 'qr-code',
+  bell: 'bell',
+  bellRing: 'bell-ring',
   receipt: 'receipt',
   vacant: 'door-open',
 };

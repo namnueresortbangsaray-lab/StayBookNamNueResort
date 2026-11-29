@@ -143,6 +143,7 @@ and disabled styles.
 | Menu | `openDropdownMenu(trigger, items)` → `.action-menu`, `.action-menu-item` | Headings, separators, `menuitemradio`/`checkbox`; arrow keys, Escape returns focus |
 | Dialog | `dialog.modal`, centred, for every form and confirmation (booking, room, zone, room type, stay action, confirm, command palette, file viewer); `dialog.drawer` only for the guest profile and the phone menu; `.dialog-header/-body/-actions` | Native `<dialog>`: focus trap, Escape, focus restore; header and action bar stay in view while the body scrolls; `form[data-guard]` asks before discarding edits |
 | Command palette | `#command-dialog` | Ctrl/⌘K |
+| Arrival alerts | `.alert-bell` + `.alert-count` (top bar), `#alerts-dialog` > `.alerts-day` > `.alert-item` + `.alert-notes`; `Scripts/arrival-alerts.js` | Bookings checking in from today to `ALERT_DAYS` (3) ahead with what to prepare; optional browser pop-ups (Notification API, https only, ids kept in `localStorage`); the dashboard refreshes every 10 minutes when no dialog or field is in use |
 | Toast | `toast(message, tone)` → `.toast.tone-*` in `.toast-region` (`aria-live`) | Icon + short text + close button; 4 s (errors 6 s), paused while hovered or focused. Field errors never go into a toast |
 | Error summary | `errorSummary(form, errors)` in `app.js` → `.alert.tone-danger[role=alert]` at the top of the form | Shown and focused when a submit returns two or more field errors; each item focuses its field. Inline `.field-error` messages stay |
 | Alert | `.alert.tone-*` | Login errors, inline notices |

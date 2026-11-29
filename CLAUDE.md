@@ -123,6 +123,8 @@ Supabase (2026-11-25, D-31): PostgreSQL provider back; the live stack on port 80
 Company receipt (2026-11-26): `/receipt` (booking ability), the resort's Word ใบเสร็จรับเงิน rebuilt at its measured
 positions in Sarabun sized like TH SarabunPSK, one copy on the top half of an A4 sheet, filled from a booking, printed in the
 browser and not stored; 150 tests green.
+Arrival alerts (2026-11-29): top-bar bell with bookings checking in today to 3 days ahead and what to prepare, optional
+browser pop-ups (https only), dashboard refresh every 10 minutes; client-side from the snapshot, no API change.
 
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.

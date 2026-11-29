@@ -57,6 +57,7 @@
           <kbd class="hidden lg:inline">Ctrl K</kbd>
         </button>
         <button type="button" class="btn btn-ghost btn-icon sm:hidden" data-action="command" aria-label="@T["ui.search"]"><icon name="search" /></button>
+        <button type="button" class="btn btn-ghost btn-icon alert-bell" data-action="arrival-alerts" aria-haspopup="dialog" title="@T["ui.alerts.title"]"><icon name="bell" /><span class="sr-only">@T["ui.alerts.title"] </span><span id="alert-count" class="alert-count" hidden></span><span id="alert-count-unit" class="sr-only" hidden> @T["ui.alerts.count_unit"]</span></button>
         <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-action="theme-menu" aria-haspopup="menu" aria-expanded="false" aria-label="@T["ui.theme.label"]" title="@T["ui.theme.label"]"><icon name="sun" class="theme-icon-light" /><icon name="moon" class="theme-icon-dark" /></button>
         <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-action="toggle-density" aria-pressed="false" aria-label="@T["ui.density.compact"]" title="@T["ui.density.compact"]"><icon name="density" /></button>
         <button type="button" class="btn btn-primary" data-action="new-booking" data-booking-control>
@@ -676,6 +677,24 @@
 </dialog>
 
 <!-- Guest feedback link and QR code (D-30) -->
+<dialog id="alerts-dialog" class="modal [--dialog-w:38rem]" aria-labelledby="alerts-title">
+  <div class="dialog-header">
+    <div>
+      <h2 id="alerts-title" class="dialog-title">@T["ui.alerts.title"]</h2>
+      <p id="alerts-subtitle" class="dialog-sub"></p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="@T["ui.close"]"><icon name="close" /></button>
+  </div>
+  <div class="dialog-body space-y-4">
+    <div id="alerts-popups"></div>
+    <div id="alerts-list"></div>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" class="btn btn-ghost mr-auto" data-page="bookings"><icon name="bookings" /><span>@T["ui.alerts.all_bookings"]</span></button>
+    <button type="button" class="btn btn-secondary" data-close>@T["ui.close"]</button>
+  </div>
+</dialog>
+
 <dialog id="feedback-link-dialog" class="modal [--dialog-w:28rem]" aria-labelledby="feedback-link-title">
   <div class="dialog-header">
     <div>

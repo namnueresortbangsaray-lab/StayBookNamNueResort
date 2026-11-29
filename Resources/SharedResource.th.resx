@@ -1707,4 +1707,79 @@
   <data name="ui.receipt.pay_for_room" xml:space="preserve">
     <value>ค่าห้องพัก ห้อง {room} จำนวน {n} คืน</value>
   </data>
+  <data name="ui.alerts.title" xml:space="preserve">
+    <value>แจ้งเตือนลูกค้าที่จะเข้าพัก</value>
+  </data>
+  <data name="ui.alerts.button" xml:space="preserve">
+    <value>แจ้งเตือนลูกค้าที่จะเข้าพัก ({n} รายการ)</value>
+  </data>
+  <data name="ui.alerts.subtitle" xml:space="preserve">
+    <value>Booking ที่รอเช็กอิน ตั้งแต่วันนี้ถึงอีก {n} วัน และสิ่งที่ต้องเตรียม</value>
+  </data>
+  <data name="ui.alerts.empty_title" xml:space="preserve">
+    <value>ยังไม่มีลูกค้าที่จะเข้าพัก</value>
+  </data>
+  <data name="ui.alerts.empty" xml:space="preserve">
+    <value>ไม่มี Booking ที่จะเช็กอินตั้งแต่วันนี้ถึงอีก {n} วัน</value>
+  </data>
+  <data name="ui.alerts.today" xml:space="preserve">
+    <value>วันนี้</value>
+  </data>
+  <data name="ui.alerts.tomorrow" xml:space="preserve">
+    <value>พรุ่งนี้</value>
+  </data>
+  <data name="ui.alerts.in_days" xml:space="preserve">
+    <value>อีก {n} วัน</value>
+  </data>
+  <data name="ui.alerts.check_out" xml:space="preserve">
+    <value>ออก {date}</value>
+  </data>
+  <data name="ui.alerts.extra_bed" xml:space="preserve">
+    <value>เตียงเสริม</value>
+  </data>
+  <data name="ui.alerts.pets" xml:space="preserve">
+    <value>สัตว์เลี้ยง {type} {n} ตัว</value>
+  </data>
+  <data name="ui.alerts.stay_note" xml:space="preserve">
+    <value>หมายเหตุ Booking</value>
+  </data>
+  <data name="ui.alerts.preferences" xml:space="preserve">
+    <value>สิ่งที่ลูกค้าชอบ</value>
+  </data>
+  <data name="ui.alerts.guest_note" xml:space="preserve">
+    <value>บันทึกเกี่ยวกับลูกค้า</value>
+  </data>
+  <data name="ui.alerts.open_booking" xml:space="preserve">
+    <value>ดู Booking</value>
+  </data>
+  <data name="ui.alerts.all_bookings" xml:space="preserve">
+    <value>ดูรายการจองทั้งหมด</value>
+  </data>
+  <data name="ui.alerts.popup_intro" xml:space="preserve">
+    <value>ให้เครื่องนี้เด้งแจ้งเตือนเมื่อมีลูกค้าจะเข้าพัก แม้กำลังใช้แท็บหรือโปรแกรมอื่น (ต้องเปิดหน้า Stay Book ค้างไว้)</value>
+  </data>
+  <data name="ui.alerts.popup_enable" xml:space="preserve">
+    <value>เปิดป๊อปอัปแจ้งเตือน</value>
+  </data>
+  <data name="ui.alerts.popup_on" xml:space="preserve">
+    <value>ป๊อปอัปแจ้งเตือนเปิดอยู่บนเครื่องนี้ จะเด้งเมื่อมี Booking ใหม่เข้ามาในช่วงนี้ และอีกครั้งในวันเช็กอิน</value>
+  </data>
+  <data name="ui.alerts.popup_denied" xml:space="preserve">
+    <value>เบราว์เซอร์ปิดการแจ้งเตือนของเว็บนี้ไว้ เปิดได้ที่การตั้งค่าเว็บไซต์ (ไอคอนข้างช่องที่อยู่เว็บ) แล้วโหลดหน้าใหม่</value>
+  </data>
+  <data name="ui.alerts.popup_unsupported" xml:space="preserve">
+    <value>เบราว์เซอร์นี้แสดงป๊อปอัปแจ้งเตือนไม่ได้ (ต้องเปิดเว็บผ่าน https) ดูรายการได้จากกระดิ่งนี้</value>
+  </data>
+  <data name="ui.alerts.popup_title" xml:space="preserve">
+    <value>ลูกค้าเข้าพัก{day}</value>
+  </data>
+  <data name="ui.alerts.popup_summary_title" xml:space="preserve">
+    <value>มีลูกค้าจะเข้าพัก {n} ราย</value>
+  </data>
+  <data name="ui.alerts.popup_summary_body" xml:space="preserve">
+    <value>ตั้งแต่วันนี้ถึงอีก {days} วัน เปิด Stay Book เพื่อดูสิ่งที่ต้องเตรียม</value>
+  </data>
+  <data name="ui.alerts.count_unit" xml:space="preserve">
+    <value>รายการ</value>
+  </data>
 </root>

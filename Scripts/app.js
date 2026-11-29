@@ -10,6 +10,7 @@ import { shrinkImage } from './core/image.js';
 import { initTheme, themePreference } from './core/theme.js';
 import { button, closeDropdownMenu, emptyState, menuTriggerButton, openDropdownMenu, pill, selectTab, setButtonLoading } from './core/ui.js';
 import { initReceipt } from './receipt.js';
+import { ALERT_DAYS, dayLabel, daysUntil, enablePopups, notifyArrivals, popupState, upcomingArrivals } from './arrival-alerts.js';
 
 initTheme();
 initPreferences();
@@ -172,6 +173,7 @@ if ($('#app')) {
   }
 
   function render() {
+    renderAlerts();
     renderToday();
     renderRoomMap();
     renderBookings();
@@ -180,6 +182,91 @@ if ($('#app')) {
     renderCategories();
     renderGuests();
     renderUsers();
+  }
+
+  // ================= ADVANCE ALERTS =================
+  // The bell in the top bar: bookings that check in from today to ALERT_DAYS ahead, with what to prepare for each.
+  function alertItem(s) {
+    const guest = state.data.guests.find(g => g.id === s.guest_id);
+    const deposit = Number(s.deposit_amount_satang);
+    const flags = [
+      s.is_regular ? pill('accent', 'star', t('ui.guest.regular_short')) : '',
+      !s.id_verified ? pill('warning', 'idCard', t('ui.flag.id_pending')) : '',
+      !s.deposit_paid && deposit > 0 ? pill('warning', 'wallet', t('ui.flag.deposit_pending', { amount: money(deposit) })) : '',
+      s.extra_bed ? pill('info', 'bed', t('ui.alerts.extra_bed')) : '',
+      Number(s.pet_count) > 0 ? pill('accent', 'paw', t('ui.alerts.pets', { n: s.pet_count, type: s.pet_type || '' })) : '',
+    ].join('');
+    const notes = [
+      [s.note, 'note', 'ui.alerts.stay_note'],
+      [guest?.preferences, 'star', 'ui.alerts.preferences'],
+      [guest?.customer_note, 'info', 'ui.alerts.guest_note'],
+    ].filter(([text]) => text);
+    const sub = [
+      t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }),
+      t('ui.guests_count', { n: s.guests }),
+      t('ui.alerts.check_out', { date: thaiDate(s.check_out_date) }),
+      s.booking_channel ? t(`ui.channel.${s.booking_channel}`) : '',
+    ].filter(Boolean).join(' · ');
+    const actions = [
+      button({ label: t('ui.alerts.open_booking'), size: 'sm', iconName: 'bookings', attributes: { 'data-action': 'stay-details', 'data-id': s.id } }),
+      s.check_in_date === state.data.today && canBook ? button({ label: t('ui.action.check_in'), variant: 'primary', size: 'sm', iconName: 'arrive', attributes: { 'data-action': 'check-in', 'data-id': s.id } }) : '',
+    ].join('');
+    return `<li class="alert-item">
+      <span class="room-no">${h(s.room_name)}</span>
+      <div class="min-w-0 flex-1">
+        <p class="cell-title">${h(s.guest_name)}</p>
+        <p class="cell-sub">${h(sub)}</p>
+        ${flags ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${flags}</div>` : ''}
+        ${notes.length ? `<dl class="alert-notes">${notes.map(([text, iconName, key]) => `<div><dt>${icon(iconName)}<span>${h(t(key))}</span></dt><dd>${h(text)}</dd></div>`).join('')}</dl>` : ''}
+        <div class="mt-3 flex flex-wrap gap-2">${actions}</div>
+      </div>
+    </li>`;
+  }
+
+  function renderPopupState() {
+    const status = popupState();
+    const notice = (tone, iconName, key) => `<p class="alert tone-${tone}">${icon(iconName)}<span>${h(t(key))}</span></p>`;
+    $('#alerts-popups').innerHTML = {
+      default: `<div class="alerts-popup-offer"><p class="text-sm text-ink-muted">${h(t('ui.alerts.popup_intro'))}</p>${button({ label: t('ui.alerts.popup_enable'), size: 'sm', iconName: 'bellRing', attributes: { 'data-action': 'enable-alert-popups' } })}</div>`,
+      granted: notice('success', 'check', 'ui.alerts.popup_on'),
+      denied: notice('warning', 'warning', 'ui.alerts.popup_denied'),
+      unsupported: notice('neutral', 'info', 'ui.alerts.popup_unsupported'),
+    }[status] ?? '';
+  }
+
+  function renderAlerts() {
+    const { today } = state.data;
+    const arrivals = upcomingArrivals(state.data);
+    const count = $('#alert-count');
+    count.textContent = arrivals.length > 99 ? '99+' : String(arrivals.length);
+    count.hidden = !arrivals.length;
+    // The visible count is part of the accessible name: "<title> 3 รายการ" (WCAG 2.5.3).
+    $('#alert-count-unit').hidden = !arrivals.length;
+    $('[data-action="arrival-alerts"]').title = t('ui.alerts.button', { n: arrivals.length });
+    $('#alerts-subtitle').textContent = t('ui.alerts.subtitle', { n: ALERT_DAYS });
+    const days = [...new Set(arrivals.map(s => s.check_in_date))];
+    $('#alerts-list').innerHTML = arrivals.length
+      ? days.map(day => {
+        const items = arrivals.filter(s => s.check_in_date === day);
+        return `<section class="alerts-day" aria-labelledby="alerts-day-${day}">
+          <h3 id="alerts-day-${day}" class="alerts-day-title"><span>${h(dayLabel(today, day))}</span><span class="font-normal text-ink-muted">${h(longDate(day))}</span>${pill(daysUntil(today, day) === 0 ? 'info' : 'neutral', 'arrive', t('ui.items_count', { n: items.length }))}</h3>
+          <ul class="divide-y divide-line">${items.map(alertItem).join('')}</ul>
+        </section>`;
+      }).join('')
+      : emptyState({ iconName: 'bell', title: t('ui.alerts.empty_title'), text: t('ui.alerts.empty', { n: ALERT_DAYS }) });
+    renderPopupState();
+    notifyArrivals(arrivals, today, openAlerts);
+  }
+
+  function openAlerts() {
+    if (!state.data) return;
+    if (!$('#alerts-dialog').open) $('#alerts-dialog').showModal();
+  }
+
+  async function turnOnAlertPopups() {
+    const result = await enablePopups();
+    renderPopupState();
+    if (result === 'granted') notifyArrivals(upcomingArrivals(state.data), state.data.today, openAlerts);
   }
 
   // ================= TODAY =================
@@ -1516,7 +1603,10 @@ if ($('#app')) {
       state.roomZone = '';
       renderRoomMap();
     }
+    if (a === 'arrival-alerts') openAlerts();
+    if (a === 'enable-alert-popups') await turnOnAlertPopups();
     if (a === 'stay-details') {
+      b.closest('dialog')?.close();
       navigate('bookings');
       $('#stay-search').value = state.data.stays.find(s => s.id === id)?.guest_name || '';
       renderBookings();
@@ -1777,6 +1867,12 @@ if ($('#app')) {
 
   $$('[data-manager-only]').forEach(element => { element.hidden = !canManageRooms; });
   $$('[data-booking-control]').forEach(element => { element.hidden = !canBook; });
+  // Keeps the bell current (other staff's bookings, a new day) while the dashboard stays open; skipped while someone is
+  // in a dialog or a field, so a refresh never disturbs work in progress.
+  window.setInterval(() => {
+    if (!state.data || $('dialog[open]') || document.activeElement?.matches('input, select, textarea')) return;
+    load(false).catch(() => {});
+  }, 10 * 60 * 1000);
   document.documentElement.classList.add('app-ready');
   navigate(location.hash.slice(1) || 'today', false);
 

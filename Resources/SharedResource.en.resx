@@ -1707,4 +1707,79 @@
   <data name="ui.receipt.pay_for_room" xml:space="preserve">
     <value>Room {room}, {n} nights</value>
   </data>
+  <data name="ui.alerts.title" xml:space="preserve">
+    <value>Upcoming arrivals</value>
+  </data>
+  <data name="ui.alerts.button" xml:space="preserve">
+    <value>Upcoming arrivals ({n})</value>
+  </data>
+  <data name="ui.alerts.subtitle" xml:space="preserve">
+    <value>Bookings waiting to check in from today to {n} days ahead, and what to prepare</value>
+  </data>
+  <data name="ui.alerts.empty_title" xml:space="preserve">
+    <value>No arrivals coming up</value>
+  </data>
+  <data name="ui.alerts.empty" xml:space="preserve">
+    <value>No booking checks in from today to {n} days ahead.</value>
+  </data>
+  <data name="ui.alerts.today" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ui.alerts.tomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
+  <data name="ui.alerts.in_days" xml:space="preserve">
+    <value>In {n} days</value>
+  </data>
+  <data name="ui.alerts.check_out" xml:space="preserve">
+    <value>leaves {date}</value>
+  </data>
+  <data name="ui.alerts.extra_bed" xml:space="preserve">
+    <value>Extra bed</value>
+  </data>
+  <data name="ui.alerts.pets" xml:space="preserve">
+    <value>{n} pet(s) {type}</value>
+  </data>
+  <data name="ui.alerts.stay_note" xml:space="preserve">
+    <value>Booking note</value>
+  </data>
+  <data name="ui.alerts.preferences" xml:space="preserve">
+    <value>Guest preferences</value>
+  </data>
+  <data name="ui.alerts.guest_note" xml:space="preserve">
+    <value>Guest note</value>
+  </data>
+  <data name="ui.alerts.open_booking" xml:space="preserve">
+    <value>View booking</value>
+  </data>
+  <data name="ui.alerts.all_bookings" xml:space="preserve">
+    <value>All bookings</value>
+  </data>
+  <data name="ui.alerts.popup_intro" xml:space="preserve">
+    <value>Let this device pop up an alert when guests are due, even while you use another tab or app (keep Stay Book open).</value>
+  </data>
+  <data name="ui.alerts.popup_enable" xml:space="preserve">
+    <value>Turn on pop-up alerts</value>
+  </data>
+  <data name="ui.alerts.popup_on" xml:space="preserve">
+    <value>Pop-up alerts are on for this device: one when a booking comes into this range and one on its check-in day.</value>
+  </data>
+  <data name="ui.alerts.popup_denied" xml:space="preserve">
+    <value>The browser blocks alerts for this site. Allow them in the site settings (icon next to the address bar), then reload.</value>
+  </data>
+  <data name="ui.alerts.popup_unsupported" xml:space="preserve">
+    <value>This browser cannot show pop-up alerts (the site must use https). The bell still lists everything.</value>
+  </data>
+  <data name="ui.alerts.popup_title" xml:space="preserve">
+    <value>Arriving: {day}</value>
+  </data>
+  <data name="ui.alerts.popup_summary_title" xml:space="preserve">
+    <value>{n} guests arriving soon</value>
+  </data>
+  <data name="ui.alerts.popup_summary_body" xml:space="preserve">
+    <value>From today to {days} days ahead. Open Stay Book to see what to prepare.</value>
+  </data>
+  <data name="ui.alerts.count_unit" xml:space="preserve">
+    <value>bookings</value>
+  </data>
 </root>

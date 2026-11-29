@@ -91,6 +91,21 @@
   /* The QR PNG carries its own white quiet zone, so it scans in the dark theme too; keep its pixels sharp. */
   .qr-image { @apply mx-auto block h-56 w-56 rounded border border-line; image-rendering: pixelated; }
 
+  /* ---------- Advance alerts: bell in the top bar and the upcoming-arrivals dialog ---------- */
+  .alert-bell { @apply relative; }
+  .alert-count {
+    @apply pointer-events-none absolute right-0 top-0 flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1 text-xs font-semibold text-primary-on;
+    line-height: 1;
+  }
+  .alerts-popup-offer { @apply flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-sunken px-3 py-2.5; }
+  .alerts-day + .alerts-day { @apply mt-6; }
+  .alerts-day-title { @apply flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line pb-2 text-base font-semibold text-ink; }
+  .alert-item { @apply flex items-start gap-3 py-3; }
+  .alert-notes { @apply mt-2 space-y-1.5 rounded border border-line bg-sunken px-3 py-2 text-sm; }
+  .alert-notes dt { @apply flex items-center gap-1.5 text-xs font-medium text-ink-muted; }
+  .alert-notes dt .icon { @apply h-3.5 w-3.5; }
+  .alert-notes dd { @apply text-ink; white-space: pre-line; }
+
   /* ---------- Receipt (ใบเสร็จรับเงิน): form beside a preview of the half-A4 receipt that prints ---------- */
   .receipt-shell { @apply mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8; }
   .receipt-head { @apply mb-6 flex flex-col items-start gap-2; }
