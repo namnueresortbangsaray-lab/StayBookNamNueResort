@@ -36,5 +36,14 @@
   ],
   "snapshot-after-lifecycle": [
     "body:json"
+  ],
+  "login-page": [
+    "body:text"
+  ],
+  "login-wrong-password": [
+    "body:text"
+  ],
+  "login-throttled-429": [
+    "body:text"
   ]
 }

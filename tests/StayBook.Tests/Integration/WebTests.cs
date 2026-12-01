@@ -432,7 +432,8 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.True(page.Headers.CacheControl?.NoStore);
         var html = await page.Content.ReadAsStringAsync();
-        Assert.Contains("value=\"บริษัท ใบเสร็จ จำกัด\"", html, StringComparison.Ordinal);
+        // "ได้รับเงินจาก" is left empty for staff to write the payer (usually a company).
+        Assert.Contains("name=\"received_from\" maxlength=\"120\" aria-describedby", html, StringComparison.Ordinal);
         Assert.Contains($"value=\"ค่าห้องพัก ห้อง {roomName} จำนวน 3 คืน\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"from\" value=\"2031-08-01\"", html, StringComparison.Ordinal);
         Assert.Contains("name=\"to\" value=\"2031-08-04\"", html, StringComparison.Ordinal);

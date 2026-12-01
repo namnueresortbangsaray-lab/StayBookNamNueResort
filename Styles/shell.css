@@ -20,6 +20,14 @@
   .nav-item.active { @apply bg-primary-subtle text-primary; }
   .nav-item.active::before { @apply absolute -left-3 bottom-2 top-2 w-[3px] rounded-r-sm bg-primary; content: ''; }
   .sidebar-footer { @apply mt-auto space-y-2 border-t border-line pt-3; }
+  .nav-item-danger { @apply text-danger hover:bg-danger-subtle hover:text-danger; }
+  /* Phone menu: larger items for thumbs, the theme switch on a row, sign-out set apart at the end. */
+  .drawer-nav { @apply px-3; }
+  .drawer-nav .nav-item { @apply h-12 text-base; }
+  .drawer-nav .nav-item .icon { @apply h-5 w-5; }
+  .drawer-nav .nav-list { @apply space-y-1; }
+  .drawer-theme { @apply flex h-12 items-center justify-between gap-3 px-3 text-base font-medium text-ink-muted; }
+  .drawer-signout { @apply mt-8 border-t border-line pt-4; }
   .user-card { @apply flex items-center gap-2.5 px-1.5 py-1; }
   .user-name { @apply truncate text-sm font-medium text-ink; }
   .user-role { @apply text-xs text-ink-subtle; }

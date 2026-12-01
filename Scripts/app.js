@@ -7,10 +7,10 @@ import { icon } from './core/icons.js';
 import { initPreferences } from './core/preferences.js';
 import { bindRowNavigation, columnMenuItems, highlight, renderTable, saveColumns, tableState, toggleSort } from './core/table.js';
 import { shrinkImage } from './core/image.js';
-import { initTheme, themePreference } from './core/theme.js';
+import { initTheme } from './core/theme.js';
 import { button, closeDropdownMenu, emptyState, menuTriggerButton, openDropdownMenu, pill, selectTab, setButtonLoading } from './core/ui.js';
 import { initReceipt } from './receipt.js';
-import { ALERT_DAYS, dayLabel, daysUntil, enablePopups, notifyArrivals, popupState, upcomingArrivals } from './arrival-alerts.js';
+import { ALERT_DAYS, dayLabel, daysUntil, enablePopups, notifyArrivals, popupState, shiftDay, upcomingArrivals } from './arrival-alerts.js';
 
 initTheme();
 initPreferences();
@@ -62,6 +62,7 @@ if ($('#app')) {
     dashboard: ['ui.nav.reports', 'ui.nav.group.records'],
     rooms: ['ui.nav.rooms', 'ui.nav.group.records'],
     users: ['ui.nav.users', 'ui.nav.group.records'],
+    feedback: ['ui.nav.feedback', 'ui.nav.group.records'],
   };
 
   const STATUS = [
@@ -93,7 +94,7 @@ if ($('#app')) {
 
   function stayMenuItems(stay) {
     const status = Number(stay.status);
-    const items = [];
+    const items = [{ action: 'stay-summary', id: stay.id, label: t('ui.summary.view'), icon: 'info' }];
     if (canBook && status === 0) items.push({ action: 'edit-booking', id: stay.id, label: t('ui.booking.edit'), icon: 'edit' });
     if (canBook && status === 1) items.push({ action: 'extend', id: stay.id, label: t('ui.action.extend'), icon: 'clock' });
     if (canCheckout && status === 2 && stay.feedback_rating == null) items.push({ action: 'feedback-link', id: stay.id, label: t('ui.feedback_link.action'), icon: 'qr' });
@@ -142,10 +143,13 @@ if ($('#app')) {
       const start = $('#range-start')?.value || '';
       const end = $('#range-end')?.value || '';
       const range = start && end ? `?start=${start}&end=${end}` : '';
-      [state.data, state.categories, state.feedback] = await Promise.all([
+      const yearAgo = new Date();
+      yearAgo.setDate(yearAgo.getDate() - 365);
+      [state.data, state.categories, state.feedback, state.feedbackYear] = await Promise.all([
         api(`/api/v1/snapshot${range}`),
         api('/api/v1/room-categories'),
         api(`/api/v1/feedback${range}`),
+        api(`/api/v1/feedback?start=${iso(yearAgo)}&end=${iso(new Date())}`),
       ]);
       state.idPhotos = new Map((await api('/api/v1/id-photos')).map(p => [p.stay_id, p]));
       if (isAdmin) state.users = await api('/api/v1/users');
@@ -182,6 +186,7 @@ if ($('#app')) {
     renderCategories();
     renderGuests();
     renderUsers();
+    renderFeedbackPage();
   }
 
   // ================= ADVANCE ALERTS =================
@@ -208,7 +213,7 @@ if ($('#app')) {
       s.booking_channel ? t(`ui.channel.${s.booking_channel}`) : '',
     ].filter(Boolean).join(' · ');
     const actions = [
-      button({ label: t('ui.alerts.open_booking'), size: 'sm', iconName: 'bookings', attributes: { 'data-action': 'stay-details', 'data-id': s.id } }),
+      button({ label: t('ui.alerts.open_booking'), size: 'sm', iconName: 'bookings', attributes: { 'data-action': 'stay-summary', 'data-id': s.id } }),
       s.check_in_date === state.data.today && canBook ? button({ label: t('ui.action.check_in'), variant: 'primary', size: 'sm', iconName: 'arrive', attributes: { 'data-action': 'check-in', 'data-id': s.id } }) : '',
     ].join('');
     return `<li class="alert-item">
@@ -267,6 +272,95 @@ if ($('#app')) {
     const result = await enablePopups();
     renderPopupState();
     if (result === 'granted') notifyArrivals(upcomingArrivals(state.data), state.data.today, openAlerts);
+  }
+
+  // ================= BOOKING SUMMARY =================
+  // Everything about one booking on one screen (calendar bar, room tile, alerts, "ดูรายละเอียด" in a booking menu),
+  // with the actions of its menu as buttons.
+  function openStaySummary(id) {
+    const s = state.data.stays.find(x => x.id === id);
+    if (!s) return;
+    const guest = state.data.guests.find(g => g.id === s.guest_id);
+    const status = STATUS[Number(s.status)] ?? STATUS[0];
+    const deposit = Number(s.deposit_amount_satang);
+    const discount = Number(s.discount_amount_satang);
+    const files = attachmentsOf([s.id]).length;
+    const yesNo = (value, yes, no) => (value ? pill('success', 'check', t(yes)) : pill('warning', 'warning', t(no)));
+    const row = (label, value) => (value === '' || value == null ? '' : `<div><dt>${h(t(label))}</dt><dd>${value}</dd></div>`);
+    const group = (title, iconName, rows) => (rows ? `<section class="summary-group"><h3 class="summary-title">${icon(iconName)}<span>${h(t(title))}</span></h3><dl class="summary-list">${rows}</dl></section>` : '');
+    $('#stay-summary-title').textContent = s.guest_name;
+    $('#stay-summary-sub').innerHTML = `${pill(status.tone, status.icon, status.label)}<span>${h([t('ui.room_label', { name: s.room_name }), s.zone, s.room_type].filter(Boolean).join(' · '))}</span>`;
+    $('#stay-summary-body').innerHTML = [
+      group('ui.summary.stay', 'calendar', [
+        row('ui.col.check_in', h(longDate(s.check_in_date))),
+        row('ui.col.check_out', h(longDate(s.check_out_date))),
+        row('ui.col.nights', h(t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }))),
+        row('ui.col.guests', h(t('ui.guests_count', { n: s.guests }))),
+        row('ui.alerts.extra_bed', h(t(s.extra_bed ? 'ui.summary.yes' : 'ui.summary.no'))),
+        row('ui.col.pet', h(Number(s.pet_count) > 0 ? t('ui.alerts.pets', { n: s.pet_count, type: s.pet_type || '' }) : t('ui.summary.no'))),
+        row('ui.summary.channel', h(s.booking_channel ? t(`ui.channel.${s.booking_channel}`) : t('ui.channel.none'))),
+      ].join('')),
+      group('ui.summary.guest', 'user', [
+        row('ui.col.phone', s.phone ? `<a class="link" href="tel:${h(String(s.phone).replace(/[^0-9+]/g, ''))}">${h(s.phone)}</a>` : h(t('ui.no_phone'))),
+        row('ui.guest.type', `${h(s.customer_type || '')}${s.is_regular ? ` ${pill('accent', 'star', t('ui.guest.regular_short'))}` : ''}`),
+        row('ui.alerts.preferences', guest?.preferences ? h(guest.preferences) : ''),
+        row('ui.alerts.guest_note', guest?.customer_note ? h(guest.customer_note) : ''),
+      ].join('')),
+      group('ui.summary.payment', 'wallet', [
+        row('ui.col.total', `<span class="num font-semibold">${money(s.total_amount_satang)}</span>`),
+        discount > 0 ? row('ui.summary.discount', `<span class="num">${money(discount)}</span>`) : '',
+        row('ui.summary.deposit', deposit > 0 ? `<span class="num">${money(deposit)}</span> ${yesNo(s.deposit_paid, 'ui.summary.paid', 'ui.summary.unpaid')}` : h(t('ui.summary.no'))),
+        row('ui.col.balance', `<span class="num font-semibold">${money(balanceOf(s))}</span>`),
+      ].join('')),
+      group('ui.summary.checks', 'idCard', [
+        row('ui.booking.id_verified', yesNo(s.id_verified, 'ui.summary.verified', 'ui.summary.not_verified')),
+        row('ui.id_photo.label', h(t(state.idPhotos?.has(s.id) ? 'ui.summary.yes' : 'ui.summary.no'))),
+        row('ui.summary.files', h(t('ui.summary.files_count', { n: files }))),
+        s.feedback_rating != null ? row('ui.summary.rating', h(t('ui.summary.rating_value', { n: Number(s.feedback_rating).toFixed(1) }))) : '',
+      ].join('')),
+      s.note ? group('ui.summary.note', 'note', `<div class="sm:col-span-2"><dt class="sr-only">${h(t('ui.summary.note'))}</dt><dd class="whitespace-pre-line">${h(s.note)}</dd></div>`) : '',
+    ].join('');
+    const actions = stayMenuItems(s).filter(item => !item.separator && item.action !== 'stay-summary')
+      .map(item => button({ label: item.label, iconName: item.icon, size: 'sm', variant: item.destructive ? 'danger' : 'secondary', attributes: { 'data-action': item.action, 'data-id': item.id } }));
+    const primary = primaryStayAction(s, 'sm');
+    $('#stay-summary-actions').innerHTML = `<div class="flex flex-wrap gap-2">${actions.join('')}</div>${primary ? `<div class="flex-none">${primary}</div>` : ''}`;
+    if (!$('#stay-summary-dialog').open) $('#stay-summary-dialog').showModal();
+    $('#stay-summary-dialog .dialog-body').scrollTop = 0;
+  }
+
+  // ================= GUEST FEEDBACK =================
+  // Checked-out bookings whose guests can still answer (link open for data-feedback-days after check-out), each with
+  // its QR code; below, the answers of the past year.
+  function renderFeedbackPage() {
+    const days = Number($('#app').dataset.feedbackDays || 30);
+    const { today, stays } = state.data;
+    const since = shiftDay(today, -days);
+    const pending = stays
+      .filter(s => Number(s.status) === 2 && s.feedback_rating == null && s.check_out_date >= since)
+      .sort((a, b) => b.check_out_date.localeCompare(a.check_out_date));
+    const step = (n, iconName, key) => `<li class="feedback-step"><span class="feedback-step-no">${n}</span>${icon(iconName)}<span>${h(t(key))}</span></li>`;
+    const row = s => `<li class="flex items-center gap-3 px-4 py-3 sm:px-5">
+      <span class="room-no">${h(s.room_name)}</span>
+      <div class="min-w-0 flex-1">
+        <p class="cell-title truncate">${h(s.guest_name)}</p>
+        <p class="cell-sub">${h(t('ui.feedback_page.checked_out', { date: thaiDate(s.check_out_date) }))} · ${h(t('ui.feedback_page.until', { date: thaiDate(shiftDay(s.check_out_date, days)) }))}</p>
+      </div>
+      ${canCheckout ? button({ label: t('ui.feedback_page.show_qr'), variant: 'primary', size: 'sm', iconName: 'qr', attributes: { 'data-action': 'feedback-link', 'data-id': s.id } }) : ''}
+    </li>`;
+    $('#feedback-page').innerHTML = `
+      <section class="card" aria-labelledby="feedback-how">
+        <div class="card-header"><h2 id="feedback-how" class="card-title">${h(t('ui.feedback_page.how_title'))}</h2></div>
+        <ol class="feedback-steps card-body">
+          ${step(1, 'depart', 'ui.feedback_page.step1')}
+          ${step(2, 'qr', 'ui.feedback_page.step2')}
+          ${step(3, 'star', 'ui.feedback_page.step3')}
+        </ol>
+      </section>
+      <section class="card mt-6" aria-labelledby="feedback-pending">
+        <div class="card-header"><h2 id="feedback-pending" class="card-title">${h(t('ui.feedback_page.pending_title'))}</h2>${pill('info', 'qr', t('ui.items_count', { n: pending.length }))}</div>
+        ${listOrEmpty(pending.map(row), t('ui.feedback_page.pending_empty', { n: days }))}
+      </section>
+      ${feedbackCard(state.feedbackYear, { id: 'feedback-year', sub: t('ui.feedback_page.answers_sub') })}`;
   }
 
   // ================= TODAY =================
@@ -362,7 +456,25 @@ if ($('#app')) {
     const zones = byZoneOrder(new Set(rooms.map(x => x.room.zone)));
     const chip = (attr, value, label, count, current, tone = '') => `<button type="button" class="chip" data-${attr}="${h(value)}" aria-pressed="${current === value}">${tone ? `<span class="legend-swatch tone-${tone}"></span>` : ''}<span>${h(label)}</span><span class="count">${count}</span></button>`;
 
+    // Free = nobody in the room right now (vacant or arriving today); busy = a guest is in (occupied or leaving today).
+    const isFree = x => x.key === 'vacant' || x.key === 'arriving';
+    const free = rooms.filter(isFree).length;
+    const busyPercent = rooms.length ? Math.round(((rooms.length - free) / rooms.length) * 100) : 0;
+    const hero = `<div class="room-hero">
+        <div class="room-hero-head">
+          <span class="room-hero-mark">${icon('home')}</span>
+          <div class="min-w-0"><p class="room-hero-title">${h(t('app_name'))}</p><p class="room-hero-date">${h(longDate(state.data.today))}</p></div>
+        </div>
+        <dl class="room-hero-stats">
+          <div class="room-hero-stat"><dt>${icon('vacant')}<span>${h(t('ui.room_state.vacant'))}</span></dt><dd>${number(free)}</dd></div>
+          <div class="room-hero-stat"><dt>${icon('bed')}<span>${h(t('ui.room_board.in_use'))}</span></dt><dd>${number(rooms.length - free)}</dd></div>
+          <div class="room-hero-stat"><dt>${icon('rooms')}<span>${h(t('ui.room_board.all_rooms'))}</span></dt><dd>${number(rooms.length)}</dd></div>
+        </dl>
+        <div class="room-hero-bar" role="img" aria-label="${h(t('ui.room_board.occupancy', { n: busyPercent }))}"><span style="width:${busyPercent}%"></span></div>
+        <p class="room-hero-note">${h(t('ui.room_board.occupancy', { n: busyPercent }))}</p>
+      </div>`;
     $('#room-summary').innerHTML = rooms.length ? `
+      ${hero}
       <div class="chip-row mb-2" role="group" aria-label="${h(t('ui.room_board.state_filter'))}">
         ${chip('room-state', '', t('ui.filter.all'), rooms.length, state.roomState)}
         ${Object.entries(ROOM_STATES).map(([key, x]) => chip('room-state', key, x.label, rooms.filter(r => r.key === key).length, state.roomState, x.tone)).join('')}
@@ -391,18 +503,21 @@ if ($('#app')) {
     $('#room-map').innerHTML = byZoneOrder(new Set(shown.map(x => x.room.zone))).map(zone => {
       const inZone = shown.filter(x => x.room.zone === zone);
       return `<section class="mb-8" aria-label="${h(zone)}">
-        <h2 class="mb-3 flex items-baseline gap-2 text-base font-semibold">${h(zone)}<span class="text-sm font-normal text-ink-subtle">${h(t('ui.rooms_count', { n: inZone.length }))}</span></h2>
+        <h2 class="room-zone-head"><span class="room-zone-name">${icon('roomMap')}<span>${h(zone)}</span></span>${pill('success', 'vacant', t('ui.room_board.free_of', { free: inZone.filter(isFree).length, total: inZone.length }))}</h2>
         <div class="room-grid">${inZone.map(({ room, key, stay }) => {
           const status = ROOM_STATES[key];
-          const foot = stay
-            ? `<p class="truncate font-medium text-ink">${h(stay.guest_name)}</p><p class="text-xs text-ink-subtle">${h(key === 'arriving' ? t('ui.room_board.arrives_today') : t('ui.room_board.leaves', { date: shortDate(stay.check_out_date) }))}</p>`
-            : `<p class="flex items-baseline justify-between"><span class="font-medium tabular-nums text-ink">${money(room.price_satang)}</span><span class="text-xs text-ink-subtle">${h(t('ui.per_night'))}</span></p>`;
-          return `<button type="button" class="room-tile tone-${status.tone}" data-action="${stay ? 'stay-details' : 'new-booking'}" data-id="${stay?.id || room.id}">
-            <span class="flex items-start justify-between gap-2">
-              <span><span class="room-tile-no block">${h(room.name)}</span><span class="room-tile-type flex items-center gap-1.5"><span>${h(room.type)}</span>${room.is_pet_friendly ? `${icon('paw', 'h-3.5 w-3.5 shrink-0')}<span class="sr-only">${h(t('ui.pet_friendly'))}</span>` : ''}</span></span>
-              ${pill(status.tone, status.icon, status.label)}
-            </span>
-            <span class="room-tile-foot block">${foot}</span>
+          // A guest's name without the honorific, so it fits a small tile; the full details are in the title.
+          const guest = stay ? String(stay.guest_name).replace(/^(คุณ|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '') : '';
+          const detail = stay
+            ? (key === 'arriving' ? t('ui.room_board.arrives_today') : t('ui.room_board.leaves', { date: shortDate(stay.check_out_date) }))
+            : `${money(room.price_satang)} ${t('ui.per_night')}`;
+          const title = [t('ui.room_label', { name: room.name }), room.type, status.label, stay?.guest_name, detail].filter(Boolean).join(' · ');
+          return `<button type="button" class="room-tile tone-${status.tone}" data-action="${stay ? 'stay-summary' : 'new-booking'}" data-id="${stay?.id || room.id}" title="${h(title)}">
+            <span class="room-tile-icon" aria-hidden="true">${icon(status.icon)}</span>
+            <span class="room-tile-no">${h(room.name)}</span>
+            <span class="room-tile-state">${h(status.label)}</span>
+            <span class="room-tile-meta">${stay ? h(guest) : money(room.price_satang)}</span>
+            ${room.is_pet_friendly ? `<span class="room-tile-pet">${icon('paw')}<span class="sr-only">${h(t('ui.pet_friendly'))}</span></span>` : ''}
           </button>`;
         }).join('')}</div>
       </section>`;
@@ -514,7 +629,7 @@ if ($('#app')) {
         const n = nights(s.check_in_date, s.check_out_date);
         const label = [s.guest_name, `${t('ui.col.room')} ${s.room_name}`, `${thaiDate(s.check_in_date)} – ${thaiDate(s.check_out_date)}`, t('ui.nights_count', { n }), t('ui.guests_count', { n: s.guests }), status.label].join(' · ');
         const classes = ['tl-bar', `tone-${status.tone}`, dayIndex(s.check_in_date) < 0 ? 'is-cont-start' : '', dayIndex(s.check_out_date) > days ? 'is-cont-end' : ''].filter(Boolean).join(' ');
-        return `<button type="button" class="${classes}" style="grid-row:${row};grid-column:${from + 2} / ${to + 2}" data-menu-trigger="stay" data-id="${s.id}" title="${h(label)}">
+        return `<button type="button" class="${classes}" style="grid-row:${row};grid-column:${from + 2} / ${to + 2}" data-action="stay-summary" data-id="${s.id}" title="${h(label)}">
           ${icon(status.icon, 'h-3.5 w-3.5 flex-none')}<span class="truncate">${h(barName(s.guest_name))}</span>${to - from > 2 ? `<span class="tl-bar-meta">${h(t('ui.nights_count', { n }))}</span>` : ''}<span class="sr-only"> · ${h(label)}</span>
         </button>`;
       }).join('');
@@ -699,13 +814,13 @@ if ($('#app')) {
   }
 
   // Guest feedback (D-30): answers guests sent through their link, for bookings that start in the report range.
-  function feedbackCard(f) {
+  function feedbackCard(f, { id = 'feedback', sub = t('ui.reports.feedback_sub') } = {}) {
     if (!f) return '';
     const score = value => t('ui.reports.feedback_score', { n: Number(value).toFixed(1) });
     const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
-    const header = `<div class="card-header items-start"><div><h2 id="feedback-title" class="card-title">${h(t('ui.reports.feedback_title'))}</h2><p class="text-sm text-ink-muted">${h(t('ui.reports.feedback_sub'))}</p></div></div>`;
+    const header = `<div class="card-header items-start"><div><h2 id="${id}-title" class="card-title">${h(t('ui.reports.feedback_title'))}</h2><p class="text-sm text-ink-muted">${h(sub)}</p></div></div>`;
     if (!f.response_count) {
-      return `<section class="card mt-6" aria-labelledby="feedback-title">${header}<div class="card-body">${emptyState({ iconName: 'star', title: t('ui.reports.feedback_empty') })}</div></section>`;
+      return `<section class="card mt-6" aria-labelledby="${id}-title">${header}<div class="card-body">${emptyState({ iconName: 'star', title: t('ui.reports.feedback_empty') })}</div></section>`;
     }
     const topics = [
       ['cleanliness_rating', f.average_cleanliness],
@@ -713,7 +828,7 @@ if ($('#app')) {
       ['facility_rating', f.average_facility],
     ];
     const answered = value => iso(new Date(value));
-    return `<section class="card mt-6" aria-labelledby="feedback-title">
+    return `<section class="card mt-6" aria-labelledby="${id}-title">
       ${header}
       <div class="card-body grid gap-6 md:grid-cols-2">
         <dl class="figure-list">
@@ -721,8 +836,8 @@ if ($('#app')) {
           <div class="figure"><dt>${h(t('ui.reports.feedback_responses'))}</dt><dd>${number(f.response_count)} <span class="block text-xs font-normal text-ink-subtle">${h(t('ui.reports.feedback_rate', { n: number(f.response_count), total: number(f.checked_out_count) }))}</span></dd></div>
           <div class="figure"><dt>${h(t('ui.reports.feedback_return'))}</dt><dd>${percent(f.would_return_count, f.response_count)}%</dd></div>
         </dl>
-        <section aria-labelledby="feedback-topics-title">
-          <h3 id="feedback-topics-title" class="mb-2 text-sm font-medium text-ink-muted">${h(t('ui.reports.feedback_topics'))}</h3>
+        <section aria-labelledby="${id}-topics-title">
+          <h3 id="${id}-topics-title" class="mb-2 text-sm font-medium text-ink-muted">${h(t('ui.reports.feedback_topics'))}</h3>
           <ul class="space-y-3 text-sm">${topics.map(([key, value]) => `<li>
             <div class="flex items-center justify-between gap-3"><span class="text-ink-muted">${h(t(`ui.guest_feedback.q.${key}`))}</span><span class="tabular-nums text-ink">${h(score(value))}</span></div>
             <div class="stack-bar mt-1.5" aria-hidden="true"><span class="tone-primary" style="width:${(Number(value) / 5) * 100}%"></span></div>
@@ -1010,6 +1125,16 @@ if ($('#app')) {
   }
 
   // ================= FORMS =================
+  // Pet types offered in the booking form; "อื่น ๆ" lets staff type the animal, which is what gets stored.
+  const PET_OTHER = 'อื่น ๆ';
+  const PET_LISTED = ['สุนัข', 'แมว'];
+  function syncPetOther(form, focus = false) {
+    const other = form.elements.pet_type.value === PET_OTHER;
+    $('#booking-pet-other-field').hidden = !other;
+    if (!other) form.elements.pet_type_other.value = '';
+    else if (focus) form.elements.pet_type_other.focus();
+  }
+
   function fillForm(form, data) {
     for (const [k, v] of Object.entries(data)) {
       const el = form.elements.namedItem(k);
@@ -1064,7 +1189,12 @@ if ($('#app')) {
       const s = state.data.stays.find(x => x.id === id);
       fillForm(f, { ...s, id: s.id, deposit_amount: Number(s.deposit_amount_satang) / 100, discount_amount: Number(s.discount_amount_satang) / 100, check_in_now: Number(s.status) === 1 });
       f.elements.room_id.innerHTML = roomOptions(s.room_id);
+      if (s.pet_type && !PET_LISTED.includes(s.pet_type)) {
+        f.elements.pet_type.value = PET_OTHER;
+        f.elements.pet_type_other.value = s.pet_type;
+      }
     }
+    syncPetOther(f);
     $('#booking-dialog [data-dialog-title]').textContent = t(id ? 'ui.booking.edit' : 'ui.booking.new');
     f.querySelector('[data-submit-label]').textContent = t(id ? 'ui.save' : 'ui.booking.new');
     $('#booking-receipt').href = id ? `/receipt?stay=${encodeURIComponent(id)}` : '/receipt';
@@ -1194,7 +1324,7 @@ if ($('#app')) {
     thumb.hidden = !src;
     f.querySelector('[data-id-photo-preview]').src = src || '';
     f.querySelector('[data-action="remove-id-photo"]').hidden = !src;
-    f.querySelector('[data-id-photo-pick]').textContent = t(src ? 'ui.id_photo.replace' : 'ui.id_photo.add');
+    f.querySelector('[data-id-photo-pick]').textContent = t(src ? 'ui.id_photo.retake' : 'ui.id_photo.take');
   }
 
   async function pickIdPhoto(input) {
@@ -1439,13 +1569,6 @@ if ($('#app')) {
       if (item && items) openDropdownMenu(b, items(item), b.getAttribute('aria-label') ?? b.title);
       return;
     }
-    if (b.dataset.action === 'theme-menu') {
-      const preference = themePreference();
-      openDropdownMenu(b, ['light', 'dark', 'system'].map(x => ({
-        label: t(`ui.theme.${x}`), icon: { light: 'sun', dark: 'moon', system: 'system' }[x], role: 'menuitemradio', checked: preference === x, attributes: { 'data-theme-option': x },
-      })), t('ui.theme.label'));
-      return;
-    }
     if (b.dataset.columns) {
       const table = tableOf(b.dataset.columns);
       openDropdownMenu(b, columnMenuItems(table, table.columns || []), t('ui.table.columns'));
@@ -1524,8 +1647,11 @@ if ($('#app')) {
 
     const a = b.dataset.action;
     const id = b.dataset.id;
+    if (a && a !== 'stay-summary' && b.closest('#stay-summary-dialog')) $('#stay-summary-dialog').close();
+    if (a === 'stay-summary') openStaySummary(id);
     if (a === 'new-booking') openBooking(null, id);
     if (a === 'pick-id-photo') $('#booking-id-photo').click();
+    if (a === 'pick-id-photo-gallery') $('#booking-id-photo-gallery').click();
     if (a === 'remove-id-photo') {
       state.idPhotoDraft = null;
       state.idPhotoRemoved = true;
@@ -1604,6 +1730,10 @@ if ($('#app')) {
       renderRoomMap();
     }
     if (a === 'arrival-alerts') openAlerts();
+    if (a === 'sign-out') {
+      const confirmed = await confirmAction({ title: t('ui.signout.title'), message: t('ui.signout.message'), confirmLabel: t('ui.nav.signout'), destructive: true });
+      if (confirmed) b.closest('form').submit();
+    }
     if (a === 'enable-alert-popups') await turnOnAlertPopups();
     if (a === 'stay-details') {
       b.closest('dialog')?.close();
@@ -1708,10 +1838,20 @@ if ($('#app')) {
     d.status = d.check_in_now ? 1 : (id ? state.data.stays.find(s => s.id === id).status : 0);
     delete d.id;
     delete d.check_in_now;
+    if (d.pet_type === PET_OTHER) d.pet_type = String(d.pet_type_other || '').trim();
+    delete d.pet_type_other;
     await mutate(id ? `/api/v1/stays/${id}` : '/api/v1/stays', id ? 'PUT' : 'POST', d, e.currentTarget, { after: saved => saveIdPhoto(saved.id) });
   });
 
   $('#booking-id-photo').addEventListener('change', e => pickIdPhoto(e.target));
+  $('#booking-id-photo-gallery').addEventListener('change', e => pickIdPhoto(e.target));
+  $('#booking-pet-type').addEventListener('change', e => {
+    const f = e.target.form;
+    syncPetOther(f, true);
+    // Choosing a pet with the count still at 0 means one pet.
+    if (e.target.value && Number(f.elements.pet_count.value || 0) === 0) f.elements.pet_count.value = 1;
+    updatePrice();
+  });
 
   $('#room-type').addEventListener('change', e => applyTypeDefaults(e.target.form));
   $('#user-role').addEventListener('change', e => showRoleHint(e.target.form));

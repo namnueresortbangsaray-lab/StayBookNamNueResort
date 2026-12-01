@@ -17,14 +17,47 @@
   .login-card { @apply m-auto w-full max-w-sm; }
 
   /* ---------- Room board ---------- */
-  .room-grid { @apply grid gap-3; grid-template-columns: repeat(auto-fill, minmax(11.5rem, 1fr)); }
-  .room-tile {
-    @apply flex min-h-[8.5rem] flex-col justify-between rounded-lg border border-line bg-surface p-3.5 text-left hover:border-line-strong hover:bg-raised;
-    box-shadow: inset 3px 0 0 rgb(var(--tone));
+  /* Summary banner: resort and date, free / in use / all rooms as figures, an occupancy bar. */
+  .room-hero { @apply mb-5 rounded-lg bg-primary p-4 text-primary-on sm:p-6; }
+  .room-hero-head { @apply flex items-center gap-3; }
+  .room-hero-mark { @apply flex h-12 w-12 flex-none items-center justify-center rounded-full bg-surface text-primary; }
+  .room-hero-mark .icon { @apply h-6 w-6; }
+  .room-hero-title { @apply text-lg font-semibold leading-snug; }
+  .room-hero-date { @apply text-sm; }
+  .room-hero-stats { @apply mt-5 grid grid-cols-3 gap-2 sm:max-w-xl sm:gap-3; }
+  .room-hero-stat { @apply rounded-lg bg-primary-on/10 px-3 py-2.5; }
+  .room-hero-stat dt { @apply flex items-center gap-1.5 text-xs font-medium; }
+  .room-hero-stat dt .icon { @apply h-4 w-4 flex-none; }
+  .room-hero-stat dd { @apply mt-1 text-2xl font-semibold tabular-nums leading-none; }
+  .room-hero-bar { @apply mt-4 h-2 overflow-hidden rounded-full bg-primary-on/20 sm:max-w-xl; }
+  .room-hero-bar span { @apply block h-full rounded-full bg-primary-on; transition: width var(--motion-slow) var(--ease-out); }
+  .room-hero-note { @apply mt-1.5 text-xs; }
+  .room-zone-head { @apply mb-3 flex items-center justify-between gap-2 text-base font-semibold text-ink; }
+  .room-zone-name { @apply flex items-center gap-2; }
+  .room-zone-name .icon { @apply h-[1.125rem] w-[1.125rem] text-primary; }
+  /* Rooms as icons: three per row on phones, as many as fit from 640px. Each tile carries its status tone: a band on
+     top, the room icon in a filled circle with a soft halo, and the status as a small pill. */
+  .room-grid { @apply grid grid-cols-3 gap-2.5; }
+  @media (min-width: 640px) {
+    .room-grid { gap: 0.875rem; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
   }
-  .room-tile-no { @apply text-xl font-semibold tabular-nums leading-none text-ink; }
-  .room-tile-type { @apply mt-1 text-xs text-ink-subtle; }
-  .room-tile-foot { @apply mt-3 border-t border-line pt-2 text-sm; }
+  .room-tile {
+    @apply relative flex min-h-[9.5rem] min-w-0 flex-col items-center justify-center gap-1 overflow-hidden rounded-lg border border-line bg-surface px-2 pb-3 pt-4 text-center;
+    transition: border-color var(--motion-fast) ease, background-color var(--motion-fast) ease;
+  }
+  .room-tile::before { @apply absolute inset-x-0 top-0 h-1; content: ''; background: rgb(var(--tone)); }
+  .room-tile:hover { background: rgb(var(--tone-bg) / 0.5); border-color: rgb(var(--tone) / 0.6); }
+  .room-tile-icon {
+    @apply mb-1 flex h-12 w-12 items-center justify-center rounded-full text-surface;
+    background: rgb(var(--tone));
+    box-shadow: 0 0 0 5px rgb(var(--tone-bg));
+  }
+  .room-tile-icon .icon { @apply h-6 w-6; }
+  .room-tile-no { @apply mt-1 max-w-full truncate text-xl font-semibold tabular-nums leading-tight text-ink; }
+  .room-tile-state { @apply max-w-full truncate rounded-full px-2 py-0.5 text-xs font-medium; color: rgb(var(--tone)); background: rgb(var(--tone-bg)); }
+  .room-tile-meta { @apply max-w-full truncate text-xs tabular-nums text-ink-muted; }
+  .room-tile-pet { @apply absolute right-2 top-2.5; color: rgb(var(--tone)); }
+  .room-tile-pet .icon { @apply h-4 w-4; }
   .room-dot { @apply inline-flex h-7 min-w-[2.75rem] items-center justify-center gap-1 rounded border px-1.5 text-xs font-semibold tabular-nums; color: rgb(var(--tone)); background: rgb(var(--tone-bg)); border-color: rgb(var(--tone) / 0.3); }
 
   /* ---------- Calendar ---------- */
@@ -90,6 +123,12 @@
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }
   /* The QR PNG carries its own white quiet zone, so it scans in the dark theme too; keep its pixels sharp. */
   .qr-image { @apply mx-auto block h-56 w-56 rounded border border-line; image-rendering: pixelated; }
+
+  /* ---------- Guest feedback page: how it works, bookings waiting for an answer, the answers ---------- */
+  .feedback-steps { @apply grid gap-3 sm:grid-cols-3; }
+  .feedback-step { @apply flex items-center gap-3 rounded-lg border border-line bg-sunken px-3 py-3 text-sm text-ink; }
+  .feedback-step .icon { @apply h-5 w-5 flex-none text-primary; }
+  .feedback-step-no { @apply flex h-7 w-7 flex-none items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-on; }
 
   /* ---------- Advance alerts: bell in the top bar and the upcoming-arrivals dialog ---------- */
   .alert-bell { @apply relative; }

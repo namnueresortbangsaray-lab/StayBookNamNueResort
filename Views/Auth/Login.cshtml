@@ -35,7 +35,7 @@
       <form method="post" action="/login" asp-antiforgery="true" class="mt-6 space-y-4">
         <div>
           <label class="label" for="email">@T["ui.login.email"]</label>
-          <input class="field" id="email" name="email" type="email" placeholder="admin@@staybook.local" autocomplete="username" required autofocus>
+          <input class="field" id="email" name="email" type="email" inputmode="email" autocomplete="username" required autofocus>
         </div>
         <div>
           <label class="label" for="password">@T["ui.login.password"]</label>
@@ -46,6 +46,7 @@
         </div>
         <button class="btn btn-primary btn-lg w-full" type="submit">@T["login"]</button>
       </form>
+      <p class="mt-4 flex items-start gap-2 text-sm text-ink-muted"><icon name="info" class="mt-0.5 h-4 w-4 flex-none" /><span>@T["ui.login.help"]</span></p>
 
       <p class="mt-10 text-xs text-ink-subtle">@T["ui.login.footer"]</p>
     </div>

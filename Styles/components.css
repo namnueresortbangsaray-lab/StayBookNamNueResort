@@ -325,7 +325,23 @@
   .dialog-sub { @apply mt-0.5 text-sm text-ink-muted; }
   .dialog-body { @apply min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6; }
   .dialog-actions { @apply flex flex-none items-center justify-end gap-2 border-t border-line bg-surface px-5 py-3 sm:px-6; padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
-  .id-photo-field { @apply mt-1 flex items-start gap-3; }
+  /* Booking summary: groups of label / value pairs, two columns from 640px. */
+  .summary-group + .summary-group { @apply border-t border-line pt-5; }
+  .summary-title { @apply mb-3 flex items-center gap-2 text-sm font-semibold text-ink; }
+  .summary-title .icon { @apply h-[1.125rem] w-[1.125rem] text-primary; }
+  .summary-list { @apply grid gap-x-6 gap-y-3 sm:grid-cols-2; }
+  .summary-list dt { @apply text-xs text-ink-subtle; }
+  .summary-list dd { @apply mt-0.5 flex flex-wrap items-center gap-2 text-sm text-ink; }
+
+  /* ID card check in the booking form: one panel with the "checked" box and the photo pickers (camera or library). */
+  .id-check { @apply rounded-lg border border-line bg-sunken p-3 sm:p-4; }
+  .id-check-title { @apply mb-3 flex items-center gap-2 text-sm font-semibold text-ink; }
+  .id-check-title .icon { @apply h-[1.125rem] w-[1.125rem] text-primary; }
+  .id-check .check-row { @apply bg-surface; }
+  .id-photo-actions { @apply grid grid-cols-2 gap-2 sm:flex sm:flex-wrap; }
+  .id-photo-actions [data-action='remove-id-photo'] { @apply col-span-2; }
+  .id-photo-pick { @apply border-primary/40 text-primary; }
+  .id-photo-field { @apply mt-1 flex flex-col items-start gap-3 sm:flex-row; }
   .id-photo-thumb { @apply h-20 w-28 flex-none overflow-hidden rounded border border-line bg-sunken; }
   .id-photo-thumb img { @apply h-full w-full object-cover; }
   .form-section + .form-section { @apply mt-6 border-t border-line pt-6; }

@@ -1,6 +1,6 @@
-// Light / Dark / System theme. The head script (_ThemeBoot) applies it before first paint; this module handles
-// changes: saves to localStorage and a cookie (so the server can render the right theme), follows the OS in System
-// mode, and syncs other tabs.
+// Light / dark theme, switched by one icon button ([data-theme-toggle]). The head script (_ThemeBoot) applies it before
+// first paint; this module handles changes: saves to localStorage and a cookie (so the server can render the right
+// theme) and syncs other tabs. Until someone picks a theme it follows the device ('system', not offered as a choice).
 const root = document.documentElement;
 const media = window.matchMedia('(prefers-color-scheme: dark)');
 
@@ -16,14 +16,11 @@ function apply(preference, animate) {
   root.dataset.theme = resolved;
   const meta = document.querySelector('meta[name="theme-color"]');
   meta?.setAttribute('content', meta.dataset[resolved]);
-  document.querySelectorAll('[data-theme-option]').forEach(option => {
-    const selected = option.dataset.themeOption === preference;
-    option.setAttribute(option.getAttribute('role') === 'menuitemradio' ? 'aria-checked' : 'aria-pressed', String(selected));
-  });
+  document.querySelectorAll('[data-theme-toggle]').forEach(button => button.setAttribute('aria-pressed', String(resolved === 'dark')));
 }
 
 export function setTheme(preference) {
-  if (!['light', 'dark', 'system'].includes(preference)) return;
+  if (!['light', 'dark'].includes(preference)) return;
   try {
     localStorage.setItem('theme', preference);
   } catch {
@@ -32,6 +29,8 @@ export function setTheme(preference) {
   document.cookie = `theme=${preference}; path=/; max-age=31536000; samesite=lax`;
   apply(preference, true);
 }
+
+export const toggleTheme = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
 export function initTheme() {
   apply(themePreference(), false);
@@ -42,7 +41,6 @@ export function initTheme() {
     if (event.key === 'theme' && event.newValue) apply(event.newValue, true);
   });
   document.addEventListener('click', event => {
-    const option = event.target.closest('[data-theme-option]');
-    if (option) setTheme(option.dataset.themeOption);
+    if (event.target.closest('[data-theme-toggle]')) toggleTheme();
   });
 }

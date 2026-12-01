@@ -1,12 +1,13 @@
 @model StayBook.Services.Actor
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.AuthOptions> AuthSettings
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.IdPhotoOptions> PhotoSettings
+@inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.FeedbackOptions> FeedbackSettings
 @{
     var name = string.IsNullOrEmpty(Model.Name) ? T["ui.user.fallback"].Value : Model.Name;
     var initial = System.Globalization.StringInfo.GetNextTextElement(name);
     var role = T[$"ui.role.{Model.Role}"];
 }
-<div id="app" data-role="@Model.Role" data-user-id="@Model.Id" class="app-shell">
+<div id="app" data-role="@Model.Role" data-user-id="@Model.Id" data-feedback-days="@FeedbackSettings.Value.LinkDays" class="app-shell">
   <div id="splash" class="splash" aria-hidden="true"><div class="progress"></div></div>
 
   <aside id="sidebar" class="sidebar no-print">
@@ -33,7 +34,7 @@
         </div>
         <button type="button" class="nav-item" data-action="change-password" data-tip="@T["ui.account.change_password"]"><icon name="key" /><span class="nav-label">@T["ui.account.change_password"]</span></button>
         <form method="post" action="/logout" asp-antiforgery="true">
-          <button class="nav-item" type="submit" data-tip="@T["ui.nav.signout"]"><icon name="signout" /><span class="nav-label">@T["ui.nav.signout"]</span></button>
+          <button class="nav-item" type="button" data-action="sign-out" data-tip="@T["ui.nav.signout"]"><icon name="signout" /><span class="nav-label">@T["ui.nav.signout"]</span></button>
         </form>
       </div>
     </div>
@@ -58,7 +59,7 @@
         </button>
         <button type="button" class="btn btn-ghost btn-icon sm:hidden" data-action="command" aria-label="@T["ui.search"]"><icon name="search" /></button>
         <button type="button" class="btn btn-ghost btn-icon alert-bell" data-action="arrival-alerts" aria-haspopup="dialog" title="@T["ui.alerts.title"]"><icon name="bell" /><span class="sr-only">@T["ui.alerts.title"] </span><span id="alert-count" class="alert-count" hidden></span><span id="alert-count-unit" class="sr-only" hidden> @T["ui.alerts.count_unit"]</span></button>
-        <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-action="theme-menu" aria-haspopup="menu" aria-expanded="false" aria-label="@T["ui.theme.label"]" title="@T["ui.theme.label"]"><icon name="sun" class="theme-icon-light" /><icon name="moon" class="theme-icon-dark" /></button>
+        <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-theme-toggle aria-pressed="false" aria-label="@T["ui.theme.dark_mode"]" title="@T["ui.theme.toggle"]"><icon name="moon" class="theme-icon-light" /><icon name="sun" class="theme-icon-dark" /></button>
         <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-action="toggle-density" aria-pressed="false" aria-label="@T["ui.density.compact"]" title="@T["ui.density.compact"]"><icon name="density" /></button>
         <button type="button" class="btn btn-primary" data-action="new-booking" data-booking-control>
           <icon name="plus" />
@@ -145,6 +146,10 @@
           </div>
         </div>
         <div id="analytics"></div>
+      </section>
+
+      <section id="page-feedback" data-page-panel hidden aria-labelledby="page-title">
+        <div id="feedback-page"></div>
       </section>
 
       <section id="page-users" data-page-panel hidden aria-labelledby="page-title">
@@ -315,6 +320,10 @@
             <label class="label" for="booking-pet-count">@T["ui.booking.pet_count"]</label>
             <input id="booking-pet-count" class="field" type="number" name="pet_count" min="0" value="0" inputmode="numeric">
           </div>
+          <div id="booking-pet-other-field" class="sm:col-span-2" hidden>
+            <label class="label" for="booking-pet-other">@T["ui.booking.pet_other_name"]<span class="req" aria-hidden="true">*</span></label>
+            <input id="booking-pet-other" class="field" name="pet_type_other" maxlength="60" placeholder="@T["ui.booking.pet_other_placeholder"]">
+          </div>
         </div>
       </section>
       <section class="form-section">
@@ -332,23 +341,27 @@
             <input type="checkbox" name="deposit_paid" class="form-checkbox check">
             <span>@T["ui.booking.deposit_paid"]</span>
           </label>
-          <label class="check-row">
-            <input type="checkbox" name="id_verified" class="form-checkbox check">
-            <span>@T["ui.booking.id_verified"]</span>
-          </label>
-          <div class="sm:col-span-2">
-            <p class="label" id="booking-id-photo-label">@T["ui.id_photo.label"]</p>
+          <div class="id-check sm:col-span-2">
+            <p class="id-check-title"><icon name="idCard" /><span>@T["ui.id_photo.section"]</span></p>
+            <label class="check-row">
+              <input type="checkbox" name="id_verified" class="form-checkbox check">
+              <span>@T["ui.booking.id_verified"]</span>
+            </label>
+            <p class="label mt-4" id="booking-id-photo-label">@T["ui.id_photo.label"]</p>
             <div class="id-photo-field">
               <button type="button" class="id-photo-thumb" data-action="view-id-photo" hidden aria-label="@T["ui.id_photo.view"]"><img data-id-photo-preview alt=""></button>
               <div class="min-w-0 flex-1">
-                <div class="flex flex-wrap gap-2">
-                  <button type="button" class="btn btn-secondary btn-sm" data-action="pick-id-photo" aria-describedby="booking-id-photo-label booking-id-photo-status"><icon name="camera" /><span data-id-photo-pick>@T["ui.id_photo.add"]</span></button>
-                  <button type="button" class="btn btn-ghost btn-sm" data-action="remove-id-photo" hidden><icon name="trash" /><span>@T["ui.id_photo.remove"]</span></button>
+                <div class="id-photo-actions">
+                  <button type="button" class="btn btn-secondary id-photo-pick" data-action="pick-id-photo" aria-describedby="booking-id-photo-label booking-id-photo-status"><icon name="camera" /><span data-id-photo-pick>@T["ui.id_photo.take"]</span></button>
+                  <button type="button" class="btn btn-secondary id-photo-pick" data-action="pick-id-photo-gallery" aria-describedby="booking-id-photo-label booking-id-photo-status"><icon name="image" /><span>@T["ui.id_photo.gallery"]</span></button>
+                  <button type="button" class="btn btn-ghost" data-action="remove-id-photo" hidden><icon name="trash" /><span>@T["ui.id_photo.remove"]</span></button>
                 </div>
                 <p id="booking-id-photo-status" class="hint" data-id-photo-status aria-live="polite"></p>
                 <p class="hint">@T["ui.id_photo.retention", PhotoSettings.Value.RetentionDays]</p>
               </div>
+              @* Two pickers: the camera (capture) and the phone's photo library (no capture); desktops show a file chooser for both. *@
               <input id="booking-id-photo" type="file" accept="image/*" capture="environment" hidden>
+              <input id="booking-id-photo-gallery" type="file" accept="image/*" hidden>
             </div>
           </div>
           <label class="check-row sm:col-span-2">
@@ -677,6 +690,18 @@
 </dialog>
 
 <!-- Guest feedback link and QR code (D-30) -->
+<dialog id="stay-summary-dialog" class="modal [--dialog-w:40rem]" aria-labelledby="stay-summary-title">
+  <div class="dialog-header">
+    <div class="min-w-0">
+      <h2 id="stay-summary-title" class="dialog-title"></h2>
+      <p id="stay-summary-sub" class="dialog-sub mt-1 flex flex-wrap items-center gap-2"></p>
+    </div>
+    <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="@T["ui.close"]"><icon name="close" /></button>
+  </div>
+  <div id="stay-summary-body" class="dialog-body space-y-5"></div>
+  <div id="stay-summary-actions" class="dialog-actions flex-wrap justify-between"></div>
+</dialog>
+
 <dialog id="alerts-dialog" class="modal [--dialog-w:38rem]" aria-labelledby="alerts-title">
   <div class="dialog-header">
     <div>
@@ -803,20 +828,6 @@
 <dialog id="mobile-more-dialog" class="drawer drawer-left [--dialog-w:20rem]" aria-label="@T["ui.nav.label"]">
   <div class="drawer-inner">
     <div class="dialog-header items-center">
-      <partial name="_Logo" model='"h-9 w-auto"' />
-      <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="@T["ui.close"]"><icon name="close" /></button>
-    </div>
-    <nav class="dialog-body px-3" aria-label="@T["ui.nav.label"]">
-      @{ ViewData["NavId"] = "drawer"; }
-      <partial name="_NavItems" />
-      <p class="nav-heading">@T["ui.theme.label"]</p>
-      <div class="px-1"><partial name="_ThemeSwitch" /></div>
-      <p class="nav-heading">@T["ui.account.title"]</p>
-      <ul class="nav-list">
-        <li><button type="button" class="nav-item" data-action="change-password"><icon name="key" /><span class="nav-label">@T["ui.account.change_password"]</span></button></li>
-      </ul>
-    </nav>
-    <div class="dialog-actions justify-between">
       <div class="user-card min-w-0">
         <span class="avatar" aria-hidden="true">@initial</span>
         <div class="min-w-0">
@@ -824,10 +835,21 @@
           <p class="user-role">@(role.ResourceNotFound ? Model.Role : role)</p>
         </div>
       </div>
-      <form method="post" action="/logout" asp-antiforgery="true">
-        <button class="btn btn-secondary" type="submit"><icon name="signout" /><span>@T["ui.nav.signout"]</span></button>
-      </form>
+      <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="@T["ui.close"]"><icon name="close" /></button>
     </div>
+    <nav class="dialog-body drawer-nav" aria-label="@T["ui.nav.label"]">
+      @{ ViewData["NavId"] = "drawer"; }
+      <partial name="_NavItems" />
+      <p class="nav-heading">@T["ui.account.title"]</p>
+      <ul class="nav-list">
+        <li><button type="button" class="nav-item" data-action="change-password"><icon name="key" /><span class="nav-label">@T["ui.account.change_password"]</span></button></li>
+        <li class="drawer-theme"><span class="nav-label">@T["ui.theme.label"]</span><partial name="_ThemeSwitch" /></li>
+      </ul>
+      @* Sign-out is last, set apart and asks first, so a stray tap in the menu does not end the session. *@
+      <form method="post" action="/logout" asp-antiforgery="true" class="drawer-signout">
+        <button class="nav-item nav-item-danger" type="button" data-action="sign-out"><icon name="signout" /><span class="nav-label">@T["ui.nav.signout"]</span></button>
+      </form>
+    </nav>
   </div>
 </dialog>
 

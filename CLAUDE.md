@@ -125,6 +125,11 @@ positions in Sarabun sized like TH SarabunPSK, one copy on the top half of an A4
 browser and not stored; 150 tests green.
 Arrival alerts (2026-11-29): top-bar bell with bookings checking in today to 3 days ahead and what to prepare, optional
 browser pop-ups (https only), dashboard refresh every 10 minutes; client-side from the snapshot, no API change.
+Room board (2026-12-01): summary banner (free / in use / total), "ว่าง x / y" per zone, rooms as status-icon tiles,
+three per row on phones (as the owner's phone mock-up). Theme: one light/dark icon button (no "System" choice).
+Owner requests (2026-12-01): ID card panel with camera or photo-library pickers; typed pet when "อื่น ๆ"; phone menu with
+sign-out last and confirmed; booking summary dialog (calendar bars, room tiles, menus); guest feedback page with QR
+codes; receipt leaves "ได้รับเงินจาก" blank; plainer login copy without the sample address (D-32).
 
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.

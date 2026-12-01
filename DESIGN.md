@@ -134,7 +134,7 @@ and disabled styles.
 | Checkbox / switch | `.check-row` + `.form-checkbox` (or `.form-radio`), `.switch` | `.fieldset-invalid` marks a fieldset with an error |
 | Rating scale | `fieldset` > `.rating` > `label.rating-option` (visually hidden radio + number + `sr-only` "n จาก 5"), `.rating-scale` | Guest feedback page (`/feedback/{token}`, `.guest-shell` + `.guest-card`); works without JavaScript |
 | Receipt sheet | `.receipt-frame` > `.receipt-sheet` > `.rc-copy` > `.rc-line` (`--y`, `--x1`, `--x2` in pt) with `b` labels and `.rc-fill` > `.rc-value[data-receipt]` | `/receipt`: the resort's Word receipt rebuilt at its measured positions in `Receipt Sarabun` (Sarabun sized like TH SarabunPSK); scaled to fit on screen, printed on the top half of an A4 sheet with no page margins (`@page receipt`), paper-white in both themes |
-| Segmented control | `.segmented` + `.segmented-item[aria-pressed]` | Booking view, report range, theme on login |
+| Segmented control | `.segmented` + `.segmented-item[aria-pressed]` | Booking view, report range |
 | Tabs | `.tabs` + `.tab[role=tab]`; `selectTab()` | Arrow keys, Home/End |
 | Pill / chip | `.pill.tone-*` (status: icon + text); `.chip[aria-pressed]` in `.chip-row` (filters with counts) | |
 | Card | `.card`, `.card-header`, `.card-title`, `.card-body` | |
@@ -143,6 +143,10 @@ and disabled styles.
 | Menu | `openDropdownMenu(trigger, items)` → `.action-menu`, `.action-menu-item` | Headings, separators, `menuitemradio`/`checkbox`; arrow keys, Escape returns focus |
 | Dialog | `dialog.modal`, centred, for every form and confirmation (booking, room, zone, room type, stay action, confirm, command palette, file viewer); `dialog.drawer` only for the guest profile and the phone menu; `.dialog-header/-body/-actions` | Native `<dialog>`: focus trap, Escape, focus restore; header and action bar stay in view while the body scrolls; `form[data-guard]` asks before discarding edits |
 | Command palette | `#command-dialog` | Ctrl/⌘K |
+| Booking summary | `openStaySummary(id)` → `#stay-summary-dialog` > `.summary-group` > `dl.summary-list` | Everything about one booking (stay, guest, payment, checks, note) with its menu actions as buttons; opened by a calendar bar, an occupied room tile, the alerts list and "ดูรายละเอียด" in every booking menu |
+| Guest feedback page | `#page-feedback` (`renderFeedbackPage()`): `.feedback-steps`, bookings waiting for an answer with "แสดง QR", `feedbackCard()` for the past 12 months | Nav "แบบประเมินลูกค้า"; the waiting list uses `data-feedback-days` on `#app` (`Feedback__LinkDays`) |
+| ID card check | `.id-check` panel in the booking form: the "checked" box, `.id-photo-actions` with "ถ่ายรูปบัตร" (camera, `capture`) and "เลือกจากคลังรูป" (photo library) | Both inputs feed the same shrink-and-preview path |
+| Phone menu | `#mobile-more-dialog` > `.drawer-nav` | Signed-in user at the top, 48px items, theme switch in the account list, sign-out last behind a divider and a confirmation (also in the sidebar) |
 | Arrival alerts | `.alert-bell` + `.alert-count` (top bar), `#alerts-dialog` > `.alerts-day` > `.alert-item` + `.alert-notes`; `Scripts/arrival-alerts.js` | Bookings checking in from today to `ALERT_DAYS` (3) ahead with what to prepare; optional browser pop-ups (Notification API, https only, ids kept in `localStorage`); the dashboard refreshes every 10 minutes when no dialog or field is in use |
 | Toast | `toast(message, tone)` → `.toast.tone-*` in `.toast-region` (`aria-live`) | Icon + short text + close button; 4 s (errors 6 s), paused while hovered or focused. Field errors never go into a toast |
 | Error summary | `errorSummary(form, errors)` in `app.js` → `.alert.tone-danger[role=alert]` at the top of the form | Shown and focused when a submit returns two or more field errors; each item focuses its field. Inline `.field-error` messages stay |
@@ -152,19 +156,22 @@ and disabled styles.
 | Timeline | `.timeline` + `.timeline-item.tone-*` | Guest notes |
 | Loading / failure | `#splash` (3px top bar), `#loading` skeleton, `<main data-state="loading\|failed">` | The shell shows at once; while there is no data the page panels are hidden and the skeleton or the failure card (with retry) fills the content |
 | Progress / skeleton | `.progress` (indeterminate upload), `.skeleton` (first load) | |
+| Room board | `renderRoomMap()` → `.room-hero` (resort, date, `.room-hero-stat` figures for free / in use / all rooms, `.room-hero-bar` occupancy), state and zone chips, `.room-zone-head` (icon, name, "ว่าง x / y" pill), `.room-grid` > `button.room-tile.tone-*` (`.room-tile-icon`, `-no`, `-state`, `-meta`, `-pet`) | Each room is a white tile with a status band on top, its status icon in a filled tone circle with a soft halo, the number, the status as a pill and the price (vacant) or guest (in use); three per row on phones, auto-fill 9rem from 640px; a vacant room opens a new booking, an occupied one its booking |
 | Room chart | `renderCalendar()` → `.tl-scroll` > `.tl-grid` (`.tl-corner`, `.tl-day`, `.tl-room`, `.tl-cell`, `.tl-bar.tone-*`) | Bookings → ปฏิทิน: rooms down, nights across (5rem columns, 4.5rem on phones), one bar per booking with status icon and name ("คุณ" dropped; full details in `title` and screen-reader text). Follows the list search and status chips; a bar opens the booking menu, a day lists that day below; scrolls to the selected day and keeps its position on re-render. Sticky room column, weekend and today shading |
 | Charts | `barChart()` + `chartTable()` (`Scripts/core/charts.js`), `.stack-bar` | SVG in tokens; every chart has a table ("ดูเป็นตาราง") that prints |
 
 ## Dark mode
 
-- **Preference:** Light, Dark or System (default). `Scripts/core/theme.js` stores it in `localStorage.theme`, mirrors it
-  to a `theme` cookie (1 year, `SameSite=Lax`) and sets `data-theme` (resolved) and `data-theme-pref` on `<html>`.
+- **Preference:** Light or Dark, switched by one icon button (`[data-theme-toggle]`, `aria-pressed` = dark mode; a moon in
+  light, a sun in dark) in the top bar, the phone menu and the login page; there is no "System" choice (since 2026-12-01).
+  Until someone picks a theme it follows the device. `Scripts/core/theme.js` stores the choice in `localStorage.theme`,
+  mirrors it to a `theme` cookie (1 year, `SameSite=Lax`) and sets `data-theme` (resolved) and `data-theme-pref` on `<html>`.
 - **First paint:** `_Layout.cshtml` renders `data-theme` from the cookie. `Views/Shared/_ThemeBoot.cshtml`, a blocking
   script with the CSP nonce placed before the stylesheet, resolves System via `prefers-color-scheme` and also applies
   density and sidebar state, so there is no flash on hard reload (checked by observing `data-theme` before `<body>`
   exists).
-- **Runtime:** the theme menu (top bar) and segmented control (login, mobile menu) call `setTheme()`. System mode
-  follows OS changes live through `matchMedia`; other tabs follow via the `storage` event. A `theme-switching` class
+- **Runtime:** the icon button calls `toggleTheme()`. Before a choice is made the theme follows OS changes live through
+  `matchMedia`; other tabs follow via the `storage` event. A `theme-switching` class
   enables a 150 ms colour fade only during a switch, never under reduced motion.
 - **CSS:** Tailwind `darkMode: ['selector', '[data-theme="dark"]']`. Components use tokens, so `dark:` variants are
   almost never needed; the few exceptions (logo variant, login brand panel, image dimming) are in `shell.css`,

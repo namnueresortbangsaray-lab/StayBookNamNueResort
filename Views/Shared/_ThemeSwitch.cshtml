@@ -1,6 +1,3 @@
-@* Light / Dark / System as a segmented control (login and mobile menu); theme.js keeps aria-pressed in sync. *@
-<div class="segmented" role="group" aria-label="@T["ui.theme.label"]">
-  <button type="button" class="segmented-item" data-theme-option="light" aria-pressed="false"><icon name="sun" /><span>@T["ui.theme.light"]</span></button>
-  <button type="button" class="segmented-item" data-theme-option="dark" aria-pressed="false"><icon name="moon" /><span>@T["ui.theme.dark"]</span></button>
-  <button type="button" class="segmented-item" data-theme-option="system" aria-pressed="false"><icon name="system" /><span>@T["ui.theme.system"]</span></button>
-</div>
+@* Light / dark as one icon button (login and mobile menu): the moon switches to dark, the sun back to light.
+   theme.js keeps aria-pressed (dark mode on) in sync. *@
+<button type="button" class="btn btn-secondary btn-icon" data-theme-toggle aria-pressed="false" aria-label="@T["ui.theme.dark_mode"]" title="@T["ui.theme.toggle"]"><icon name="moon" class="theme-icon-light" /><icon name="sun" class="theme-icon-dark" /></button>

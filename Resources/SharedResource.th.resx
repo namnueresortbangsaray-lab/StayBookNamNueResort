@@ -168,26 +168,17 @@
   <data name="ui.theme.label" xml:space="preserve">
     <value>ธีมสี</value>
   </data>
-  <data name="ui.theme.light" xml:space="preserve">
-    <value>สว่าง</value>
-  </data>
-  <data name="ui.theme.dark" xml:space="preserve">
-    <value>มืด</value>
-  </data>
-  <data name="ui.theme.system" xml:space="preserve">
-    <value>ตามเครื่อง</value>
-  </data>
   <data name="ui.density.compact" xml:space="preserve">
     <value>แสดงแบบกระชับ</value>
   </data>
   <data name="ui.login.title" xml:space="preserve">
-    <value>เข้าสู่ระบบพนักงาน</value>
+    <value>เข้าสู่ระบบ</value>
   </data>
   <data name="ui.login.subtitle" xml:space="preserve">
-    <value>ระบบบริหารห้องพักและสมุดบันทึกผู้เข้าพัก · บางเสร่</value>
+    <value>ใช้อีเมลและรหัสผ่านที่ได้รับจากผู้ดูแลระบบ</value>
   </data>
   <data name="ui.login.email" xml:space="preserve">
-    <value>อีเมลเข้าใช้งาน</value>
+    <value>อีเมล</value>
   </data>
   <data name="ui.login.password" xml:space="preserve">
     <value>รหัสผ่าน</value>
@@ -196,7 +187,7 @@
     <value>บางเสร่ · ชลบุรี</value>
   </data>
   <data name="ui.login.panel" xml:space="preserve">
-    <value>สมุดบันทึกผู้เข้าพักของทีมหน้าฟรอนต์และแม่บ้าน: การจอง เช็กอิน เช็กเอาต์ และประวัติลูกค้าอยู่ในที่เดียว</value>
+    <value>ระบบจัดการห้องพักของรีสอร์ท: ดูห้องว่าง รับจอง เช็กอิน เช็กเอาต์ และข้อมูลลูกค้า ได้ในที่เดียว</value>
   </data>
   <data name="ui.login.footer" xml:space="preserve">
     <value>น้ำเหนือรีสอร์ท บางเสร่ · ที่พักหลักร้อย สะดวก สะอาด ปลอดภัย</value>
@@ -469,7 +460,7 @@
     <value>ผังห้องพักรายเดือน เลื่อนด้านข้างเพื่อดูวันอื่น</value>
   </data>
   <data name="ui.calendar.hint" xml:space="preserve">
-    <value>แต่ละแถวคือห้องพัก แถบสีคือผู้เข้าพักในแต่ละคืน แตะแถบเพื่อจัดการ Booking หรือแตะวันที่เพื่อดูรายชื่อของวันนั้น</value>
+    <value>แต่ละแถวคือห้องพัก แถบสีคือผู้เข้าพักในแต่ละคืน แตะแถบเพื่อดูรายละเอียดทั้งหมดของ Booking หรือแตะวันที่เพื่อดูรายชื่อของวันนั้น</value>
   </data>
   <data name="ui.calendar.day_title" xml:space="preserve">
     <value>รายการเข้าพักวันที่ {date}</value>
@@ -1305,12 +1296,6 @@
   <data name="ui.id_photo.label" xml:space="preserve">
     <value>รูปบัตรประชาชน</value>
   </data>
-  <data name="ui.id_photo.add" xml:space="preserve">
-    <value>ถ่ายรูป / เลือกรูป</value>
-  </data>
-  <data name="ui.id_photo.replace" xml:space="preserve">
-    <value>เปลี่ยนรูป</value>
-  </data>
   <data name="ui.id_photo.remove" xml:space="preserve">
     <value>ลบรูป</value>
   </data>
@@ -1781,5 +1766,140 @@
   </data>
   <data name="ui.alerts.count_unit" xml:space="preserve">
     <value>รายการ</value>
+  </data>
+  <data name="ui.room_board.free_of" xml:space="preserve">
+    <value>ว่าง {free} / {total}</value>
+  </data>
+  <data name="ui.theme.dark_mode" xml:space="preserve">
+    <value>โหมดมืด</value>
+  </data>
+  <data name="ui.theme.toggle" xml:space="preserve">
+    <value>สลับธีมสว่าง / มืด</value>
+  </data>
+  <data name="ui.room_board.in_use" xml:space="preserve">
+    <value>ไม่ว่าง</value>
+  </data>
+  <data name="ui.room_board.all_rooms" xml:space="preserve">
+    <value>ทั้งหมด</value>
+  </data>
+  <data name="ui.room_board.occupancy" xml:space="preserve">
+    <value>มีผู้เข้าพัก {n}% ของห้องทั้งหมด</value>
+  </data>
+  <data name="ui.id_photo.section" xml:space="preserve">
+    <value>ตรวจบัตรประชาชน</value>
+  </data>
+  <data name="ui.id_photo.take" xml:space="preserve">
+    <value>ถ่ายรูปบัตร</value>
+  </data>
+  <data name="ui.id_photo.retake" xml:space="preserve">
+    <value>ถ่ายใหม่</value>
+  </data>
+  <data name="ui.id_photo.gallery" xml:space="preserve">
+    <value>เลือกจากคลังรูป</value>
+  </data>
+  <data name="ui.booking.pet_other_name" xml:space="preserve">
+    <value>ระบุชนิดสัตว์เลี้ยง</value>
+  </data>
+  <data name="ui.booking.pet_other_placeholder" xml:space="preserve">
+    <value>เช่น กระต่าย นก</value>
+  </data>
+  <data name="ui.signout.title" xml:space="preserve">
+    <value>ออกจากระบบ?</value>
+  </data>
+  <data name="ui.signout.message" xml:space="preserve">
+    <value>ต้องเข้าสู่ระบบใหม่ด้วยอีเมลและรหัสผ่านเพื่อใช้งานต่อ</value>
+  </data>
+  <data name="ui.summary.view" xml:space="preserve">
+    <value>ดูรายละเอียด</value>
+  </data>
+  <data name="ui.summary.stay" xml:space="preserve">
+    <value>การเข้าพัก</value>
+  </data>
+  <data name="ui.summary.guest" xml:space="preserve">
+    <value>ลูกค้า</value>
+  </data>
+  <data name="ui.summary.payment" xml:space="preserve">
+    <value>การชำระเงิน</value>
+  </data>
+  <data name="ui.summary.checks" xml:space="preserve">
+    <value>การตรวจสอบ</value>
+  </data>
+  <data name="ui.summary.note" xml:space="preserve">
+    <value>หมายเหตุ</value>
+  </data>
+  <data name="ui.summary.channel" xml:space="preserve">
+    <value>ช่องทางการจอง</value>
+  </data>
+  <data name="ui.summary.deposit" xml:space="preserve">
+    <value>มัดจำ</value>
+  </data>
+  <data name="ui.summary.discount" xml:space="preserve">
+    <value>ส่วนลด</value>
+  </data>
+  <data name="ui.summary.paid" xml:space="preserve">
+    <value>ได้รับแล้ว</value>
+  </data>
+  <data name="ui.summary.unpaid" xml:space="preserve">
+    <value>ยังไม่ได้รับ</value>
+  </data>
+  <data name="ui.summary.yes" xml:space="preserve">
+    <value>มี</value>
+  </data>
+  <data name="ui.summary.no" xml:space="preserve">
+    <value>ไม่มี</value>
+  </data>
+  <data name="ui.summary.verified" xml:space="preserve">
+    <value>ตรวจแล้ว</value>
+  </data>
+  <data name="ui.summary.not_verified" xml:space="preserve">
+    <value>ยังไม่ตรวจ</value>
+  </data>
+  <data name="ui.summary.files" xml:space="preserve">
+    <value>ไฟล์แนบ</value>
+  </data>
+  <data name="ui.summary.files_count" xml:space="preserve">
+    <value>{n} ไฟล์</value>
+  </data>
+  <data name="ui.summary.rating" xml:space="preserve">
+    <value>คะแนนจากลูกค้า</value>
+  </data>
+  <data name="ui.summary.rating_value" xml:space="preserve">
+    <value>{n} จาก 5</value>
+  </data>
+  <data name="ui.nav.feedback" xml:space="preserve">
+    <value>แบบประเมินลูกค้า</value>
+  </data>
+  <data name="ui.feedback_page.how_title" xml:space="preserve">
+    <value>ใช้งานอย่างไร</value>
+  </data>
+  <data name="ui.feedback_page.step1" xml:space="preserve">
+    <value>เช็กเอาต์ลูกค้าให้เรียบร้อย</value>
+  </data>
+  <data name="ui.feedback_page.step2" xml:space="preserve">
+    <value>กด แสดง QR ให้ลูกค้าสแกนด้วยมือถือ</value>
+  </data>
+  <data name="ui.feedback_page.step3" xml:space="preserve">
+    <value>คำตอบของลูกค้าจะแสดงด้านล่างทันที</value>
+  </data>
+  <data name="ui.feedback_page.pending_title" xml:space="preserve">
+    <value>รอลูกค้าประเมิน</value>
+  </data>
+  <data name="ui.feedback_page.pending_empty" xml:space="preserve">
+    <value>ไม่มี Booking ที่รอประเมิน (ลูกค้าตอบได้ภายใน {n} วันหลังเช็กเอาต์)</value>
+  </data>
+  <data name="ui.feedback_page.checked_out" xml:space="preserve">
+    <value>เช็กเอาต์ {date}</value>
+  </data>
+  <data name="ui.feedback_page.until" xml:space="preserve">
+    <value>ตอบได้ถึง {date}</value>
+  </data>
+  <data name="ui.feedback_page.show_qr" xml:space="preserve">
+    <value>แสดง QR</value>
+  </data>
+  <data name="ui.feedback_page.answers_sub" xml:space="preserve">
+    <value>คำตอบของลูกค้าใน 12 เดือนที่ผ่านมา</value>
+  </data>
+  <data name="ui.login.help" xml:space="preserve">
+    <value>ลืมรหัสผ่านหรือเข้าไม่ได้ ติดต่อผู้ดูแลระบบของรีสอร์ทให้ตั้งรหัสผ่านใหม่</value>
   </data>
 </root>
