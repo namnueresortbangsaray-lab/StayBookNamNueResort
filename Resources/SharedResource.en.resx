@@ -1902,4 +1902,70 @@
   <data name="ui.login.help" xml:space="preserve">
     <value>Forgot your password or can't sign in? Ask the resort's administrator to set a new one.</value>
   </data>
+  <data name="ui.nav.suggest" xml:space="preserve">
+    <value>Tell us</value>
+  </data>
+  <data name="ui.suggest.form_title" xml:space="preserve">
+    <value>Send a message to the administrators</value>
+  </data>
+  <data name="ui.suggest.intro" xml:space="preserve">
+    <value>Want something added, or found a problem? Tell us here; the message goes to the administrators.</value>
+  </data>
+  <data name="ui.suggest.kind" xml:space="preserve">
+    <value>What is it about</value>
+  </data>
+  <data name="ui.suggest.kind_idea" xml:space="preserve">
+    <value>An idea or a wish</value>
+  </data>
+  <data name="ui.suggest.kind_bug" xml:space="preserve">
+    <value>A problem or bug</value>
+  </data>
+  <data name="ui.suggest.message" xml:space="preserve">
+    <value>Message</value>
+  </data>
+  <data name="ui.suggest.placeholder" xml:space="preserve">
+    <value>e.g. show the guest phone on the room board, or saving a booking shows an error</value>
+  </data>
+  <data name="ui.suggest.hint" xml:space="preserve">
+    <value>For a problem, say which page, what you did and what happened; it helps us fix it sooner.</value>
+  </data>
+  <data name="ui.suggest.send" xml:space="preserve">
+    <value>Send</value>
+  </data>
+  <data name="ui.suggest.sent" xml:space="preserve">
+    <value>Message sent. Thank you for telling us.</value>
+  </data>
+  <data name="ui.suggest.mine_title" xml:space="preserve">
+    <value>Your messages</value>
+  </data>
+  <data name="ui.suggest.mine_empty" xml:space="preserve">
+    <value>You have not sent a message yet</value>
+  </data>
+  <data name="ui.suggest.inbox_title" xml:space="preserve">
+    <value>Messages from staff</value>
+  </data>
+  <data name="ui.suggest.inbox_empty" xml:space="preserve">
+    <value>No messages from staff yet</value>
+  </data>
+  <data name="ui.suggest.new_badge" xml:space="preserve">
+    <value>{n} new</value>
+  </data>
+  <data name="ui.suggest.new_count" xml:space="preserve">
+    <value>new messages</value>
+  </data>
+  <data name="ui.suggest.status_new" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="ui.suggest.status_read" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="ui.suggest.status_done" xml:space="preserve">
+    <value>Done</value>
+  </data>
+  <data name="ui.suggest.mark_read" xml:space="preserve">
+    <value>Mark read</value>
+  </data>
+  <data name="ui.suggest.mark_done" xml:space="preserve">
+    <value>Mark done</value>
+  </data>
 </root>

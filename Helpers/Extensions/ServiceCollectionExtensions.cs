@@ -150,6 +150,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<IdPhotoService>();
         services.AddScoped<GuestFeedbackService>();
         services.AddScoped<ReceiptService>();
+        services.AddScoped<SuggestionService>();
         services.AddHostedService<IdPhotoRetentionService>();
         services.AddScoped<DatabaseSeeder>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();

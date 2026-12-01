@@ -449,4 +449,42 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
         await Browser.SignInAsync(keeper, "keeper-receipt@staybook.local", "Housekeeping123!");
         Assert.Equal(HttpStatusCode.Forbidden, (await keeper.GetAsync($"/receipt?stay={stayId}")).StatusCode);
     }
+
+    [Fact]
+    public async Task StaffTellAdminsWhatTheyNeedAndOnlyAdminsMarkTheMessages()
+    {
+        await app.AddUserAsync("desk-suggest@staybook.local", Roles.FrontDesk, "FrontDesk12345!");
+        using var desk = app.CreateBrowser();
+        var deskToken = await Browser.SignInAsync(desk, "desk-suggest@staybook.local", "FrontDesk12345!");
+
+        var invalid = await Browser.SendJsonAsync(desk, HttpMethod.Post, "/api/v1/suggestions", new { kind = "other", message = "  " }, deskToken);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, invalid.StatusCode);
+        var errors = (await Browser.EnvelopeAsync(invalid)).GetProperty("errors");
+        Assert.Equal("กรุณาเลือกประเภทข้อความ", errors.GetProperty("kind").GetString());
+        Assert.Equal("กรุณาพิมพ์ข้อความ", errors.GetProperty("message").GetString());
+
+        var sent = await Browser.SendJsonAsync(desk, HttpMethod.Post, "/api/v1/suggestions", new { kind = "bug", message = "กดบันทึก Booking แล้วหน้าค้าง" }, deskToken);
+        Assert.Equal(HttpStatusCode.OK, sent.StatusCode);
+        var data = (await Browser.EnvelopeAsync(sent)).GetProperty("data");
+        Assert.Equal("new", data.GetProperty("status").GetString());
+        var id = data.GetProperty("id").GetString();
+        var deskId = data.GetProperty("user_id").GetString();
+
+        var mine = (await Browser.EnvelopeAsync(await desk.GetAsync("/api/v1/suggestions"))).GetProperty("data");
+        Assert.All(mine.EnumerateArray(), x => Assert.Equal(deskId, x.GetProperty("user_id").GetString()));
+        Assert.Contains(mine.EnumerateArray(), x => x.GetProperty("id").GetString() == id);
+        Assert.Equal(HttpStatusCode.Forbidden, (await Browser.SendJsonAsync(desk, HttpMethod.Put, $"/api/v1/suggestions/{id}", new { status = "done" }, deskToken)).StatusCode);
+
+        using var admin = app.CreateBrowser();
+        var token = await Browser.SignInAsync(admin, StayBookFactory.AdminEmail, StayBookFactory.AdminPassword);
+        var inbox = (await Browser.EnvelopeAsync(await admin.GetAsync("/api/v1/suggestions"))).GetProperty("data");
+        Assert.Contains(inbox.EnumerateArray(), x => x.GetProperty("id").GetString() == id && x.GetProperty("user_name").GetString() == Roles.FrontDesk);
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Browser.SendJsonAsync(admin, HttpMethod.Put, $"/api/v1/suggestions/{id}", new { status = "later" }, token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Browser.SendJsonAsync(admin, HttpMethod.Put, $"/api/v1/suggestions/{Guid.NewGuid()}", new { status = "done" }, token)).StatusCode);
+        var done = await Browser.SendJsonAsync(admin, HttpMethod.Put, $"/api/v1/suggestions/{id}", new { status = "done" }, token);
+        Assert.Equal("done", (await Browser.EnvelopeAsync(done)).GetProperty("data").GetProperty("status").GetString());
+
+        var key = Guid.Parse(id!);
+        Assert.Equal(2, await app.QueryAsync(db => db.AuditLogs.CountAsync(a => a.EntityType == "suggestion" && a.EntityId == key)));
+    }
 }

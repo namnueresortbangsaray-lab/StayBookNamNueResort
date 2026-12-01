@@ -58,6 +58,9 @@ Checks run in this order: 401 → 419 → 403 → 422/404/409.
 | GET | `/api/v1/stays/{id}/feedback-link` | checkout | Guest feedback link for a checked-out booking: `stay_id, url, qr_png, expires_on, submitted` (`qr_png` is a PNG data URI); 422 before check-out or after the answer period |
 | GET | `/api/v1/feedback?start=&end=` | any | Guest answers for bookings that start in the range (validated like the snapshot): counts, averages, `items` newest first |
 | GET / POST | `/feedback/{token}` | none (public) | Guest feedback page (HTML form, antiforgery `_token`); 404 for an unknown link |
+| GET | `/api/v1/suggestions` | any | "บอกเราหน่อย" messages: `id, kind, message, status, user_id, user_name, created_at, updated_at`, newest first; admins get everyone's, others their own |
+| POST | `/api/v1/suggestions` | any | Send a message: `kind` (`idea` or `bug`, `กรุณาเลือกประเภทข้อความ`), `message` (1–2000 characters, `กรุณาพิมพ์ข้อความ`) |
+| PUT | `/api/v1/suggestions/{id}` | manage_users | Set `status`: `new`, `read` or `done` (404 `ไม่พบข้อความ`) |
 | GET | `/receipt?stay=` | booking | Receipt page (ใบเสร็จรับเงิน, HTML): a form beside a preview of the half-A4 receipt, filled from the booking when `stay` is a known id (payment for, dates, amount; "ได้รับเงินจาก" is left for staff to write; otherwise blank); printed in the browser, nothing stored, `Cache-Control: no-store` |
 
 ID card photos are deleted automatically `IdPhotos__RetentionDays` (90) days after check-out, and with their booking or room.

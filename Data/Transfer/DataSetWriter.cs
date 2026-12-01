@@ -31,6 +31,7 @@ public static class DataSetWriter
             await target.Rooms.IgnoreQueryFilters().ExecuteDeleteAsync(cancellationToken);
             await target.RoomZones.ExecuteDeleteAsync(cancellationToken);
             await target.RoomTypes.ExecuteDeleteAsync(cancellationToken);
+            await target.Suggestions.ExecuteDeleteAsync(cancellationToken);
             await target.Users.IgnoreQueryFilters().ExecuteDeleteAsync(cancellationToken);
         }
 
@@ -47,6 +48,7 @@ public static class DataSetWriter
             ["feedbacks"] = await UpsertAsync(target, data.Feedbacks, f => f.Id, cancellationToken),
             ["attachments"] = await UpsertAsync(target, data.Attachments, a => a.Id, cancellationToken),
             ["stay_id_photos"] = await UpsertAsync(target, data.StayIdPhotos, p => p.Id, cancellationToken),
+            ["suggestions"] = await UpsertAsync(target, data.Suggestions, s => s.Id, cancellationToken),
             ["audit_logs"] = await UpsertAsync(target, data.AuditLogs, a => a.Id, cancellationToken),
         };
 
@@ -66,6 +68,7 @@ public static class DataSetWriter
         new("feedbacks", data.Feedbacks.Count, target?["feedbacks"] ?? data.Feedbacks.Count),
         new("attachments", data.Attachments.Count, target?["attachments"] ?? data.Attachments.Count),
         new("stay_id_photos", data.StayIdPhotos.Count, target?["stay_id_photos"] ?? data.StayIdPhotos.Count),
+        new("suggestions", data.Suggestions.Count, target?["suggestions"] ?? data.Suggestions.Count),
         new("audit_logs", data.AuditLogs.Count, target?["audit_logs"] ?? data.AuditLogs.Count),
     ];
 

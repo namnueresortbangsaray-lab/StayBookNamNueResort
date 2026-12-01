@@ -131,6 +131,9 @@ Owner requests (2026-12-01): ID card panel with camera or photo-library pickers;
 sign-out last and confirmed; booking summary dialog (calendar bars, room tiles, menus); guest feedback page with QR
 codes; receipt leaves "ได้รับเงินจาก" blank; plainer login copy without the sample address (D-32).
 
+Tell us (2026-12-01): "บอกเราหน่อย" page and `suggestions` table (migration `AddSuggestions`, both providers, RLS on):
+staff send ideas or problems, admins read all and mark them read or done; nav badge for new messages; 151 tests green.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

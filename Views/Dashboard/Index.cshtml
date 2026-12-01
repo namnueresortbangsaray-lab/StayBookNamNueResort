@@ -152,6 +152,33 @@
         <div id="feedback-page"></div>
       </section>
 
+      <section id="page-suggest" data-page-panel hidden aria-labelledby="page-title">
+        <div class="suggest-layout">
+          <form id="suggest-form" class="card" novalidate>
+            <div class="card-header"><h2 class="card-title">@T["ui.suggest.form_title"]</h2></div>
+            <div class="card-body space-y-5">
+              <p class="text-sm text-ink-muted">@T["ui.suggest.intro"]</p>
+              <fieldset>
+                <legend class="label">@T["ui.suggest.kind"]</legend>
+                <div class="grid gap-2 sm:grid-cols-2">
+                  <label class="check-row"><input class="form-radio" type="radio" name="kind" value="idea" checked><icon name="lightbulb" class="h-4 w-4 text-info" /><span>@T["ui.suggest.kind_idea"]</span></label>
+                  <label class="check-row"><input class="form-radio" type="radio" name="kind" value="bug"><icon name="bug" class="h-4 w-4 text-danger" /><span>@T["ui.suggest.kind_bug"]</span></label>
+                </div>
+              </fieldset>
+              <div>
+                <label class="label" for="suggest-message">@T["ui.suggest.message"]<span class="req" aria-hidden="true">*</span></label>
+                <textarea id="suggest-message" class="field" name="message" rows="6" maxlength="2000" required placeholder="@T["ui.suggest.placeholder"]" aria-describedby="suggest-message-hint"></textarea>
+                <p id="suggest-message-hint" class="hint">@T["ui.suggest.hint"]</p>
+              </div>
+            </div>
+            <div class="receipt-actions">
+              <button type="submit" class="btn btn-primary"><icon name="send" /><span>@T["ui.suggest.send"]</span></button>
+            </div>
+          </form>
+          <section id="suggest-list" class="min-w-0" aria-labelledby="suggest-list-title"></section>
+        </div>
+      </section>
+
       <section id="page-users" data-page-panel hidden aria-labelledby="page-title">
         <div class="section-head">
           <div>

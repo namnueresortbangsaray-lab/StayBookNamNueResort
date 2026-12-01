@@ -762,6 +762,61 @@ namespace StayBook.Data.Migrations
                     b.ToTable("stay_id_photos", (string)null);
                 });
 
+            modelBuilder.Entity("StayBook.Models.Entities.Suggestion", b =>
+                {
+                    b.Property<string>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("id");
+
+                    b.Property<string>("CreatedAt")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("created_at");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("idea")
+                        .HasColumnName("kind");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("message");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("new")
+                        .HasColumnName("status");
+
+                    b.Property<string>("UpdatedAt")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("updated_at");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex(new[] { "Status", "CreatedAt" }, "ix_suggestions_status_created_at");
+
+                    b.ToTable("suggestions", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_suggestions_kind", "kind IN ('idea','bug')");
+
+                            t.HasCheckConstraint("ck_suggestions_status", "status IN ('new','read','done')");
+                        });
+                });
+
             modelBuilder.Entity("StayBook.Models.Entities.Attachment", b =>
                 {
                     b.HasOne("StayBook.Models.Entities.Stay", null)
@@ -837,6 +892,15 @@ namespace StayBook.Data.Migrations
                     b.HasOne("StayBook.Models.Entities.AppUser", null)
                         .WithMany()
                         .HasForeignKey("UploadedBy")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("StayBook.Models.Entities.Suggestion", b =>
+                {
+                    b.HasOne("StayBook.Models.Entities.AppUser", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.NoAction)
                         .IsRequired();
                 });

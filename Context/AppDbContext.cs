@@ -33,6 +33,7 @@ public class AppDbContext : DbContext
     public DbSet<Feedback> Feedbacks => Set<Feedback>();
     public DbSet<Attachment> Attachments => Set<Attachment>();
     public DbSet<StayIdPhoto> StayIdPhotos => Set<StayIdPhoto>();
+    public DbSet<Suggestion> Suggestions => Set<Suggestion>();
     public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

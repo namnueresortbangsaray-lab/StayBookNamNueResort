@@ -20,6 +20,7 @@
   .nav-item.active { @apply bg-primary-subtle text-primary; }
   .nav-item.active::before { @apply absolute -left-3 bottom-2 top-2 w-[3px] rounded-r-sm bg-primary; content: ''; }
   .sidebar-footer { @apply mt-auto space-y-2 border-t border-line pt-3; }
+  .nav-badge { @apply ml-auto inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-primary px-1.5 text-xs font-semibold text-primary-on; }
   .nav-item-danger { @apply text-danger hover:bg-danger-subtle hover:text-danger; }
   /* Phone menu: larger items for thumbs, the theme switch on a row, sign-out set apart at the end. */
   .drawer-nav { @apply px-3; }

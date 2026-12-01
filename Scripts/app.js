@@ -63,6 +63,7 @@ if ($('#app')) {
     rooms: ['ui.nav.rooms', 'ui.nav.group.records'],
     users: ['ui.nav.users', 'ui.nav.group.records'],
     feedback: ['ui.nav.feedback', 'ui.nav.group.records'],
+    suggest: ['ui.nav.suggest', 'ui.nav.group.records'],
   };
 
   const STATUS = [
@@ -145,11 +146,12 @@ if ($('#app')) {
       const range = start && end ? `?start=${start}&end=${end}` : '';
       const yearAgo = new Date();
       yearAgo.setDate(yearAgo.getDate() - 365);
-      [state.data, state.categories, state.feedback, state.feedbackYear] = await Promise.all([
+      [state.data, state.categories, state.feedback, state.feedbackYear, state.suggestions] = await Promise.all([
         api(`/api/v1/snapshot${range}`),
         api('/api/v1/room-categories'),
         api(`/api/v1/feedback${range}`),
         api(`/api/v1/feedback?start=${iso(yearAgo)}&end=${iso(new Date())}`),
+        api('/api/v1/suggestions'),
       ]);
       state.idPhotos = new Map((await api('/api/v1/id-photos')).map(p => [p.stay_id, p]));
       if (isAdmin) state.users = await api('/api/v1/users');
@@ -187,6 +189,7 @@ if ($('#app')) {
     renderGuests();
     renderUsers();
     renderFeedbackPage();
+    renderSuggestions();
   }
 
   // ================= ADVANCE ALERTS =================
@@ -361,6 +364,49 @@ if ($('#app')) {
         ${listOrEmpty(pending.map(row), t('ui.feedback_page.pending_empty', { n: days }))}
       </section>
       ${feedbackCard(state.feedbackYear, { id: 'feedback-year', sub: t('ui.feedback_page.answers_sub') })}`;
+  }
+
+  // ================= TELL US (บอกเราหน่อย) =================
+  // Staff send ideas or problems to the administrators; everyone sees their own messages, admins see all of them and
+  // mark each one read or done. The menu shows admins how many are new.
+  const SUGGEST_KIND = {
+    idea: { tone: 'info', icon: 'lightbulb', label: () => t('ui.suggest.kind_idea') },
+    bug: { tone: 'danger', icon: 'bug', label: () => t('ui.suggest.kind_bug') },
+  };
+  const SUGGEST_STATUS = {
+    new: { tone: 'warning', icon: 'clock', label: () => t('ui.suggest.status_new') },
+    read: { tone: 'info', icon: 'eye', label: () => t('ui.suggest.status_read') },
+    done: { tone: 'success', icon: 'check', label: () => t('ui.suggest.status_done') },
+  };
+  const sentAt = value => new Intl.DateTimeFormat('th-TH', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(value));
+
+  function renderSuggestions() {
+    const list = state.suggestions || [];
+    const fresh = list.filter(x => x.status === 'new').length;
+    $$('[data-suggest-badge]').forEach(badge => {
+      badge.hidden = !isAdmin || !fresh;
+      badge.innerHTML = `${number(fresh)}<span class="sr-only"> ${h(t('ui.suggest.new_count'))}</span>`;
+    });
+    const item = x => {
+      const kind = SUGGEST_KIND[x.kind] ?? SUGGEST_KIND.idea;
+      const status = SUGGEST_STATUS[x.status] ?? SUGGEST_STATUS.new;
+      const actions = isAdmin ? ['read', 'done'].filter(s => s !== x.status).map(s => button({
+        label: t(`ui.suggest.mark_${s}`), size: 'sm', iconName: SUGGEST_STATUS[s].icon, attributes: { 'data-action': 'suggest-status', 'data-id': x.id, 'data-status': s },
+      })).join('') : '';
+      return `<li class="suggest-item">
+        <div class="flex flex-wrap items-center gap-2">
+          ${pill(kind.tone, kind.icon, kind.label())}${pill(status.tone, status.icon, status.label())}
+          <span class="ml-auto text-xs text-ink-subtle"><time datetime="${h(x.created_at)}">${h(sentAt(x.created_at))}</time></span>
+        </div>
+        ${isAdmin ? `<p class="mt-2 text-sm font-medium text-ink">${h(x.user_name)}</p>` : ''}
+        <p class="suggest-message">${h(x.message)}</p>
+        ${actions ? `<div class="mt-3 flex flex-wrap gap-2">${actions}</div>` : ''}
+      </li>`;
+    };
+    $('#suggest-list').innerHTML = `<div class="card">
+      <div class="card-header"><h2 id="suggest-list-title" class="card-title">${h(t(isAdmin ? 'ui.suggest.inbox_title' : 'ui.suggest.mine_title'))}</h2>${isAdmin && fresh ? pill('warning', 'clock', t('ui.suggest.new_badge', { n: fresh })) : ''}</div>
+      ${list.length ? `<ul class="divide-y divide-line">${list.map(item).join('')}</ul>` : `<div class="card-body">${emptyState({ iconName: 'message', title: t(isAdmin ? 'ui.suggest.inbox_empty' : 'ui.suggest.mine_empty') })}</div>`}
+    </div>`;
   }
 
   // ================= TODAY =================
@@ -1506,14 +1552,14 @@ if ($('#app')) {
     dialog.close();
   }
 
-  async function mutate(path, method, body, form = null, { after } = {}) {
+  async function mutate(path, method, body, form = null, { after, saved = t('ui.toast.saved') } = {}) {
     const submit = form?.querySelector('[type="submit"]');
     if (form) clearErrors(form);
     setButtonLoading(submit, true);
     try {
       const result = await api(path, { method, body: body instanceof FormData ? body : JSON.stringify(body || {}) });
       if (after) await after(result);
-      toast(t('ui.toast.saved'));
+      toast(saved);
       $$('form[data-guard]').forEach(resetDirty);
       $$('dialog[open]').forEach(d => d.close());
       await load(false);
@@ -1730,6 +1776,7 @@ if ($('#app')) {
       renderRoomMap();
     }
     if (a === 'arrival-alerts') openAlerts();
+    if (a === 'suggest-status') await mutate(`/api/v1/suggestions/${id}`, 'PUT', { status: b.dataset.status });
     if (a === 'sign-out') {
       const confirmed = await confirmAction({ title: t('ui.signout.title'), message: t('ui.signout.message'), confirmLabel: t('ui.nav.signout'), destructive: true });
       if (confirmed) b.closest('form').submit();
@@ -1844,6 +1891,11 @@ if ($('#app')) {
   });
 
   $('#booking-id-photo').addEventListener('change', e => pickIdPhoto(e.target));
+  $('#suggest-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const form = e.currentTarget;
+    if (await mutate('/api/v1/suggestions', 'POST', formObject(form), form, { saved: t('ui.suggest.sent') })) form.reset();
+  });
   $('#booking-id-photo-gallery').addEventListener('change', e => pickIdPhoto(e.target));
   $('#booking-pet-type').addEventListener('change', e => {
     const f = e.target.form;
