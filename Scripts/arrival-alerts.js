@@ -40,17 +40,17 @@ export async function enablePopups() {
   return Notification.requestPermission();
 }
 
-function readSeen() {
+function readSeen(key = SEEN_KEY) {
   try {
-    return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
+    return new Set(JSON.parse(localStorage.getItem(key) || '[]'));
   } catch {
     return new Set();
   }
 }
 
-function writeSeen(seen) {
+function writeSeen(seen, key = SEEN_KEY) {
   try {
-    localStorage.setItem(SEEN_KEY, JSON.stringify([...seen]));
+    localStorage.setItem(key, JSON.stringify([...seen]));
   } catch {
     // Storage blocked: pop-ups may repeat after a reload, nothing else breaks.
   }
@@ -94,4 +94,25 @@ export function notifyArrivals(arrivals, today, onClick) {
   }
   const ids = new Set(arrivals.map(s => s.id));
   writeSeen(new Set([...seen, ...keys.keys()].filter(key => ids.has(key.split(':')[0]))));
+}
+
+const MESSAGES_SEEN_KEY = 'message-alerts-seen';
+
+/**
+ * Admins: pops up each new "บอกเราหน่อย" message once (a summary when more than MAX_SINGLE arrive together). Only
+ * message ids are remembered; ids of messages no longer new are dropped.
+ */
+export function notifyMessages(messages, onClick) {
+  if (popupState() !== 'granted') return;
+  const seen = readSeen(MESSAGES_SEEN_KEY);
+  const fresh = messages.filter(x => !seen.has(x.id));
+  if (fresh.length > MAX_SINGLE) {
+    popup(t('ui.alerts.popup_messages_title', { n: fresh.length }), t('ui.alerts.popup_messages_body'), 'messages-summary', onClick);
+  } else {
+    for (const x of fresh) {
+      const text = x.message.length > 120 ? `${x.message.slice(0, 120)}…` : x.message;
+      popup(t('ui.alerts.popup_message_title'), `${x.user_name}: ${text}`, `message-${x.id}`, onClick);
+    }
+  }
+  writeSeen(new Set(messages.map(x => x.id)), MESSAGES_SEEN_KEY);
 }

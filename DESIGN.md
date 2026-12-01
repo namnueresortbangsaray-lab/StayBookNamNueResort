@@ -95,7 +95,7 @@ Tailwind classes (`sm` = 640, `md` = 768, `lg` = 1024, `xl` = 1280):
 
 | Range | Layout |
 |---|---|
-| Phone, < 640px | Top bar with a menu button (opens the navigation drawer `#mobile-more-dialog`), bottom tab bar with five destinations, tables stacked into cards, single-column forms, drawers full screen, modals and menus as bottom sheets, action bars at the bottom within thumb reach |
+| Phone, < 640px | Top bar with a menu button (opens the navigation drawer `#mobile-more-dialog`), bottom tab bar with five destinations (Bookings in the middle as a raised round button, `.tab-center`), tables stacked into cards, single-column forms, drawers full screen, modals and menus as bottom sheets, action bars at the bottom within thumb reach |
 | iPad, 640–1279px | Icon rail by default, expanded with the top-bar menu button (remembered), two-column dashboards and forms, tables with key columns only, the room chart scrolls sideways; works in portrait, landscape and split view |
 | Desktop, ≥ 1280px | Full sidebar (the top-bar menu button collapses it to the icon rail, remembered) and full tables |
 
@@ -148,7 +148,7 @@ and disabled styles.
 | Guest feedback page | `#page-feedback` (`renderFeedbackPage()`): `.feedback-steps`, bookings waiting for an answer with "แสดง QR", `feedbackCard()` for the past 12 months | Nav "แบบประเมินลูกค้า"; the waiting list uses `data-feedback-days` on `#app` (`Feedback__LinkDays`) |
 | ID card check | `.id-check` panel in the booking form: the "checked" box, `.id-photo-actions` with "ถ่ายรูปบัตร" (camera, `capture`) and "เลือกจากคลังรูป" (photo library) | Both inputs feed the same shrink-and-preview path |
 | Phone menu | `#mobile-more-dialog` > `.drawer-nav` | Signed-in user at the top, 48px items, theme switch in the account list, sign-out last behind a divider and a confirmation (also in the sidebar) |
-| Arrival alerts | `.alert-bell` + `.alert-count` (top bar), `#alerts-dialog` > `.alerts-day` > `.alert-item` + `.alert-notes`; `Scripts/arrival-alerts.js` | Bookings checking in from today to `ALERT_DAYS` (3) ahead with what to prepare; optional browser pop-ups (Notification API, https only, ids kept in `localStorage`); the dashboard refreshes every 10 minutes when no dialog or field is in use |
+| Arrival alerts | `.alert-bell` + `.alert-count` (top bar), `#alerts-dialog` > `.alerts-day` > `.alert-item` + `.alert-notes`; `Scripts/arrival-alerts.js` | Bookings checking in from today to `ALERT_DAYS` (3) ahead with what to prepare, and for admins the new "บอกเราหน่อย" messages (`.alerts-group`, counted on the bell, one pop-up each); optional browser pop-ups (Notification API, https only, ids kept in `localStorage`); the dashboard refreshes every 10 minutes when no dialog or field is in use |
 | Toast | `toast(message, tone)` → `.toast.tone-*` in `.toast-region` (`aria-live`) | Icon + short text + close button; 4 s (errors 6 s), paused while hovered or focused. Field errors never go into a toast |
 | Error summary | `errorSummary(form, errors)` in `app.js` → `.alert.tone-danger[role=alert]` at the top of the form | Shown and focused when a submit returns two or more field errors; each item focuses its field. Inline `.field-error` messages stay |
 | Alert | `.alert.tone-*` | Login errors, inline notices |

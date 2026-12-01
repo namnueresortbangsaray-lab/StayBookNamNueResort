@@ -10,7 +10,7 @@ import { shrinkImage } from './core/image.js';
 import { initTheme } from './core/theme.js';
 import { button, closeDropdownMenu, emptyState, menuTriggerButton, openDropdownMenu, pill, selectTab, setButtonLoading } from './core/ui.js';
 import { initReceipt } from './receipt.js';
-import { ALERT_DAYS, dayLabel, daysUntil, enablePopups, notifyArrivals, popupState, shiftDay, upcomingArrivals } from './arrival-alerts.js';
+import { ALERT_DAYS, dayLabel, daysUntil, enablePopups, notifyArrivals, notifyMessages, popupState, shiftDay, upcomingArrivals } from './arrival-alerts.js';
 
 initTheme();
 initPreferences();
@@ -242,28 +242,57 @@ if ($('#app')) {
     }[status] ?? '';
   }
 
+  /** Admins also hear about new "บอกเราหน่อย" messages on the bell. */
+  const newMessages = () => (isAdmin ? (state.suggestions || []).filter(x => x.status === 'new') : []);
+
+  function messageItem(x) {
+    const kind = SUGGEST_KIND[x.kind] ?? SUGGEST_KIND.idea;
+    return `<li class="alert-item">
+      <span class="alert-message-icon tone-${kind.tone}" aria-hidden="true">${icon(kind.icon)}</span>
+      <div class="min-w-0 flex-1">
+        <p class="cell-title">${h(x.user_name)} <span class="font-normal text-ink-subtle">· ${h(kind.label())}</span></p>
+        <p class="cell-sub"><time datetime="${h(x.created_at)}">${h(sentAt(x.created_at))}</time></p>
+        <p class="alert-message-text">${h(x.message)}</p>
+      </div>
+    </li>`;
+  }
+
   function renderAlerts() {
     const { today } = state.data;
     const arrivals = upcomingArrivals(state.data);
+    const messages = newMessages();
+    const total = arrivals.length + messages.length;
     const count = $('#alert-count');
-    count.textContent = arrivals.length > 99 ? '99+' : String(arrivals.length);
-    count.hidden = !arrivals.length;
+    count.textContent = total > 99 ? '99+' : String(total);
+    count.hidden = !total;
     // The visible count is part of the accessible name: "<title> 3 รายการ" (WCAG 2.5.3).
-    $('#alert-count-unit').hidden = !arrivals.length;
-    $('[data-action="arrival-alerts"]').title = t('ui.alerts.button', { n: arrivals.length });
-    $('#alerts-subtitle').textContent = t('ui.alerts.subtitle', { n: ALERT_DAYS });
+    $('#alert-count-unit').hidden = !total;
+    $('[data-action="arrival-alerts"]').title = t('ui.alerts.button', { n: total });
+    $('#alerts-subtitle').textContent = t(isAdmin ? 'ui.alerts.subtitle_admin' : 'ui.alerts.subtitle', { n: ALERT_DAYS });
     const days = [...new Set(arrivals.map(s => s.check_in_date))];
-    $('#alerts-list').innerHTML = arrivals.length
+    const messagesSection = messages.length ? `<section class="alerts-group" aria-labelledby="alerts-messages">
+        <h3 id="alerts-messages" class="alerts-group-title">${icon('message')}<span>${h(t('ui.alerts.messages_title'))}</span>${pill('warning', 'clock', t('ui.items_count', { n: messages.length }))}</h3>
+        <ul class="divide-y divide-line">${messages.map(messageItem).join('')}</ul>
+        ${button({ label: t('ui.alerts.open_messages'), size: 'sm', iconName: 'message', attributes: { 'data-page': 'suggest' } })}
+      </section>` : '';
+    const arrivalsList = arrivals.length
       ? days.map(day => {
         const items = arrivals.filter(s => s.check_in_date === day);
         return `<section class="alerts-day" aria-labelledby="alerts-day-${day}">
-          <h3 id="alerts-day-${day}" class="alerts-day-title"><span>${h(dayLabel(today, day))}</span><span class="font-normal text-ink-muted">${h(longDate(day))}</span>${pill(daysUntil(today, day) === 0 ? 'info' : 'neutral', 'arrive', t('ui.items_count', { n: items.length }))}</h3>
+          <h4 id="alerts-day-${day}" class="alerts-day-title"><span>${h(dayLabel(today, day))}</span><span class="font-normal text-ink-muted">${h(longDate(day))}</span>${pill(daysUntil(today, day) === 0 ? 'info' : 'neutral', 'arrive', t('ui.items_count', { n: items.length }))}</h4>
           <ul class="divide-y divide-line">${items.map(alertItem).join('')}</ul>
         </section>`;
       }).join('')
-      : emptyState({ iconName: 'bell', title: t('ui.alerts.empty_title'), text: t('ui.alerts.empty', { n: ALERT_DAYS }) });
+      : (messages.length
+        ? `<p class="text-sm text-ink-muted">${h(t('ui.alerts.empty', { n: ALERT_DAYS }))}</p>`
+        : emptyState({ iconName: 'bell', title: t('ui.alerts.empty_title'), text: t('ui.alerts.empty', { n: ALERT_DAYS }) }));
+    $('#alerts-list').innerHTML = `${messagesSection}<section class="alerts-group" aria-labelledby="alerts-arrivals">
+        <h3 id="alerts-arrivals" class="alerts-group-title">${icon('arrive')}<span>${h(t('ui.alerts.arrivals_title'))}</span></h3>
+        ${arrivalsList}
+      </section>`;
     renderPopupState();
     notifyArrivals(arrivals, today, openAlerts);
+    notifyMessages(messages.filter(x => x.user_id !== state.me), openAlerts);
   }
 
   function openAlerts() {
@@ -274,7 +303,10 @@ if ($('#app')) {
   async function turnOnAlertPopups() {
     const result = await enablePopups();
     renderPopupState();
-    if (result === 'granted') notifyArrivals(upcomingArrivals(state.data), state.data.today, openAlerts);
+    if (result === 'granted') {
+      notifyArrivals(upcomingArrivals(state.data), state.data.today, openAlerts);
+      notifyMessages(newMessages().filter(x => x.user_id !== state.me), openAlerts);
+    }
   }
 
   // ================= BOOKING SUMMARY =================

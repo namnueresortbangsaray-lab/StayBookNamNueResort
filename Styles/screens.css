@@ -142,8 +142,15 @@
     line-height: 1;
   }
   .alerts-popup-offer { @apply flex flex-wrap items-center justify-between gap-3 rounded-lg border border-line bg-sunken px-3 py-2.5; }
+  .alerts-group + .alerts-group { @apply mt-6 border-t border-line pt-5; }
+  .alerts-group-title { @apply mb-3 flex flex-wrap items-center gap-2 text-base font-semibold text-ink; }
+  .alerts-group-title .icon { @apply h-5 w-5 text-primary; }
+  .alerts-group > .btn { @apply mt-3; }
+  .alert-message-icon { @apply flex h-10 w-10 flex-none items-center justify-center rounded-full; color: rgb(var(--tone)); background: rgb(var(--tone-bg)); }
+  .alert-message-icon .icon { @apply h-5 w-5; }
+  .alert-message-text { @apply mt-1.5 line-clamp-3 whitespace-pre-line text-sm text-ink; overflow-wrap: anywhere; }
   .alerts-day + .alerts-day { @apply mt-6; }
-  .alerts-day-title { @apply flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line pb-2 text-base font-semibold text-ink; }
+  .alerts-day-title { @apply flex flex-wrap items-center gap-x-2 gap-y-1 border-b border-line pb-2 text-sm font-semibold text-ink; }
   .alert-item { @apply flex items-start gap-3 py-3; }
   .alert-notes { @apply mt-2 space-y-1.5 rounded border border-line bg-sunken px-3 py-2 text-sm; }
   .alert-notes dt { @apply flex items-center gap-1.5 text-xs font-medium text-ink-muted; }

@@ -86,6 +86,13 @@
   .tab-item .icon { @apply h-5 w-5; }
   .tab-item.active { @apply text-primary; }
   .tab-item.active::before { @apply absolute inset-x-5 top-0 h-[3px] rounded-b-sm bg-primary; content: ''; }
+  /* Bookings sit in the middle as a raised round button, ringed in the bar colour so it reads as lifted out of the bar. */
+  .tab-center { @apply text-ink; }
+  .tab-center-circle { @apply -mt-7 mb-0.5 flex h-14 w-14 items-center justify-center rounded-full bg-primary text-primary-on; box-shadow: 0 0 0 4px rgb(var(--c-surface)); transition: background-color var(--motion-fast) ease; }
+  .tab-center .tab-center-circle .icon { @apply h-6 w-6; }
+  .tab-center:active .tab-center-circle { @apply bg-primary-hover; }
+  .tab-center.active { @apply font-semibold text-primary; }
+  .tab-center.active::before { content: none; }
 
   @media (max-width: 639px) {
     .app-shell { display: block; }

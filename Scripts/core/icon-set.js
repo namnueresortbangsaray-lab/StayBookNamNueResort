@@ -1,6 +1,6 @@
 // App icon names → Lucide icons. build.mjs turns this list into the wwwroot/icons.svg sprite (only these symbols).
 export const ICONS = {
-  today: 'concierge-bell',
+  today: 'clipboard-list',
   roomMap: 'layout-grid',
   bookings: 'calendar-check',
   reports: 'chart-column',

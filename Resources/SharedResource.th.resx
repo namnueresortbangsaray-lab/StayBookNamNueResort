@@ -1693,10 +1693,10 @@
     <value>ค่าห้องพัก ห้อง {room} จำนวน {n} คืน</value>
   </data>
   <data name="ui.alerts.title" xml:space="preserve">
-    <value>แจ้งเตือนลูกค้าที่จะเข้าพัก</value>
+    <value>การแจ้งเตือน</value>
   </data>
   <data name="ui.alerts.button" xml:space="preserve">
-    <value>แจ้งเตือนลูกค้าที่จะเข้าพัก ({n} รายการ)</value>
+    <value>การแจ้งเตือน ({n} รายการ)</value>
   </data>
   <data name="ui.alerts.subtitle" xml:space="preserve">
     <value>Booking ที่รอเช็กอิน ตั้งแต่วันนี้ถึงอีก {n} วัน และสิ่งที่ต้องเตรียม</value>
@@ -1967,5 +1967,26 @@
   </data>
   <data name="ui.suggest.mark_done" xml:space="preserve">
     <value>จัดการแล้ว</value>
+  </data>
+  <data name="ui.alerts.subtitle_admin" xml:space="preserve">
+    <value>ลูกค้าที่จะเข้าพักตั้งแต่วันนี้ถึงอีก {n} วัน และข้อความใหม่จากพนักงาน</value>
+  </data>
+  <data name="ui.alerts.arrivals_title" xml:space="preserve">
+    <value>ลูกค้าที่จะเข้าพัก</value>
+  </data>
+  <data name="ui.alerts.messages_title" xml:space="preserve">
+    <value>ข้อความใหม่จากพนักงาน</value>
+  </data>
+  <data name="ui.alerts.open_messages" xml:space="preserve">
+    <value>เปิดหน้าบอกเราหน่อย</value>
+  </data>
+  <data name="ui.alerts.popup_message_title" xml:space="preserve">
+    <value>ข้อความใหม่จากพนักงาน</value>
+  </data>
+  <data name="ui.alerts.popup_messages_title" xml:space="preserve">
+    <value>ข้อความใหม่จากพนักงาน {n} ข้อความ</value>
+  </data>
+  <data name="ui.alerts.popup_messages_body" xml:space="preserve">
+    <value>เปิด Stay Book เพื่ออ่านข้อความ</value>
   </data>
 </root>

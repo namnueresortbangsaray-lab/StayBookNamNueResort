@@ -1693,10 +1693,10 @@
     <value>Room {room}, {n} nights</value>
   </data>
   <data name="ui.alerts.title" xml:space="preserve">
-    <value>Upcoming arrivals</value>
+    <value>Notifications</value>
   </data>
   <data name="ui.alerts.button" xml:space="preserve">
-    <value>Upcoming arrivals ({n})</value>
+    <value>Notifications ({n})</value>
   </data>
   <data name="ui.alerts.subtitle" xml:space="preserve">
     <value>Bookings waiting to check in from today to {n} days ahead, and what to prepare</value>
@@ -1967,5 +1967,26 @@
   </data>
   <data name="ui.suggest.mark_done" xml:space="preserve">
     <value>Mark done</value>
+  </data>
+  <data name="ui.alerts.subtitle_admin" xml:space="preserve">
+    <value>Guests arriving from today to {n} days ahead, and new messages from staff</value>
+  </data>
+  <data name="ui.alerts.arrivals_title" xml:space="preserve">
+    <value>Arriving guests</value>
+  </data>
+  <data name="ui.alerts.messages_title" xml:space="preserve">
+    <value>New messages from staff</value>
+  </data>
+  <data name="ui.alerts.open_messages" xml:space="preserve">
+    <value>Open Tell us</value>
+  </data>
+  <data name="ui.alerts.popup_message_title" xml:space="preserve">
+    <value>New message from staff</value>
+  </data>
+  <data name="ui.alerts.popup_messages_title" xml:space="preserve">
+    <value>{n} new messages from staff</value>
+  </data>
+  <data name="ui.alerts.popup_messages_body" xml:space="preserve">
+    <value>Open Stay Book to read them.</value>
   </data>
 </root>
