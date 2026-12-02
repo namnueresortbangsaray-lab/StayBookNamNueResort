@@ -541,4 +541,36 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
 
         Assert.Equal(HttpStatusCode.OK, (await Browser.SendJsonAsync(admin, HttpMethod.Delete, $"/api/v1/stays/{stayId}", new { }, token)).StatusCode);
     }
+    [Fact]
+    public async Task DepositIsMarkedReceivedInOneStep()
+    {
+        using var admin = app.CreateBrowser();
+        var token = await Browser.SignInAsync(admin, StayBookFactory.AdminEmail, StayBookFactory.AdminPassword);
+        var roomId = await app.QueryAsync(db => db.Rooms.OrderBy(r => r.SortOrder).Select(r => r.Id).Skip(1).FirstAsync());
+        var created = await Browser.SendJsonAsync(admin, HttpMethod.Post, "/api/v1/stays", new
+        {
+            guest_name = "ทดสอบ มัดจำ",
+            phone = "0866666666",
+            room_id = roomId,
+            check_in_date = "2031-09-01",
+            check_out_date = "2031-09-03",
+            guests = 1,
+            deposit_amount = 300,
+            deposit_paid = false,
+        }, token);
+        var stay = (await Browser.EnvelopeAsync(created)).GetProperty("data");
+        var id = stay.GetProperty("id").GetString();
+        Assert.False(stay.GetProperty("deposit_paid").GetBoolean());
+
+        var paid = await Browser.SendJsonAsync(admin, HttpMethod.Post, $"/api/v1/stays/{id}/deposit-paid", new { }, token);
+        Assert.Equal(HttpStatusCode.OK, paid.StatusCode);
+        Assert.True((await Browser.EnvelopeAsync(paid)).GetProperty("data").GetProperty("deposit_paid").GetBoolean());
+        var key = Guid.Parse(id!);
+        Assert.Equal(1, await app.QueryAsync(db => db.AuditLogs.CountAsync(a => a.EntityType == "stay" && a.EntityId == key && a.Action == "update")));
+
+        var noDeposit = await Browser.SendJsonAsync(admin, HttpMethod.Post, "/api/v1/stays", new { guest_name = "ไม่มี มัดจำ", phone = "0867777777", room_id = roomId, check_in_date = "2031-09-05", check_out_date = "2031-09-06", guests = 1 }, token);
+        var other = (await Browser.EnvelopeAsync(noDeposit)).GetProperty("data").GetProperty("id").GetString();
+        Assert.Equal(HttpStatusCode.UnprocessableEntity, (await Browser.SendJsonAsync(admin, HttpMethod.Post, $"/api/v1/stays/{other}/deposit-paid", new { }, token)).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await Browser.SendJsonAsync(admin, HttpMethod.Post, $"/api/v1/stays/{Guid.NewGuid()}/deposit-paid", new { }, token)).StatusCode);
+    }
 }

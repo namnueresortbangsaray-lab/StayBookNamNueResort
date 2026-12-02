@@ -138,6 +138,9 @@ staff send ideas or problems, admins read all and mark them read or done; nav ba
 Room QR codes (2026-12-02, D-34): `/feedback-qr` prints one code per room; `/feedback/room/{token}` answers for the
 booking staying in that room (in-house, arriving today, or checked out today/yesterday), stored in `feedbacks`.
 
+Deposit (2026-12-02): one-tap "รับมัดจำแล้ว" (`POST /api/v1/stays/{id}/deposit-paid`) in booking menus, the summary,
+the Today deposits list and the bell, with a confirmation.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

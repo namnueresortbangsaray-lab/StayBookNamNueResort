@@ -36,6 +36,7 @@ Checks run in this order: 401 → 419 → 403 → 422/404/409.
 | PUT | `/api/v1/guests/{id}` | edit_guest | Update guest profile |
 | POST | `/api/v1/stays` | booking | Create booking; links or creates the guest by phone; returns `price_breakdown` |
 | PUT / DELETE | `/api/v1/stays/{id}` | booking | Edit/extend or delete booking |
+| POST | `/api/v1/stays/{id}/deposit-paid` | booking | Mark the deposit as received ("รับมัดจำแล้ว"); 422 `{deposit_amount: Booking นี้ยังไม่ได้กำหนดเงินมัดจำ}` without a deposit; audited as `update` |
 | POST | `/api/v1/stays/{id}/check-in` | booking | Check in (requires `id_verified`, no overlap) |
 | POST | `/api/v1/stays/{id}/checkout` | checkout | Inspection + check out atomically |
 | POST | `/api/v1/stays/{id}/attachments` | upload | Multipart `file`: JPEG, PNG, WebP or PDF ≤ 5 MB |

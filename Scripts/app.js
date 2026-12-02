@@ -82,6 +82,8 @@ if ($('#app')) {
   const bool = v => v === true || v === 1 || v === '1';
   const statusPill = status => pill(STATUS[Number(status)].tone, STATUS[Number(status)].icon, STATUS[Number(status)].label);
   const activeStays = () => state.data.stays.filter(s => Number(s.status) === 1);
+  const depositDue = s => canBook && !s.deposit_paid && Number(s.deposit_amount_satang) > 0;
+  const depositButton = (s, variant = 'secondary') => button({ label: t('ui.deposit.mark_paid'), variant, size: 'sm', iconName: 'wallet', attributes: { 'data-action': 'deposit-paid', 'data-id': s.id } });
   const balanceOf = s => Math.max(0, Number(s.total_amount_satang || 0) - (s.deposit_paid ? Number(s.deposit_amount_satang || 0) : 0));
   const attachmentsOf = stayIds => (state.data.attachments || []).filter(file => stayIds.includes(file.stay_id));
   const isImage = file => String(file.mime_type).startsWith('image/');
@@ -97,6 +99,7 @@ if ($('#app')) {
   function stayMenuItems(stay) {
     const status = Number(stay.status);
     const items = [{ action: 'stay-summary', id: stay.id, label: t('ui.summary.view'), icon: 'info' }];
+    if (depositDue(stay)) items.push({ action: 'deposit-paid', id: stay.id, label: t('ui.deposit.mark_paid_amount', { amount: money(stay.deposit_amount_satang) }), icon: 'wallet' });
     if (canBook && status === 0) items.push({ action: 'edit-booking', id: stay.id, label: t('ui.booking.edit'), icon: 'edit' });
     if (canBook && status === 1) items.push({ action: 'extend', id: stay.id, label: t('ui.action.extend'), icon: 'clock' });
     if (canCheckout && status === 2 && stay.feedback_rating == null) items.push({ action: 'feedback-link', id: stay.id, label: t('ui.feedback_link.action'), icon: 'qr' });
@@ -218,6 +221,7 @@ if ($('#app')) {
     ].filter(Boolean).join(' · ');
     const actions = [
       button({ label: t('ui.alerts.open_booking'), size: 'sm', iconName: 'bookings', attributes: { 'data-action': 'stay-summary', 'data-id': s.id } }),
+      depositDue(s) ? depositButton(s) : '',
       s.check_in_date === state.data.today && canBook ? button({ label: t('ui.action.check_in'), variant: 'primary', size: 'sm', iconName: 'arrive', attributes: { 'data-action': 'check-in', 'data-id': s.id } }) : '',
     ].join('');
     return `<li class="alert-item">
@@ -515,7 +519,7 @@ if ($('#app')) {
       <div class="mt-6 grid gap-6 md:grid-cols-2">
         <section class="card" aria-labelledby="today-deposits">
           <div class="card-header"><h3 id="today-deposits" class="card-title">${h(t('ui.today.deposits_title'))}</h3><button type="button" class="link text-sm" data-page="bookings">${h(t('ui.today.open_bookings'))}</button></div>
-          ${listOrEmpty(unpaid.slice(0, 6).map(s => todayRow(s, '')), t('ui.today.no_deposits'))}
+          ${listOrEmpty(unpaid.slice(0, 6).map(s => todayRow(s, depositDue(s) ? depositButton(s) : '')), t('ui.today.no_deposits'))}
         </section>
         <section class="card" aria-labelledby="today-notes">
           <div class="card-header"><h3 id="today-notes" class="card-title">${h(t('ui.today.notes_title'))}</h3></div>
@@ -1809,6 +1813,15 @@ if ($('#app')) {
       renderRoomMap();
     }
     if (a === 'arrival-alerts') openAlerts();
+    if (a === 'deposit-paid') {
+      const stay = state.data.stays.find(item => item.id === id);
+      const confirmed = await confirmAction({
+        title: t('ui.deposit.confirm_title'),
+        message: t('ui.deposit.confirm_message', { amount: money(stay?.deposit_amount_satang || 0), guest: stay?.guest_name || '', room: stay?.room_name || '' }),
+        confirmLabel: t('ui.deposit.mark_paid'),
+      });
+      if (confirmed) await mutate(`/api/v1/stays/${id}/deposit-paid`, 'POST', {}, null, { saved: t('ui.deposit.saved') });
+    }
     if (a === 'suggest-status') await mutate(`/api/v1/suggestions/${id}`, 'PUT', { status: b.dataset.status });
     if (a === 'sign-out') {
       const confirmed = await confirmAction({ title: t('ui.signout.title'), message: t('ui.signout.message'), confirmLabel: t('ui.nav.signout'), destructive: true });

@@ -117,6 +117,30 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
         return after;
     }
 
+    /// <summary>
+    /// "รับมัดจำแล้ว": marks the deposit of a booking as received in one step (the booking form is not needed). Audited as
+    /// an update; a booking without a deposit amount cannot be marked.
+    /// </summary>
+    public async Task<StayDto> MarkDepositPaidAsync(string id, Actor actor, CancellationToken cancellationToken)
+    {
+        var (stay, before) = await LoadAsync(id, cancellationToken);
+        if (stay.DepositAmountSatang <= 0)
+        {
+            throw new ValidationException("deposit_amount", "Booking นี้ยังไม่ได้กำหนดเงินมัดจำ");
+        }
+
+        if (stay.DepositPaid)
+        {
+            return before;
+        }
+
+        stay.DepositPaid = true;
+        await db.SaveChangesAsync(cancellationToken);
+        var after = await queries.StayAsync(stay.Id, cancellationToken) ?? throw new InvalidOperationException("Stay not found after update.");
+        await audit.RecordAsync("update", "stay", stay.Id, before, after, actor, cancellationToken);
+        return after;
+    }
+
     public async Task<StayDto> CheckInAsync(string id, Actor actor, CancellationToken cancellationToken)
     {
         var (stay, before) = await LoadAsync(id, cancellationToken);

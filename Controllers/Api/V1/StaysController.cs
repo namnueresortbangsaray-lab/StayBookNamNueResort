@@ -43,6 +43,12 @@ public sealed class StaysController(ResortQueries queries, StayService stays, Up
         return ApiResults.Ok(null, Saved);
     }
 
+    [HttpPost("stays/{id}/deposit-paid")]
+    [RequireAbility(Abilities.Booking)]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
+    public async Task<IActionResult> DepositPaid(string id, CancellationToken cancellationToken) =>
+        ApiResults.Ok(await stays.MarkDepositPaidAsync(id, HttpContext.Actor(), cancellationToken), Saved);
+
     [HttpPost("stays/{id}/check-in")]
     [RequireAbility(Abilities.Booking)]
     [EnableRateLimiting(RateLimitPolicies.Writes)]

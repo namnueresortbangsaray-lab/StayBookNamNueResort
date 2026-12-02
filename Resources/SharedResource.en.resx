@@ -2028,4 +2028,19 @@
   <data name="ui.qr_sheet.open" xml:space="preserve">
     <value>Open this room's form</value>
   </data>
+  <data name="ui.deposit.mark_paid" xml:space="preserve">
+    <value>Deposit received</value>
+  </data>
+  <data name="ui.deposit.mark_paid_amount" xml:space="preserve">
+    <value>Deposit received ({amount})</value>
+  </data>
+  <data name="ui.deposit.confirm_title" xml:space="preserve">
+    <value>Confirm the deposit was received</value>
+  </data>
+  <data name="ui.deposit.confirm_message" xml:space="preserve">
+    <value>The {amount} deposit of {guest} · room {room} will be recorded as received.</value>
+  </data>
+  <data name="ui.deposit.saved" xml:space="preserve">
+    <value>Deposit recorded as received</value>
+  </data>
 </root>

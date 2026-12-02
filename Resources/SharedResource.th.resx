@@ -2028,4 +2028,19 @@
   <data name="ui.qr_sheet.open" xml:space="preserve">
     <value>ลองเปิดแบบประเมินของห้องนี้</value>
   </data>
+  <data name="ui.deposit.mark_paid" xml:space="preserve">
+    <value>รับมัดจำแล้ว</value>
+  </data>
+  <data name="ui.deposit.mark_paid_amount" xml:space="preserve">
+    <value>รับมัดจำแล้ว ({amount})</value>
+  </data>
+  <data name="ui.deposit.confirm_title" xml:space="preserve">
+    <value>ยืนยันว่าได้รับมัดจำแล้ว</value>
+  </data>
+  <data name="ui.deposit.confirm_message" xml:space="preserve">
+    <value>มัดจำ {amount} ของ {guest} · ห้อง {room} จะบันทึกว่าได้รับแล้ว</value>
+  </data>
+  <data name="ui.deposit.saved" xml:space="preserve">
+    <value>บันทึกว่าได้รับมัดจำแล้ว</value>
+  </data>
 </root>
