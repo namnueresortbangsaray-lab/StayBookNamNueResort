@@ -17,4 +17,7 @@ public enum GuestFeedbackState
 
     /// <summary>Already answered: the thank-you message.</summary>
     Submitted,
+
+    /// <summary>A room's QR code while no guest is staying in that room (nothing to attach an answer to).</summary>
+    NoStay,
 }

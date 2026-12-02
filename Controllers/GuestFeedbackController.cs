@@ -27,6 +27,21 @@ public sealed class GuestFeedbackController(GuestFeedbackService feedback) : Con
         return model.State == GuestFeedbackState.Submitted ? Redirect($"{Request.PathBase}{Request.Path}{Request.QueryString}") : Page(model);
     }
 
+    /// <summary>A room's printed QR code: the form for whoever is staying in that room now.</summary>
+    [HttpGet("/feedback/room/{token}")]
+    [HttpHead("/feedback/room/{token}")]
+    public async Task<IActionResult> ShowRoom(string token, CancellationToken cancellationToken) =>
+        Page(await feedback.OpenRoomAsync(token, cancellationToken));
+
+    [HttpPost("/feedback/room/{token}")]
+    [EnableRateLimiting(RateLimitPolicies.Guest)]
+    public async Task<IActionResult> SubmitRoom(string token, CancellationToken cancellationToken)
+    {
+        var input = await RequestInput.ReadAsync(Request, cancellationToken);
+        var model = await feedback.SubmitRoomAsync(token, input, HttpContext.ClientIp(), cancellationToken);
+        return model.State == GuestFeedbackState.Submitted ? Redirect($"{Request.PathBase}{Request.Path}{Request.QueryString}") : Page(model);
+    }
+
     private ViewResult Page(GuestFeedbackViewModel model)
     {
         Response.Headers.CacheControl = "no-store";

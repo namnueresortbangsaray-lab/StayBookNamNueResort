@@ -18,6 +18,7 @@ bindRowNavigation();
 if ($('#receipt-form')) initReceipt($('#receipt-form'));
 
 document.addEventListener('click', event => {
+  if (event.target.closest('[data-print]')) window.print();
   const toggle = event.target.closest('[data-password-toggle]');
   if (!toggle) return;
   const input = document.getElementById(toggle.getAttribute('aria-controls'));
@@ -384,9 +385,9 @@ if ($('#app')) {
     </li>`;
     $('#feedback-page').innerHTML = `
       <section class="card" aria-labelledby="feedback-how">
-        <div class="card-header"><h2 id="feedback-how" class="card-title">${h(t('ui.feedback_page.how_title'))}</h2></div>
+        <div class="card-header flex-wrap"><h2 id="feedback-how" class="card-title">${h(t('ui.feedback_page.how_title'))}</h2>${canCheckout ? `<a class="btn btn-secondary btn-sm" href="/feedback-qr" target="_blank" rel="noopener">${icon('print')}<span>${h(t('ui.feedback_page.print_qr'))}</span></a>` : ''}</div>
         <ol class="feedback-steps card-body">
-          ${step(1, 'depart', 'ui.feedback_page.step1')}
+          ${step(1, 'print', 'ui.feedback_page.step1')}
           ${step(2, 'qr', 'ui.feedback_page.step2')}
           ${step(3, 'star', 'ui.feedback_page.step3')}
         </ol>

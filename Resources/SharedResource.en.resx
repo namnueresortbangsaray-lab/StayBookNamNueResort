@@ -1873,10 +1873,10 @@
     <value>How it works</value>
   </data>
   <data name="ui.feedback_page.step1" xml:space="preserve">
-    <value>Check the guest out</value>
+    <value>Print the room QR codes and leave one in each room (once)</value>
   </data>
   <data name="ui.feedback_page.step2" xml:space="preserve">
-    <value>Tap Show QR and let the guest scan it</value>
+    <value>The guest scans the QR code in the room, or the one you show at check-out</value>
   </data>
   <data name="ui.feedback_page.step3" xml:space="preserve">
     <value>The answer appears below right away</value>
@@ -1988,5 +1988,44 @@
   </data>
   <data name="ui.alerts.popup_messages_body" xml:space="preserve">
     <value>Open Stay Book to read them.</value>
+  </data>
+  <data name="ui.qr_sheet.title" xml:space="preserve">
+    <value>Room feedback QR codes</value>
+  </data>
+  <data name="ui.qr_sheet.intro" xml:space="preserve">
+    <value>Print, cut along the dashed lines and leave one in each room. Guests scan it with their phone camera and answer right away, no sign-in. The answer is attached to the booking staying in that room and appears under Guest feedback.</value>
+  </data>
+  <data name="ui.qr_sheet.print" xml:space="preserve">
+    <value>Print all codes</value>
+  </data>
+  <data name="ui.qr_sheet.empty" xml:space="preserve">
+    <value>No rooms yet</value>
+  </data>
+  <data name="ui.qr_sheet.local_warning" xml:space="preserve">
+    <value>The codes point at {url}, which only opens on this network; print them from the public site (https) instead.</value>
+  </data>
+  <data name="ui.qr_sheet.card_title" xml:space="preserve">
+    <value>ประเมินความพึงพอใจ</value>
+  </data>
+  <data name="ui.qr_sheet.card_title_en" xml:space="preserve">
+    <value>Rate your stay</value>
+  </data>
+  <data name="ui.qr_sheet.card_scan" xml:space="preserve">
+    <value>สแกนด้วยกล้องมือถือ · Scan with your phone camera</value>
+  </data>
+  <data name="ui.qr_sheet.qr_alt" xml:space="preserve">
+    <value>Feedback QR code, room {room}</value>
+  </data>
+  <data name="ui.feedback_page.print_qr" xml:space="preserve">
+    <value>Print room QR codes</value>
+  </data>
+  <data name="ui.guest_feedback.no_stay_title" xml:space="preserve">
+    <value>Thank you for your interest</value>
+  </data>
+  <data name="ui.guest_feedback.no_stay_body" xml:space="preserve">
+    <value>Room {room} has no stay in our system right now. The form opens during your stay; if you have just arrived, please tell the front desk.</value>
+  </data>
+  <data name="ui.qr_sheet.open" xml:space="preserve">
+    <value>Open this room's form</value>
   </data>
 </root>

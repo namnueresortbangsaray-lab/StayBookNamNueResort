@@ -487,4 +487,58 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
         var key = Guid.Parse(id!);
         Assert.Equal(2, await app.QueryAsync(db => db.AuditLogs.CountAsync(a => a.EntityType == "suggestion" && a.EntityId == key)));
     }
+
+    [Fact]
+    public async Task GuestsAnswerFromTheRoomQrCodeForTheBookingStayingThere()
+    {
+        using var admin = app.CreateBrowser();
+        var token = await Browser.SignInAsync(admin, StayBookFactory.AdminEmail, StayBookFactory.AdminPassword);
+        // A room of its own, so no other test has a guest in it today.
+        var newRoom = await Browser.SendJsonAsync(admin, HttpMethod.Post, "/api/v1/rooms", new { name = "QR1", zone = "ทดสอบ QR", type = "เตียงคู่", price = 500, base_guests = 2, max_guests = 2 }, token);
+        var room = new { Id = Guid.Parse((await Browser.EnvelopeAsync(newRoom)).GetProperty("data").GetProperty("id").GetString()!), Name = "QR1" };
+        var sheet = await admin.GetStringAsync("/feedback-qr");
+        Assert.Contains("data:image/png;base64,", sheet, StringComparison.Ordinal);
+        var card = sheet[sheet.IndexOf($"aria-label=\"ห้อง {room.Name}\"", StringComparison.Ordinal)..];
+        var path = new Uri(System.Text.RegularExpressions.Regex.Match(card, "href=\"([^\"]+/feedback/room/[^\"]+)\"").Groups[1].Value).AbsolutePath;
+
+        using var guest = app.CreateBrowser();
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync("/feedback/room/made-up")).StatusCode);
+        // A room code is not a booking link.
+        Assert.Equal(HttpStatusCode.NotFound, (await guest.GetAsync(path.Replace("/room/", "/", StringComparison.Ordinal))).StatusCode);
+        Assert.Contains("ยังไม่มีการเข้าพักในระบบ", await guest.GetStringAsync(path), StringComparison.Ordinal);
+
+        var today = (await Browser.EnvelopeAsync(await admin.GetAsync("/api/v1/snapshot"))).GetProperty("data").GetProperty("today").GetString()!;
+        var checkOut = DateOnly.Parse(today, System.Globalization.CultureInfo.InvariantCulture).AddDays(2).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+        var created = await Browser.SendJsonAsync(admin, HttpMethod.Post, "/api/v1/stays", new
+        {
+            guest_name = "ทดสอบ คิวอาร์ห้อง",
+            phone = "0855555555",
+            room_id = room.Id,
+            check_in_date = today,
+            check_out_date = checkOut,
+            guests = 1,
+            id_verified = true,
+        }, token);
+        var stayId = Guid.Parse((await Browser.EnvelopeAsync(created)).GetProperty("data").GetProperty("id").GetString()!);
+        Assert.Equal(HttpStatusCode.OK, (await Browser.SendJsonAsync(admin, HttpMethod.Post, $"/api/v1/stays/{stayId}/check-in", new { }, token)).StatusCode);
+
+        var form = await guest.GetStringAsync(path);
+        Assert.Contains("name=\"overall_rating\"", form, StringComparison.Ordinal);
+        Assert.DoesNotContain("คิวอาร์ห้อง", form, StringComparison.Ordinal);
+        var csrf = await Browser.TokenAsync(guest, path);
+        var sent = await guest.PostAsync(path, new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["_token"] = csrf,
+            ["overall_rating"] = "5",
+            ["cleanliness_rating"] = "5",
+            ["service_rating"] = "4",
+            ["facility_rating"] = "4",
+            ["would_return"] = "yes",
+        }));
+        Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
+        Assert.Contains("ขอบคุณสำหรับคำแนะนำ", await guest.GetStringAsync(path), StringComparison.Ordinal);
+        Assert.Equal(5, await app.QueryAsync(db => db.Feedbacks.Where(f => f.StayId == stayId).Select(f => f.OverallRating).SingleAsync()));
+
+        Assert.Equal(HttpStatusCode.OK, (await Browser.SendJsonAsync(admin, HttpMethod.Delete, $"/api/v1/stays/{stayId}", new { }, token)).StatusCode);
+    }
 }

@@ -135,6 +135,9 @@ codes; receipt leaves "ได้รับเงินจาก" blank; plainer l
 Tell us (2026-12-01): "บอกเราหน่อย" page and `suggestions` table (migration `AddSuggestions`, both providers, RLS on):
 staff send ideas or problems, admins read all and mark them read or done; nav badge and bell (with a pop-up) for new messages; 151 tests green.
 
+Room QR codes (2026-12-02, D-34): `/feedback-qr` prints one code per room; `/feedback/room/{token}` answers for the
+booking staying in that room (in-house, arriving today, or checked out today/yesterday), stored in `feedbacks`.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

@@ -1,0 +1,45 @@
+@using StayBook.Models.Dtos
+@model IReadOnlyList<RoomFeedbackLinkDto>
+@{
+    ViewData["Title"] = $"{T["ui.qr_sheet.title"]} · Stay Book · {T["app_name"]}";
+    // A plain-http address (the resort LAN) only opens on that network: printed codes should point at the public site.
+    var localUrl = Model.FirstOrDefault(r => r.Url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))?.Url;
+}
+<main id="main" class="receipt-shell" tabindex="-1">
+  <header class="receipt-head no-print">
+    <a class="btn btn-ghost btn-sm" href="~/#feedback"><icon name="back" /><span>@T["ui.receipt.back"]</span></a>
+    <h1 class="text-xl font-semibold text-ink">@T["ui.qr_sheet.title"]</h1>
+    <p class="max-w-3xl text-sm text-ink-muted">@T["ui.qr_sheet.intro"]</p>
+    @if (localUrl is not null)
+    {
+      <p class="alert tone-warning"><icon name="warning" /><span>@T["ui.qr_sheet.local_warning"].Value.Replace("{url}", localUrl[..localUrl.IndexOf("/feedback/", StringComparison.Ordinal)], StringComparison.Ordinal)</span></p>
+    }
+    @if (Model.Count > 0)
+    {
+      <button type="button" class="btn btn-primary mt-2" data-print><icon name="print" /><span>@T["ui.qr_sheet.print"]</span></button>
+    }
+  </header>
+
+  @if (Model.Count == 0)
+  {
+    <p class="card card-body text-sm text-ink-muted">@T["ui.qr_sheet.empty"]</p>
+  }
+  else
+  {
+    <div class="qr-sheet">
+      @foreach (var room in Model)
+      {
+        <article class="qr-card" aria-label="@T["ui.room_label"].Value.Replace("{name}", room.RoomName, StringComparison.Ordinal)">
+          <img class="qr-card-logo" src="~/images/logo_square.webp" alt="" width="48" height="48">
+          <p class="qr-card-title">@T["ui.qr_sheet.card_title"]</p>
+          <p class="qr-card-title-en" lang="en">@T["ui.qr_sheet.card_title_en"]</p>
+          <img class="qr-card-code" src="@room.QrPng" width="200" height="200" alt="@T["ui.qr_sheet.qr_alt"].Value.Replace("{room}", room.RoomName, StringComparison.Ordinal)">
+          <p class="qr-card-room">@T["ui.room_label"].Value.Replace("{name}", room.RoomName, StringComparison.Ordinal)</p>
+          <p class="qr-card-note">@T["ui.qr_sheet.card_scan"]</p>
+          <p class="qr-card-note">@T["app_name"] @T["location"]</p>
+          <a class="link no-print mt-3 inline-flex min-h-11 items-center gap-1.5 text-sm" href="@room.Url" target="_blank" rel="noopener" data-room-url><icon name="external" class="h-4 w-4" /><span>@T["ui.qr_sheet.open"]</span></a>
+        </article>
+      }
+    </div>
+  }
+</main>

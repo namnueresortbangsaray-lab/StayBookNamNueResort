@@ -13,6 +13,7 @@
         GuestFeedbackState.NotReady => (T["ui.guest_feedback.not_ready_title"].Value, T["ui.guest_feedback.not_ready_body"].Value, "info", "clock"),
         GuestFeedbackState.Expired => (T["ui.guest_feedback.expired_title"].Value, T["ui.guest_feedback.expired_body"].Value.Replace("{date}", Model.ExpiresOn?.ToDisplayDate(), StringComparison.Ordinal), "neutral", "clock"),
         GuestFeedbackState.NotFound => (T["ui.guest_feedback.not_found_title"].Value, T["ui.guest_feedback.not_found_body"].Value, "warning", "warning"),
+        GuestFeedbackState.NoStay => (T["ui.guest_feedback.no_stay_title"].Value, T["ui.guest_feedback.no_stay_body"].Value.Replace("{room}", Model.RoomName, StringComparison.Ordinal), "info", "bed"),
         _ => (T["ui.guest_feedback.title"].Value, T["ui.guest_feedback.intro"].Value, "primary", "star"),
     };
 }

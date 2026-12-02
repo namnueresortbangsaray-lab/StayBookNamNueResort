@@ -123,6 +123,17 @@
   .suggest-item { @apply px-4 py-4 sm:px-5; }
   .suggest-message { @apply mt-2 whitespace-pre-line text-sm text-ink; overflow-wrap: anywhere; }
 
+  /* ---------- Room QR sheet (/feedback-qr): one card per room to cut out and leave in the room ---------- */
+  .qr-sheet { @apply grid gap-4; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+  .qr-card { @apply flex flex-col items-center rounded-lg border border-line bg-surface px-4 py-5 text-center text-ink; }
+  .qr-card-logo { @apply mb-2 h-12 w-12 rounded; }
+  .qr-card-title { @apply text-lg font-semibold leading-snug; }
+  .qr-card-title-en { @apply text-sm text-ink-muted; }
+  /* The PNG carries its own white quiet zone, so it scans in the dark theme too. */
+  .qr-card-code { @apply my-3 h-48 w-48 rounded; image-rendering: pixelated; }
+  .qr-card-room { @apply text-2xl font-semibold tabular-nums; }
+  .qr-card-note { @apply mt-1 text-xs text-ink-muted; }
+
   /* ---------- Guest feedback page (public) ---------- */
   .guest-shell { @apply mx-auto flex min-h-[100dvh] max-w-xl flex-col px-4 py-6 sm:px-6 sm:py-10; }
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }

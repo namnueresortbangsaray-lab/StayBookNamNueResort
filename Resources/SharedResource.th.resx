@@ -1873,10 +1873,10 @@
     <value>ใช้งานอย่างไร</value>
   </data>
   <data name="ui.feedback_page.step1" xml:space="preserve">
-    <value>เช็กเอาต์ลูกค้าให้เรียบร้อย</value>
+    <value>พิมพ์ QR ประจำห้องไปแปะในทุกห้อง (ทำครั้งเดียว)</value>
   </data>
   <data name="ui.feedback_page.step2" xml:space="preserve">
-    <value>กด แสดง QR ให้ลูกค้าสแกนด้วยมือถือ</value>
+    <value>ลูกค้าสแกน QR ที่แปะในห้อง หรือกด แสดง QR ให้สแกนตอนเช็กเอาต์</value>
   </data>
   <data name="ui.feedback_page.step3" xml:space="preserve">
     <value>คำตอบของลูกค้าจะแสดงด้านล่างทันที</value>
@@ -1988,5 +1988,44 @@
   </data>
   <data name="ui.alerts.popup_messages_body" xml:space="preserve">
     <value>เปิด Stay Book เพื่ออ่านข้อความ</value>
+  </data>
+  <data name="ui.qr_sheet.title" xml:space="preserve">
+    <value>QR แบบประเมินประจำห้อง</value>
+  </data>
+  <data name="ui.qr_sheet.intro" xml:space="preserve">
+    <value>พิมพ์แล้วตัดตามเส้นประ แปะไว้ในแต่ละห้อง ลูกค้าสแกนด้วยกล้องมือถือแล้วประเมินได้ทันที ไม่ต้องล็อกอิน คำตอบจะผูกกับ Booking ที่เข้าพักห้องนั้นอยู่ และแสดงในเมนู แบบประเมินลูกค้า</value>
+  </data>
+  <data name="ui.qr_sheet.print" xml:space="preserve">
+    <value>พิมพ์ QR ทุกห้อง</value>
+  </data>
+  <data name="ui.qr_sheet.empty" xml:space="preserve">
+    <value>ยังไม่มีห้องพักในระบบ</value>
+  </data>
+  <data name="ui.qr_sheet.local_warning" xml:space="preserve">
+    <value>QR ชี้ไปที่ {url} ซึ่งเปิดได้เฉพาะในเครือข่ายนี้ ให้พิมพ์จากเว็บจริง (https) แทน</value>
+  </data>
+  <data name="ui.qr_sheet.card_title" xml:space="preserve">
+    <value>ประเมินความพึงพอใจ</value>
+  </data>
+  <data name="ui.qr_sheet.card_title_en" xml:space="preserve">
+    <value>Rate your stay</value>
+  </data>
+  <data name="ui.qr_sheet.card_scan" xml:space="preserve">
+    <value>สแกนด้วยกล้องมือถือ · Scan with your phone camera</value>
+  </data>
+  <data name="ui.qr_sheet.qr_alt" xml:space="preserve">
+    <value>QR แบบประเมินห้อง {room}</value>
+  </data>
+  <data name="ui.feedback_page.print_qr" xml:space="preserve">
+    <value>พิมพ์ QR ประจำห้อง</value>
+  </data>
+  <data name="ui.guest_feedback.no_stay_title" xml:space="preserve">
+    <value>ขอบคุณที่สนใจประเมิน</value>
+  </data>
+  <data name="ui.guest_feedback.no_stay_body" xml:space="preserve">
+    <value>ตอนนี้ห้อง {room} ยังไม่มีการเข้าพักในระบบ แบบประเมินจะเปิดให้ตอบระหว่างเข้าพัก หากเพิ่งมาถึง โปรดแจ้งพนักงานที่เคาน์เตอร์</value>
+  </data>
+  <data name="ui.qr_sheet.open" xml:space="preserve">
+    <value>ลองเปิดแบบประเมินของห้องนี้</value>
   </data>
 </root>

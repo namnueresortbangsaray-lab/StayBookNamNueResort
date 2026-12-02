@@ -34,6 +34,41 @@ public sealed class GuestFeedbackService(
 
     private readonly IDataProtector protector = protection.CreateProtector("StayBook.GuestFeedback.v1");
 
+    // Room QR codes (printed and left in each room) carry the room id under their own purpose, so a room token can
+    // never be read as a booking token or the other way round.
+    private readonly IDataProtector roomProtector = protection.CreateProtector("StayBook.RoomFeedback.v1");
+
+    /// <summary>A link and QR code per room, for printing (rooms in board order).</summary>
+    public async Task<IReadOnlyList<RoomFeedbackLinkDto>> RoomLinksAsync(string requestBase, CancellationToken cancellationToken)
+    {
+        var baseUrl = (string.IsNullOrWhiteSpace(options.Value.PublicBaseUrl) ? requestBase : options.Value.PublicBaseUrl).TrimEnd('/');
+        var rooms = await db.Rooms.AsNoTracking()
+            .OrderBy(r => r.Zone).ThenBy(r => r.SortOrder).ThenBy(r => r.Name)
+            .Select(r => new { r.Id, r.Name, r.Zone })
+            .ToListAsync(cancellationToken);
+        return rooms.Select(r =>
+        {
+            var url = $"{baseUrl}/feedback/room/{roomProtector.Protect(r.Id.ToString("D"))}";
+            return new RoomFeedbackLinkDto(r.Id, r.Name, r.Zone, url, QrPng(url));
+        }).ToList();
+    }
+
+    /// <summary>The page for a room's QR code: the form for the guest staying there now, or why there is none.</summary>
+    public async Task<GuestFeedbackViewModel> OpenRoomAsync(string token, CancellationToken cancellationToken)
+    {
+        var (room, stay, state) = await ResolveRoomAsync(token, cancellationToken);
+        return RoomPage(room, stay, state);
+    }
+
+    /// <summary>Saves an answer sent from a room's QR code as the answer of the booking staying in that room.</summary>
+    public async Task<GuestFeedbackViewModel> SubmitRoomAsync(string token, RequestInput input, string ip, CancellationToken cancellationToken)
+    {
+        var (room, stay, state) = await ResolveRoomAsync(token, cancellationToken);
+        return stay is null || state != GuestFeedbackState.Open
+            ? RoomPage(room, stay, state)
+            : await AnswerAsync(stay, state, input, ip, cancellationToken);
+    }
+
     /// <summary>The link and QR code for a checked-out booking; <paramref name="requestBase"/> is used without <c>Feedback__PublicBaseUrl</c>.</summary>
     public async Task<FeedbackLinkDto> LinkAsync(string id, string requestBase, CancellationToken cancellationToken)
     {
@@ -72,11 +107,14 @@ public sealed class GuestFeedbackService(
     public async Task<GuestFeedbackViewModel> SubmitAsync(string token, RequestInput input, string ip, CancellationToken cancellationToken)
     {
         var (stay, state) = await ResolveAsync(token, cancellationToken);
-        if (stay is null || state != GuestFeedbackState.Open)
-        {
-            return Page(stay, state);
-        }
+        return stay is null || state != GuestFeedbackState.Open
+            ? Page(stay, state)
+            : await AnswerAsync(stay, state, input, ip, cancellationToken);
+    }
 
+    /// <summary>Validates and stores one answer for <paramref name="stay"/> (from a booking link or a room QR code).</summary>
+    private async Task<GuestFeedbackViewModel> AnswerAsync(Stay stay, GuestFeedbackState state, RequestInput input, string ip, CancellationToken cancellationToken)
+    {
         var errors = new Dictionary<string, string>();
         var ratings = new Dictionary<string, int>();
         foreach (var field in RatingKeys)
@@ -209,6 +247,51 @@ public sealed class GuestFeedbackService(
         };
 
     private DateOnly ExpiresOn(Stay stay) => stay.CheckOutDate.AddDays(options.Value.LinkDays);
+
+    /// <summary>
+    /// The booking a room's QR code answers for: the guest checked in there; else a booking whose dates cover today
+    /// (arrived but not checked in yet in the system); else one checked out today or yesterday (answering on the way out).
+    /// </summary>
+    private async Task<(Room? Room, Stay? Stay, GuestFeedbackState State)> ResolveRoomAsync(string token, CancellationToken cancellationToken)
+    {
+        Guid? id = null;
+        try
+        {
+            id = Guid.TryParse(roomProtector.Unprotect(token), out var key) ? key : null;
+        }
+        catch (CryptographicException)
+        {
+            // Not one of our room codes.
+        }
+
+        var room = id is { } roomId ? await db.Rooms.AsNoTracking().FirstOrDefaultAsync(r => r.Id == roomId, cancellationToken) : null;
+        if (room is null)
+        {
+            return (null, null, GuestFeedbackState.NotFound);
+        }
+
+        var today = clock.Today;
+        var stays = db.Stays.AsNoTracking().Include(s => s.Room).Include(s => s.Feedback).Where(s => s.RoomId == room.Id);
+        var stay = await stays.Where(s => s.Status == StayStatus.CheckedIn).OrderByDescending(s => s.CheckInDate).FirstOrDefaultAsync(cancellationToken)
+            ?? await stays.Where(s => s.Status == StayStatus.Booked && s.CheckInDate <= today && s.CheckOutDate >= today).OrderBy(s => s.CheckInDate).FirstOrDefaultAsync(cancellationToken)
+            ?? await stays.Where(s => s.Status == StayStatus.CheckedOut && s.CheckOutDate >= today.AddDays(-1) && s.CheckOutDate <= today).OrderByDescending(s => s.CheckOutDate).FirstOrDefaultAsync(cancellationToken);
+        return stay switch
+        {
+            null => (room, null, GuestFeedbackState.NoStay),
+            { Feedback: not null } => (room, stay, GuestFeedbackState.Submitted),
+            _ => (room, stay, GuestFeedbackState.Open),
+        };
+    }
+
+    private GuestFeedbackViewModel RoomPage(Room? room, Stay? stay, GuestFeedbackState state)
+    {
+        if (room is null)
+        {
+            return new GuestFeedbackViewModel { State = GuestFeedbackState.NotFound };
+        }
+
+        return stay is null ? new GuestFeedbackViewModel { State = state, RoomName = room.Name } : Page(stay, state);
+    }
 
     private static string? CleanComment(object? value)
     {

@@ -19,6 +19,15 @@
   .chart .bar, .chart .bar-alt { fill: rgb(var(--c-ink-muted)) !important; }
 }
 
+/* Room QR sheet: four cards per A4 page (2 × 136 mm rows in 277 mm) with dashed cut lines. */
+@page qrsheet { size: A4; margin: 10mm; }
+
+@media print {
+  .qr-sheet { page: qrsheet; grid-template-columns: repeat(2, 1fr) !important; gap: 0 !important; }
+  .qr-card { break-inside: avoid; height: 136mm; justify-content: center; border: 1px dashed rgb(var(--c-line-strong)) !important; border-radius: 0 !important; }
+  .qr-card-code { width: 60mm !important; height: 60mm !important; }
+}
+
 /* Receipt page: only the receipt, on the top half of an A4 sheet (its margins come from the Word layout). */
 @page receipt { size: A4; margin: 0; }
 

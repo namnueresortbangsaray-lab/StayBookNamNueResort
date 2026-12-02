@@ -168,6 +168,8 @@ for (const theme of ['light', 'dark']) {
     await guestFeedbackPages(page, name => axe(page, label(name)));
     await page.goto(`${base}/receipt`);
     await axe(page, label('receipt'));
+    await page.goto(`${base}/feedback-qr`);
+    await axe(page, label('feedback-qr'));
     await page.goto(`${base}/does-not-exist`);
     await axe(page, label('error-404'));
     await page.context().close();
@@ -201,6 +203,8 @@ for (const width of [390, 507, 640, 678, 768, 1024, 1180, 1440]) {
   await guestFeedbackPages(page, name => sweep(page, `${width}/${name}`, touch));
   await page.goto(`${base}/receipt`);
   await sweep(page, `${width}/receipt`, touch);
+  await page.goto(`${base}/feedback-qr`);
+  await sweep(page, `${width}/feedback-qr`, touch);
   await page.context().close();
 }
 await browser.close();
