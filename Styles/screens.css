@@ -1,14 +1,18 @@
 @layer components {
   /* ---------- Login: brand panel + focused form ---------- */
   .login-shell { @apply grid min-h-[100dvh] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]; }
-  .brand-panel { @apply hidden bg-primary text-primary-on lg:flex lg:flex-col lg:justify-between lg:p-12; }
+  /* Blue band with the white logo: on top on phones and iPads, the left half from 1024px. */
+  .brand-panel { @apply flex flex-col items-center bg-primary px-5 pb-8 pt-6 text-center text-primary-on lg:justify-between lg:p-12; }
+  .brand-panel-main { @apply flex flex-col items-center lg:my-auto; }
+  .brand-panel-logo { @apply h-44 w-44 sm:h-56 sm:w-56 lg:h-80 lg:w-80 xl:h-96 xl:w-96; }
+  .brand-panel-note { @apply hidden max-w-md text-base [text-wrap:balance] lg:block; }
   .password-toggle { @apply absolute right-px top-px rounded-l-none; width: calc(var(--control-h) - 2px); height: calc(var(--control-h) - 2px); }
   @media (pointer: coarse) {
     .password-toggle { @apply right-0 top-0; width: var(--control-h); height: var(--control-h); }
   }
   .password-toggle[aria-pressed='true'] .password-show,
   .password-toggle:not([aria-pressed='true']) .password-hide { display: none; }
-  .brand-wordmark { @apply text-2xl font-semibold; }
+  .brand-place-line { @apply -mt-1 text-base lg:text-lg; }
   @media screen {
     /* Dark theme: a deep blue panel instead of the bright dark-theme primary. */
     [data-theme='dark'] .brand-panel { @apply bg-primary-subtle text-ink; }
@@ -136,10 +140,10 @@
 
   /* ---------- Guest feedback page (public) ---------- */
   .guest-shell { @apply mx-auto flex min-h-[100dvh] max-w-xl flex-col px-4 py-6 sm:px-6 sm:py-10; }
-  /* Blue band on top: logo on a white chip, language switch, the title and the stay. */
+  /* Blue band on top: the white logo, language switch, the title and the stay. */
   .guest-hero { @apply rounded-lg bg-primary p-5 text-primary-on sm:p-7; }
   .guest-hero :is(h1, p) { @apply text-primary-on; }
-  .guest-hero-logo { @apply inline-flex rounded-lg bg-surface px-3 py-2; }
+  .guest-hero-logo { @apply -m-2 h-24 w-24; }
   .guest-hero-lang { @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary-on/40 px-3 text-sm font-medium hover:bg-primary-on/10; }
   .guest-hero-icon { @apply flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-primary; }
   .guest-hero-stay { @apply mt-3 inline-flex items-center gap-2 rounded-full border border-primary-on/50 px-3 py-1 text-sm; }

@@ -225,7 +225,7 @@ guest, mobile-more, confirm`, `toast-region`; uses `$user.name`, `$user.role`), 
   No inline scripts or handlers in views.
 - CSS: `resources/css/app.css` (Tailwind layers + components `.card .btn-* .field .label` …), `tailwind.config.js`
   (brand/ink/muted/canvas/line/status palette, Noto Sans Thai, shadows), font `public/fonts/NotoSansThai-Variable.ttf`.
-- Images: `public/images/{logo,logo_banner,logo_square,logo_white}.webp`, `public/robots.txt`.
+- Images: `public/images/{logo,logo_banner,logo_square,logo_white}.webp (`logo_banner` removed 2026-12-02)`, `public/robots.txt`.
 - Translations `resources/lang/{th,en}/messages.php`: `app_name`, `location`, `login` — defined but not referenced by any view.
 
 ## 8. Infrastructure

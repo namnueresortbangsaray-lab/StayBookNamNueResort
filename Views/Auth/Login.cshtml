@@ -4,14 +4,11 @@
 }
 <div class="login-shell">
   <aside class="brand-panel" aria-label="@T["app_name"]">
-    <div>
-      <img src="/images/logo_white.webp" alt="" class="h-16 w-auto" width="160" height="64" data-logo>
-      <p class="brand-wordmark mt-10">@T["app_name"]</p>
-      <p class="mt-1 text-base">@T["ui.login.place"]</p>
+    <div class="brand-panel-main">
+      <img src="/images/logo_white.webp" alt="@T["app_name"] @T["location"]" class="brand-panel-logo" width="1080" height="1080" data-logo>
+      <p class="brand-place-line">@T["ui.login.place"]</p>
     </div>
-    <div class="max-w-md">
-      <p class="text-base [text-wrap:balance]">@T["ui.login.panel"]</p>
-    </div>
+    <p class="brand-panel-note">@T["ui.login.panel"]</p>
   </aside>
 
   <main id="main" class="login-main" tabindex="-1">
@@ -20,8 +17,7 @@
     </div>
 
     <div class="login-card">
-      <partial name="_Logo" model='"h-14 w-auto lg:hidden"' />
-      <h1 class="page-heading mt-6 lg:mt-0">@T["ui.login.title"]</h1>
+      <h1 class="page-heading">@T["ui.login.title"]</h1>
       <p class="mt-1 text-sm text-ink-muted">@T["ui.login.subtitle"]</p>
 
       @if (Model.Error is not null)

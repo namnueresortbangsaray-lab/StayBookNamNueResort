@@ -5,8 +5,7 @@
   .sidebar { @apply relative z-nav border-r border-line bg-surface; }
   .sidebar-inner { @apply sticky top-0 flex flex-col overflow-y-auto px-3 pb-3; height: 100dvh; }
   .brand { @apply flex items-center gap-2.5 px-1.5 pb-3 pt-4; }
-  .brand-mark { @apply hidden h-9 w-9 rounded; }
-  .brand-logo { @apply h-10 w-auto; }
+  .brand-logo { @apply h-20 w-20; }
   .brand-place { @apply px-1.5 text-xs text-ink-subtle; }
   .nav-heading { @apply px-3 pb-1.5 pt-5 text-xs font-medium text-ink-subtle; }
   .nav-list { @apply space-y-0.5; }
@@ -50,8 +49,7 @@
   html[data-sidebar='collapsed'] .nav-item { @apply w-11 justify-center px-0; }
   html[data-sidebar='collapsed'] .nav-item.active::before { @apply -left-2; }
   html[data-sidebar='collapsed'] .nav-heading { @apply h-px w-8 bg-line p-0 text-[0]; margin: 0.875rem auto 0.5rem; }
-  html[data-sidebar='collapsed'] .brand-logo { @apply hidden; }
-  html[data-sidebar='collapsed'] .brand-mark { @apply block; }
+  html[data-sidebar='collapsed'] .brand-logo { @apply h-11 w-11; }
   html[data-sidebar='collapsed'] .user-card { @apply justify-center px-0; }
   @media (min-width: 640px) and (max-width: 1279px) {
     html:not([data-sidebar='expanded']) .rail-hide,
@@ -59,8 +57,7 @@
     html:not([data-sidebar='expanded']) .nav-item { @apply w-11 justify-center px-0; }
     html:not([data-sidebar='expanded']) .nav-item.active::before { @apply -left-2; }
     html:not([data-sidebar='expanded']) .nav-heading { @apply h-px w-8 bg-line p-0 text-[0]; margin: 0.875rem auto 0.5rem; }
-    html:not([data-sidebar='expanded']) .brand-logo { @apply hidden; }
-    html:not([data-sidebar='expanded']) .brand-mark { @apply block; }
+    html:not([data-sidebar='expanded']) .brand-logo { @apply h-11 w-11; }
     html:not([data-sidebar='expanded']) .user-card { @apply justify-center px-0; }
   }
 
@@ -137,10 +134,10 @@
   /* While there is no data (first load or a failed load) only the loading or failure state shows. */
   .content[data-state] > [data-page-panel] { display: none; }
 
-  /* ---------- Logos: colour logo on light, white logo on dark ---------- */
-  .logo-dark { display: none; }
+  /* ---------- Logo: the white logo on a blue chip (deep blue in the dark theme, where primary is too light) ---------- */
+  .logo-chip { @apply inline-flex flex-none overflow-hidden rounded-lg bg-primary; }
+  .logo-chip > img { @apply h-full w-full; }
   @media screen {
-    [data-theme='dark'] .logo-light { display: none; }
-    [data-theme='dark'] .logo-dark { display: block; }
+    [data-theme='dark'] .logo-chip { @apply bg-primary-subtle; }
   }
 }

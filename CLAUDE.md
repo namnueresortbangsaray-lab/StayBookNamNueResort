@@ -145,6 +145,9 @@ Guest page (2026-12-02, D-35): always white/blue, star ratings, optional nicknam
 3 days (`Feedback__LinkDays`), Facebook/TikTok buttons after answering (`Feedback__FacebookUrl`, `Feedback__TikTokUrl`);
 no emoji anywhere (`Coerce.StripEmoji` server side, `Scripts/core/no-emoji.js` in the browser).
 
+Logo (2026-12-02): the banner logo is gone; the white logo on a blue chip (`_Logo`) in the sidebar and error page, large on the
+login page (blue band on phones, left half on desktop) and on the guest page.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

@@ -154,6 +154,7 @@ and disabled styles.
 | Error summary | `errorSummary(form, errors)` in `app.js` → `.alert.tone-danger[role=alert]` at the top of the form | Shown and focused when a submit returns two or more field errors; each item focuses its field. Inline `.field-error` messages stay |
 | Alert | `.alert.tone-*` | Login errors, inline notices |
 | Empty state | `emptyState()` → `.empty` | Explains and offers the next action; when a search or filter caused it, "ล้างการค้นหา" comes first |
+| Logo | `<partial name="_Logo" model="size classes" />` → `.logo-chip` (`logo_white.webp` on `primary`, `primary-subtle` in dark); login `.brand-panel` with `.brand-panel-logo` (blue band on top below 1024px, left half above) | The white logo only ever sits on blue; `logo_banner.webp` was removed (2026-12-02). `logo_square.webp` stays for the favicon, pop-up icon and QR cards |
 | Avatar | `.avatar`, `.avatar-lg` | Initials |
 | Timeline | `.timeline` + `.timeline-item.tone-*` | Guest notes |
 | Loading / failure | `#splash` (3px top bar), `#loading` skeleton, `<main data-state="loading\|failed">` | The shell shows at once; while there is no data the page panels are hidden and the skeleton or the failure card (with retry) fills the content |
@@ -176,7 +177,7 @@ and disabled styles.
   `matchMedia`; other tabs follow via the `storage` event. A `theme-switching` class
   enables a 150 ms colour fade only during a switch, never under reduced motion.
 - **CSS:** Tailwind `darkMode: ['selector', '[data-theme="dark"]']`. Components use tokens, so `dark:` variants are
-  almost never needed; the few exceptions (logo variant, login brand panel, image dimming) are in `shell.css`,
+  almost never needed; the few exceptions (logo chip, login brand panel, image dimming) are in `shell.css`,
   `screens.css` and `base.css`. Dark tokens are inside `@media screen`, so **print is always light**.
 - `<meta name="color-scheme" content="light dark">` and a per-theme `theme-color` keep scrollbars, native controls
   and browser chrome in step.

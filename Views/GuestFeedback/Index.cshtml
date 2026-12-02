@@ -26,7 +26,7 @@
 <main id="main" class="guest-shell" tabindex="-1">
   <header class="guest-hero">
     <div class="flex items-center justify-between gap-4">
-      <span class="guest-hero-logo"><partial name="_Logo" model='"h-10 w-auto"' /></span>
+      <img src="/images/logo_white.webp" alt="@T["app_name"] @T["location"]" class="guest-hero-logo" width="1080" height="1080" data-logo>
       <a class="guest-hero-lang" href="@switchLink" lang="@(switchCulture == "en" ? "en" : "th")" hreflang="@(switchCulture == "en" ? "en" : "th")"><icon name="globe" class="h-4 w-4" /><span>@T["ui.guest_feedback.switch_language"]</span></a>
     </div>
     <div class="mt-6 flex items-start gap-3">
