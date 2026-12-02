@@ -2,21 +2,26 @@
 @inject Microsoft.AspNetCore.Mvc.ViewFeatures.IFileVersionProvider Versions
 @using System.Text.Json
 @{
+    // Pages for guests (feedback) are always light: the resort's white and blue, whatever the device or staff choice.
+    var forceLight = ViewData["ForceLight"] is true;
     var saved = Context.Request.Cookies["theme"];
-    var preference = saved is "light" or "dark" ? saved : "system";
+    var preference = forceLight ? "light" : saved is "light" or "dark" ? saved : "system";
     var title = ViewData["Title"] as string ?? $"Stay Book · {T["app_name"]} {T["location"]}";
     var strings = T.GetAllStrings(includeParentCultures: true).ToDictionary(s => s.Name, s => s.Value);
 }
 <!doctype html>
-<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme-pref="@preference" data-theme="@(preference == "system" ? null : preference)">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme-pref="@preference" data-theme="@(preference == "system" ? null : preference)" data-theme-lock="@(forceLight ? "" : null)">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light dark">
+  <meta name="color-scheme" content="@(forceLight ? "light" : "light dark")">
   <meta name="theme-color" content="@(preference == "dark" ? "#0e1522" : "#f4f7fb")" data-light="#f4f7fb" data-dark="#0e1522">
   <meta name="csrf-token" content="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
   <meta name="icon-sprite" content="@Versions.AddFileVersionToPath(Context.Request.PathBase, "/icons.svg")">
-  <partial name="_ThemeBoot" />
+  @if (!forceLight)
+  {
+    <partial name="_ThemeBoot" />
+  }
   <title>@title</title>
   <link rel="icon" href="/images/logo_square.webp">
   <link rel="preload" href="/fonts/prompt-thai-400-normal.woff2" as="font" type="font/woff2" crossorigin>

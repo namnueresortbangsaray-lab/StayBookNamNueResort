@@ -100,16 +100,30 @@
   .check-row .form-radio:checked { @apply border-transparent bg-current; }
   .fieldset-invalid .check-row { @apply border-danger; }
 
-  /* ---------- Rating scale (guest feedback): five radio buttons drawn as one row of buttons ---------- */
-  .rating { @apply grid grid-cols-5 gap-2; }
-  .rating-option {
-    @apply flex cursor-pointer items-center justify-center rounded border border-line-strong bg-raised text-base font-semibold tabular-nums text-ink-muted hover:border-control hover:text-ink;
-    height: max(var(--control-h), 2.75rem);
-    transition: background-color var(--motion-fast) ease, border-color var(--motion-fast) ease, color var(--motion-fast) ease;
+  /* ---------- Star rating (guest feedback): five visually hidden radios drawn as stars ---------- */
+  .stars { @apply flex justify-between gap-1 sm:justify-start sm:gap-2; }
+  .star {
+    @apply flex h-12 w-12 cursor-pointer items-center justify-center rounded-full text-control;
+    transition: color var(--motion-fast) ease;
   }
-  .rating-option:has(:checked) { @apply border-primary bg-primary text-primary-on; }
-  .rating-option:has(:focus-visible) { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
-  .fieldset-invalid .rating-option:not(:has(:checked)) { @apply border-danger; }
+  .star .icon { @apply h-9 w-9; stroke-width: 1.5; transition: fill var(--motion-fast) ease; }
+  .star:has(:focus-visible) { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
+  .stars:has(.star:nth-child(1) input:checked) .star:nth-child(-n+1),
+  .stars:has(.star:nth-child(1):hover) .star:nth-child(-n+1) { @apply text-primary; }
+  .stars:has(.star:nth-child(1) input:checked) .star:nth-child(-n+1) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(2) input:checked) .star:nth-child(-n+2),
+  .stars:has(.star:nth-child(2):hover) .star:nth-child(-n+2) { @apply text-primary; }
+  .stars:has(.star:nth-child(2) input:checked) .star:nth-child(-n+2) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(3) input:checked) .star:nth-child(-n+3),
+  .stars:has(.star:nth-child(3):hover) .star:nth-child(-n+3) { @apply text-primary; }
+  .stars:has(.star:nth-child(3) input:checked) .star:nth-child(-n+3) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(4) input:checked) .star:nth-child(-n+4),
+  .stars:has(.star:nth-child(4):hover) .star:nth-child(-n+4) { @apply text-primary; }
+  .stars:has(.star:nth-child(4) input:checked) .star:nth-child(-n+4) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(5) input:checked) .star:nth-child(-n+5),
+  .stars:has(.star:nth-child(5):hover) .star:nth-child(-n+5) { @apply text-primary; }
+  .stars:has(.star:nth-child(5) input:checked) .star:nth-child(-n+5) .icon { fill: currentColor; }
+  .fieldset-invalid .star { @apply text-danger; }
   .rating-scale { @apply mt-1.5 flex justify-between gap-3 text-xs text-ink-subtle; }
 
   .switch {

@@ -13,4 +13,5 @@ public sealed record FeedbackItemDto(
     int OverallRating,
     bool WouldReturn,
     string? Comment,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    string? Nickname);

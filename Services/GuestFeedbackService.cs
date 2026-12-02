@@ -28,6 +28,7 @@ public sealed class GuestFeedbackService(
 {
     public const string BookingNotFound = "ไม่พบ Booking";
     public const int CommentMaxLength = 1000;
+    public const int NicknameMaxLength = 50;
 
     /// <summary>Rating fields in the order the form asks them.</summary>
     public static readonly IReadOnlyList<string> RatingKeys = ["overall_rating", "cleanliness_rating", "service_rating", "facility_rating"];
@@ -148,9 +149,15 @@ public sealed class GuestFeedbackService(
             errors["comment"] = "ui.guest_feedback.error.comment";
         }
 
+        var nickname = CleanComment(input.Get("nickname", null))?.Replace('\n', ' ');
+        if (nickname?.Length > NicknameMaxLength)
+        {
+            errors["nickname"] = "ui.guest_feedback.error.nickname";
+        }
+
         if (errors.Count > 0)
         {
-            return Page(stay, state) with { Ratings = ratings, WouldReturn = wouldReturn, Comment = comment, Errors = errors };
+            return Page(stay, state) with { Ratings = ratings, WouldReturn = wouldReturn, Comment = comment, Nickname = nickname, Errors = errors };
         }
 
         var feedback = new Feedback
@@ -163,6 +170,7 @@ public sealed class GuestFeedbackService(
             FacilityRating = ratings["facility_rating"],
             WouldReturn = wouldReturn!.Value,
             Comment = comment,
+            Nickname = nickname,
         };
         db.Feedbacks.Add(feedback);
         try
@@ -189,7 +197,7 @@ public sealed class GuestFeedbackService(
             .Select(s => new FeedbackItemDto(
                 s.Id, s.GuestName, s.Room!.Name, s.CheckInDate, s.CheckOutDate,
                 s.Feedback!.CleanlinessRating, s.Feedback.ServiceRating, s.Feedback.FacilityRating, s.Feedback.OverallRating,
-                s.Feedback.WouldReturn, s.Feedback.Comment, s.Feedback.CreatedAt))
+                s.Feedback.WouldReturn, s.Feedback.Comment, s.Feedback.CreatedAt, s.Feedback.Nickname))
             .ToListAsync(cancellationToken))
             .OrderByDescending(f => f.CreatedAt)
             .ToList();
@@ -208,7 +216,7 @@ public sealed class GuestFeedbackService(
     }
 
     public static FeedbackDto ToDto(Feedback f) => new(
-        f.Id, f.StayId, f.CleanlinessRating, f.ServiceRating, f.FacilityRating, f.OverallRating, f.WouldReturn, f.Comment, f.CreatedAt, f.UpdatedAt);
+        f.Id, f.StayId, f.CleanlinessRating, f.ServiceRating, f.FacilityRating, f.OverallRating, f.WouldReturn, f.Comment, f.CreatedAt, f.UpdatedAt, f.Nickname);
 
     private async Task<(Stay? Stay, GuestFeedbackState State)> ResolveAsync(string token, CancellationToken cancellationToken)
     {
@@ -250,7 +258,7 @@ public sealed class GuestFeedbackService(
 
     /// <summary>
     /// The booking a room's QR code answers for: the guest checked in there; else a booking whose dates cover today
-    /// (arrived but not checked in yet in the system); else one checked out today or yesterday (answering on the way out).
+    /// (arrived but not checked in yet in the system); else the latest one checked out within Feedback__LinkDays (answering after leaving).
     /// </summary>
     private async Task<(Room? Room, Stay? Stay, GuestFeedbackState State)> ResolveRoomAsync(string token, CancellationToken cancellationToken)
     {
@@ -274,7 +282,7 @@ public sealed class GuestFeedbackService(
         var stays = db.Stays.AsNoTracking().Include(s => s.Room).Include(s => s.Feedback).Where(s => s.RoomId == room.Id);
         var stay = await stays.Where(s => s.Status == StayStatus.CheckedIn).OrderByDescending(s => s.CheckInDate).FirstOrDefaultAsync(cancellationToken)
             ?? await stays.Where(s => s.Status == StayStatus.Booked && s.CheckInDate <= today && s.CheckOutDate >= today).OrderBy(s => s.CheckInDate).FirstOrDefaultAsync(cancellationToken)
-            ?? await stays.Where(s => s.Status == StayStatus.CheckedOut && s.CheckOutDate >= today.AddDays(-1) && s.CheckOutDate <= today).OrderByDescending(s => s.CheckOutDate).FirstOrDefaultAsync(cancellationToken);
+            ?? await stays.Where(s => s.Status == StayStatus.CheckedOut && s.CheckOutDate >= today.AddDays(-options.Value.LinkDays) && s.CheckOutDate <= today).OrderByDescending(s => s.CheckOutDate).FirstOrDefaultAsync(cancellationToken);
         return stay switch
         {
             null => (room, null, GuestFeedbackState.NoStay),
@@ -302,7 +310,7 @@ public sealed class GuestFeedbackService(
         }
 
         // Line breaks stay; other control characters (including \r) go.
-        var cleaned = new string([.. text.Where(c => !char.IsControl(c) || c is '\n')]).Trim();
+        var cleaned = new string([.. Coerce.StripEmoji(text).Where(c => !char.IsControl(c) || c is '\n')]).Trim();
         return cleaned.Length == 0 ? null : cleaned;
     }
 

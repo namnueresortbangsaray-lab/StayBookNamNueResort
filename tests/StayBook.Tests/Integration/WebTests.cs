@@ -534,10 +534,15 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
             ["service_rating"] = "4",
             ["facility_rating"] = "4",
             ["would_return"] = "yes",
+            ["nickname"] = "น้องเอ 😊",
+            ["comment"] = "สะอาดมาก 👍",
         }));
         Assert.Equal(HttpStatusCode.Redirect, sent.StatusCode);
         Assert.Contains("ขอบคุณสำหรับคำแนะนำ", await guest.GetStringAsync(path), StringComparison.Ordinal);
-        Assert.Equal(5, await app.QueryAsync(db => db.Feedbacks.Where(f => f.StayId == stayId).Select(f => f.OverallRating).SingleAsync()));
+        var saved = await app.QueryAsync(db => db.Feedbacks.Where(f => f.StayId == stayId).Select(f => new { f.OverallRating, f.Nickname, f.Comment }).SingleAsync());
+        Assert.Equal(5, saved.OverallRating);
+        Assert.Equal("น้องเอ", saved.Nickname);
+        Assert.Equal("สะอาดมาก", saved.Comment);
 
         Assert.Equal(HttpStatusCode.OK, (await Browser.SendJsonAsync(admin, HttpMethod.Delete, $"/api/v1/stays/{stayId}", new { }, token)).StatusCode);
     }

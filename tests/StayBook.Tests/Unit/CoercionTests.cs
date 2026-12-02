@@ -57,4 +57,14 @@ public sealed class CoercionTests
     [InlineData("2030-1-10", false)]
     [InlineData("2028-02-29", true)]
     public void DatesMustRoundTrip(string value, bool valid) => Assert.Equal(valid, Coerce.TryParseDate(value, out _));
+
+    [Theory]
+    [InlineData("ห้องสวยมาก 😍👍🏽 ดี", "ห้องสวยมาก  ดี")]
+    [InlineData("รัก ❤️ ที่นี่ 🇹🇭", "รัก  ที่นี่ ")]
+    [InlineData("ราคา ฿500 (2 คืน)", "ราคา ฿500 (2 คืน)")]
+    [InlineData("Nice stay", "Nice stay")]
+    public void EmojiAreRemovedFromText(string input, string expected) => Assert.Equal(expected, Coerce.StripEmoji(input));
+
+    [Fact]
+    public void TrimmedTextHasNoEmoji() => Assert.Equal("คุณเอ", Coerce.TrimStr("  คุณเอ 😊 "));
 }

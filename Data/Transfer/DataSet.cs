@@ -42,14 +42,28 @@ public sealed record DataSet(
     {
     }
 
-    /// <summary>All tables but users. With <c>v1Schema</c>, stays are read without columns added after v1 (<c>booking_channel</c>). Stays come in insertion order (<see cref="StoreFunctions.RowId"/>), so the target keeps their tie order.</summary>
+    /// <summary>All tables but users. With <c>v1Schema</c>, stays and feedbacks are read without columns added after v1 (<c>booking_channel</c>, <c>nickname</c>). Stays come in insertion order (<see cref="StoreFunctions.RowId"/>), so the target keeps their tie order.</summary>
     public static async Task<DataSet> ReadRestAsync(AppDbContext db, CancellationToken cancellationToken, bool v1Schema = false) => new(
         [],
         await db.Rooms.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken),
         await db.Guests.IgnoreQueryFilters().AsNoTracking().ToListAsync(cancellationToken),
         v1Schema ? await ReadV1StaysAsync(db, cancellationToken) : await db.Stays.IgnoreQueryFilters().AsNoTracking().OrderBy(s => StoreFunctions.RowId(s.Id)).ToListAsync(cancellationToken),
         await db.CheckoutInspections.AsNoTracking().ToListAsync(cancellationToken),
-        await db.Feedbacks.AsNoTracking().ToListAsync(cancellationToken),
+        v1Schema
+            ? await db.Feedbacks.AsNoTracking().Select(f => new Feedback
+            {
+                Id = f.Id,
+                StayId = f.StayId,
+                CleanlinessRating = f.CleanlinessRating,
+                ServiceRating = f.ServiceRating,
+                FacilityRating = f.FacilityRating,
+                OverallRating = f.OverallRating,
+                WouldReturn = f.WouldReturn,
+                Comment = f.Comment,
+                CreatedAt = f.CreatedAt,
+                UpdatedAt = f.UpdatedAt,
+            }).ToListAsync(cancellationToken)
+            : await db.Feedbacks.AsNoTracking().ToListAsync(cancellationToken),
         await db.Attachments.AsNoTracking().ToListAsync(cancellationToken),
         await db.AuditLogs.AsNoTracking().ToListAsync(cancellationToken));
 

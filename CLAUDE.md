@@ -141,6 +141,10 @@ booking staying in that room (in-house, arriving today, or checked out today/yes
 Deposit (2026-12-02): one-tap "รับมัดจำแล้ว" (`POST /api/v1/stays/{id}/deposit-paid`) in booking menus, the summary,
 the Today deposits list and the bell, with a confirmation.
 
+Guest page (2026-12-02, D-35): always white/blue, star ratings, optional nickname (`feedbacks.nickname`), answer window
+3 days (`Feedback__LinkDays`), Facebook/TikTok buttons after answering (`Feedback__FacebookUrl`, `Feedback__TikTokUrl`);
+no emoji anywhere (`Coerce.StripEmoji` server side, `Scripts/core/no-emoji.js` in the browser).
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

@@ -274,6 +274,10 @@ namespace StayBook.Data.Migrations
                         .HasColumnType("INTEGER")
                         .HasColumnName("facility_rating");
 
+                    b.Property<string>("Nickname")
+                        .HasColumnType("TEXT")
+                        .HasColumnName("nickname");
+
                     b.Property<int>("OverallRating")
                         .HasColumnType("INTEGER")
                         .HasColumnName("overall_rating");

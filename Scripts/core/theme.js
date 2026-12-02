@@ -33,6 +33,8 @@ export function setTheme(preference) {
 export const toggleTheme = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
 export function initTheme() {
+  // Guest pages lock the light theme (data-theme-lock): no device or other-tab changes.
+  if (root.hasAttribute('data-theme-lock')) return;
   apply(themePreference(), false);
   media.addEventListener('change', () => {
     if (themePreference() === 'system') apply('system', true);

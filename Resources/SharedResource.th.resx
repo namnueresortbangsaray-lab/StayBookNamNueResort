@@ -2043,4 +2043,28 @@
   <data name="ui.deposit.saved" xml:space="preserve">
     <value>บันทึกว่าได้รับมัดจำแล้ว</value>
   </data>
+  <data name="ui.guest_feedback.nickname" xml:space="preserve">
+    <value>ชื่อเล่นของคุณ (ไม่บังคับ)</value>
+  </data>
+  <data name="ui.guest_feedback.nickname_placeholder" xml:space="preserve">
+    <value>เช่น น้องเอ</value>
+  </data>
+  <data name="ui.guest_feedback.nickname_hint" xml:space="preserve">
+    <value>ให้ทีมงานรู้ว่าคำแนะนำนี้มาจากใคร</value>
+  </data>
+  <data name="ui.guest_feedback.error.nickname" xml:space="preserve">
+    <value>ชื่อเล่นยาวได้ไม่เกิน 50 ตัวอักษร</value>
+  </data>
+  <data name="ui.guest_feedback.follow_title" xml:space="preserve">
+    <value>ติดตามน้ำเหนือรีสอร์ท</value>
+  </data>
+  <data name="ui.guest_feedback.follow_body" xml:space="preserve">
+    <value>อัปเดตโปรโมชันและบรรยากาศรีสอร์ทก่อนใคร</value>
+  </data>
+  <data name="ui.guest_feedback.follow_facebook" xml:space="preserve">
+    <value>ติดตามบน Facebook</value>
+  </data>
+  <data name="ui.guest_feedback.follow_tiktok" xml:space="preserve">
+    <value>ติดตามบน TikTok</value>
+  </data>
 </root>

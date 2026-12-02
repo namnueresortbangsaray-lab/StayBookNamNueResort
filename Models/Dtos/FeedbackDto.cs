@@ -11,4 +11,5 @@ public sealed record FeedbackDto(
     bool WouldReturn,
     string? Comment,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? Nickname);

@@ -23,5 +23,7 @@ public sealed record GuestFeedbackViewModel
 
     public string? Comment { get; init; }
 
+    public string? Nickname { get; init; }
+
     public IReadOnlyDictionary<string, string> Errors { get; init; } = new Dictionary<string, string>();
 }

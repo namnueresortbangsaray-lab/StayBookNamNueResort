@@ -282,6 +282,11 @@ namespace StayBook.Data.Migrations.Postgres
                         .HasColumnType("integer")
                         .HasColumnName("facility_rating");
 
+                    b.Property<string>("Nickname")
+                        .HasColumnType("text")
+                        .HasColumnName("nickname")
+                        .UseCollation("C");
+
                     b.Property<int>("OverallRating")
                         .HasColumnType("integer")
                         .HasColumnName("overall_rating");

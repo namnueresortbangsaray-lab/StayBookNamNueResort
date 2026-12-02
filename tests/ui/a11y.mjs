@@ -27,8 +27,21 @@ const pickIdPhoto = async page => {
 // Guest feedback (D-30): the link of a checked-out booking without an answer (seed-demo.mjs creates some).
 const guestFeedbackPath = page => page.evaluate(async () => {
   const get = async path => (await (await fetch(path, { headers: { Accept: 'application/json' } })).json()).data;
-  const stay = (await get('/api/v1/snapshot')).stays.find(s => Number(s.status) === 2 && s.feedback_rating == null);
-  if (!stay) throw new Error('No checked-out booking without feedback: run seed-demo.mjs first');
+  const snapshot = await get('/api/v1/snapshot');
+  // Links close Feedback__LinkDays after check-out: use one still open, or check out a booking made for the purpose
+  // (far in the future, so it never overlaps the demo data).
+  for (const stay of snapshot.stays.filter(s => Number(s.status) === 2 && s.feedback_rating == null)) {
+    const link = await get(`/api/v1/stays/${stay.id}/feedback-link`);
+    if (link?.url) return { id: stay.id, path: new URL(link.url).pathname };
+  }
+  const token = document.querySelector('meta[name="csrf-token"]').content;
+  const send = async (path, body) => (await (await fetch(path, { method: 'POST', headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-CSRF-Token': token }, body: JSON.stringify(body) })).json()).data;
+  const day = Math.floor(Math.random() * 300) + 1;
+  const from = new Date(Date.UTC(2040, 0, day)).toISOString().slice(0, 10);
+  const to = new Date(Date.UTC(2040, 0, day + 1)).toISOString().slice(0, 10);
+  const stay = await send('/api/v1/stays', { guest_name: 'ทดสอบ แบบประเมิน', phone: '0800000000', room_id: snapshot.rooms[0].id, check_in_date: from, check_out_date: to, guests: 1, id_verified: true });
+  await send(`/api/v1/stays/${stay.id}/check-in`, {});
+  await send(`/api/v1/stays/${stay.id}/checkout`, { no_damage: true });
   return { id: stay.id, path: new URL((await get(`/api/v1/stays/${stay.id}/feedback-link`)).url).pathname };
 });
 // The link dialog opens from a booking menu item; a temporary button sends the same data-action.

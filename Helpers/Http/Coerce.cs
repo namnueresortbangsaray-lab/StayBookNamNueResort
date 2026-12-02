@@ -27,7 +27,39 @@ public static partial class Coerce
     };
 
     /// <summary><c>trim((string) $value)</c>.</summary>
-    public static string TrimStr(object? value) => Trim(ToStr(value));
+    public static string TrimStr(object? value) => Trim(StripEmoji(ToStr(value)));
+
+    /// <summary>
+    /// Removes emoji (pictographs, symbols, flags, skin tones, keycaps, joiners and variation selectors) from staff and
+    /// guest text: the app does not accept emoji (owner's request, 2026-12-02). Thai, Latin, digits and ฿ are kept.
+    /// </summary>
+    public static string StripEmoji(string value)
+    {
+        if (string.IsNullOrEmpty(value))
+        {
+            return value;
+        }
+
+        var builder = new System.Text.StringBuilder(value.Length);
+        foreach (var rune in value.EnumerateRunes())
+        {
+            if (!IsEmoji(rune.Value))
+            {
+                builder.Append(rune.ToString());
+            }
+        }
+
+        return builder.ToString();
+    }
+
+    private static bool IsEmoji(int c) =>
+        c is >= 0x1F000 and <= 0x1FAFF // pictographs, emoticons, transport, flags, skin tones
+        or >= 0x2600 and <= 0x27BF // miscellaneous symbols and dingbats
+        or >= 0x2B00 and <= 0x2BFF // arrows and stars used as emoji
+        or >= 0xFE00 and <= 0xFE0F // variation selectors
+        or 0x200D or 0x20E3 or 0x2122 or 0x2139 or 0x231A or 0x231B or 0x2328 or 0x23CF
+        or >= 0x23E9 and <= 0x23FA
+        or >= 0xE0020 and <= 0xE007F; // tag characters (subdivision flags)
 
     /// <summary>v1 <c>trim()</c> with its default character list.</summary>
     public static string Trim(string value) => value.Trim(TrimChars);

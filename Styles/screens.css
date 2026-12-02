@@ -136,7 +136,15 @@
 
   /* ---------- Guest feedback page (public) ---------- */
   .guest-shell { @apply mx-auto flex min-h-[100dvh] max-w-xl flex-col px-4 py-6 sm:px-6 sm:py-10; }
+  /* Blue band on top: logo on a white chip, language switch, the title and the stay. */
+  .guest-hero { @apply rounded-lg bg-primary p-5 text-primary-on sm:p-7; }
+  .guest-hero :is(h1, p) { @apply text-primary-on; }
+  .guest-hero-logo { @apply inline-flex rounded-lg bg-surface px-3 py-2; }
+  .guest-hero-lang { @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary-on/40 px-3 text-sm font-medium hover:bg-primary-on/10; }
+  .guest-hero-icon { @apply flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-primary; }
+  .guest-hero-stay { @apply mt-3 inline-flex items-center gap-2 rounded-full border border-primary-on/50 px-3 py-1 text-sm; }
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }
+  .star-question + .star-question { @apply border-t border-line pt-6; }
   /* The QR PNG carries its own white quiet zone, so it scans in the dark theme too; keep its pixels sharp. */
   .qr-image { @apply mx-auto block h-56 w-56 rounded border border-line; image-rendering: pixelated; }
 

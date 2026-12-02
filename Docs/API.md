@@ -121,9 +121,9 @@ sealed with ASP.NET Core Data Protection (purpose `StayBook.GuestFeedback.v1`, k
 stored for it, it cannot be guessed or altered, and losing the key ring invalidates open links.
 
 The page asks four ratings 1–5 (`overall_rating`, `cleanliness_rating`, `service_rating`, `facility_rating`),
-`would_return` (`yes`/`no`) and an optional `comment` (≤ 1000 characters); errors are shown inline (422) in Thai or,
+`would_return` (`yes`/`no`), an optional `comment` (≤ 1000 characters) and an optional `nickname` (≤ 50, added 2026-12-02); errors are shown inline (422) in Thai or,
 with `?culture=en`, English. One answer per booking (`feedbacks.stay_id` is unique): later posts show the thank-you
-page. The link works until `Feedback__LinkDays` (30) days after the check-out date; before check-out or later the page
+page. The link works until `Feedback__LinkDays` (3 since 2026-12-02; was 30) days after the check-out date; before check-out or later the page
 says so. `Feedback__PublicBaseUrl` sets the address used in links (otherwise the one staff use, which only works for
 guests on the resort network). Posts are limited to 20 per minute per IP. Audit: action `feedback` on `stay`, no user,
 the guest's IP. The page sends `Cache-Control: no-store` and `X-Robots-Tag: noindex`, and names only the room and dates.
@@ -132,3 +132,13 @@ Room QR codes (2026-12-02): `/feedback-qr` prints one code per room to leave in 
 under its own purpose (`StayBook.RoomFeedback.v1`, so it is not a booking link and never expires). Scanning it opens the
 form for the booking currently in that room; guests can answer during their stay. The answer is stored like a link
 answer (one per booking, `feedbacks`), so it appears on the feedback page and in the reports at once.
+
+The guest page is always light (white and blue, `ViewData["ForceLight"]`), rates with stars, and after an answer
+offers the resort's Facebook and TikTok (`Feedback__FacebookUrl`, `Feedback__TikTokUrl`; hidden when empty).
+`GET /api/v1/feedback` items end with `nickname`.
+
+## Emoji (2026-12-02)
+
+The app does not accept emoji: every trimmed text input (`Coerce.TrimStr`) and the guest comment and nickname drop
+emoji, flags, skin tones and joiners (`Coerce.StripEmoji`); the browser removes them from text fields as they are typed
+(`Scripts/core/no-emoji.js`). Thai, Latin, digits and ฿ are kept.

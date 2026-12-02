@@ -10,10 +10,12 @@ import { shrinkImage } from './core/image.js';
 import { initTheme } from './core/theme.js';
 import { button, closeDropdownMenu, emptyState, menuTriggerButton, openDropdownMenu, pill, selectTab, setButtonLoading } from './core/ui.js';
 import { initReceipt } from './receipt.js';
+import { initNoEmoji } from './core/no-emoji.js';
 import { ALERT_DAYS, dayLabel, daysUntil, enablePopups, notifyArrivals, notifyMessages, popupState, shiftDay, upcomingArrivals } from './arrival-alerts.js';
 
 initTheme();
 initPreferences();
+initNoEmoji();
 bindRowNavigation();
 if ($('#receipt-form')) initReceipt($('#receipt-form'));
 
@@ -938,7 +940,7 @@ if ($('#app')) {
           </tr></thead>
           <tbody>${f.items.map(item => `<tr>
             <td class="whitespace-nowrap">${h(thaiDate(answered(item.created_at)))}</td>
-            <td><p class="cell-title">${h(item.guest_name)}</p><p class="cell-sub">${h(t('ui.room_label', { name: item.room_name }))} · ${h(shortDate(item.check_in_date))}</p>${item.comment ? `<p class="cell-sub whitespace-pre-line sm:hidden">${h(item.comment)}</p>` : ''}</td>
+            <td><p class="cell-title">${h(item.guest_name)}${item.nickname ? ` <span class="font-normal text-ink-muted">(${h(item.nickname)})</span>` : ''}</p><p class="cell-sub">${h(t('ui.room_label', { name: item.room_name }))} · ${h(shortDate(item.check_in_date))}</p>${item.comment ? `<p class="cell-sub whitespace-pre-line sm:hidden">${h(item.comment)}</p>` : ''}</td>
             <td class="num">${h(score(item.overall_rating))}</td>
             <td class="hidden whitespace-pre-line sm:table-cell">${item.comment ? h(item.comment) : '<span class="text-ink-subtle">—</span>'}</td>
           </tr>`).join('')}</tbody>

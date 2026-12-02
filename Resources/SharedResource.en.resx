@@ -2043,4 +2043,28 @@
   <data name="ui.deposit.saved" xml:space="preserve">
     <value>Deposit recorded as received</value>
   </data>
+  <data name="ui.guest_feedback.nickname" xml:space="preserve">
+    <value>Your nickname (optional)</value>
+  </data>
+  <data name="ui.guest_feedback.nickname_placeholder" xml:space="preserve">
+    <value>e.g. Amy</value>
+  </data>
+  <data name="ui.guest_feedback.nickname_hint" xml:space="preserve">
+    <value>So the team knows who wrote this</value>
+  </data>
+  <data name="ui.guest_feedback.error.nickname" xml:space="preserve">
+    <value>The nickname can be at most 50 characters</value>
+  </data>
+  <data name="ui.guest_feedback.follow_title" xml:space="preserve">
+    <value>Follow Nam Nuea Resort</value>
+  </data>
+  <data name="ui.guest_feedback.follow_body" xml:space="preserve">
+    <value>Be the first to see our offers and news</value>
+  </data>
+  <data name="ui.guest_feedback.follow_facebook" xml:space="preserve">
+    <value>Follow on Facebook</value>
+  </data>
+  <data name="ui.guest_feedback.follow_tiktok" xml:space="preserve">
+    <value>Follow on TikTok</value>
+  </data>
 </root>

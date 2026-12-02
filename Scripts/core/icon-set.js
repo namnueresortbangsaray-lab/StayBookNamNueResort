@@ -70,6 +70,8 @@ export const ICONS = {
   send: 'send',
   copy: 'copy',
   qr: 'qr-code',
+  thumbsUp: 'thumbs-up',
+  music: 'music',
   message: 'message-square-text',
   lightbulb: 'lightbulb',
   bug: 'bug',
