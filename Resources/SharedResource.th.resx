@@ -1438,16 +1438,13 @@
     <value>ส่งแบบประเมิน</value>
   </data>
   <data name="ui.guest_feedback.privacy" xml:space="preserve">
-    <value>คำตอบส่งถึงทีมงานรีสอร์ทเท่านั้น และส่งได้ครั้งเดียว</value>
+    <value>คำตอบส่งถึงทีมงานรีสอร์ทเท่านั้น กลับมาแก้คำตอบได้ภายหลัง</value>
   </data>
   <data name="ui.guest_feedback.errors_title" xml:space="preserve">
     <value>กรุณาตอบให้ครบก่อนส่ง</value>
   </data>
   <data name="ui.guest_feedback.error.rating" xml:space="preserve">
     <value>กรุณาเลือกคะแนน 1–5</value>
-  </data>
-  <data name="ui.guest_feedback.error.would_return" xml:space="preserve">
-    <value>กรุณาเลือกคำตอบ</value>
   </data>
   <data name="ui.guest_feedback.error.comment" xml:space="preserve">
     <value>ข้อความยาวเกิน 1,000 ตัวอักษร</value>
@@ -1463,12 +1460,6 @@
   </data>
   <data name="ui.guest_feedback.not_ready_body" xml:space="preserve">
     <value>แบบประเมินจะเปิดให้ตอบหลังเช็กเอาต์ กรุณาเปิดลิงก์นี้อีกครั้งภายหลัง</value>
-  </data>
-  <data name="ui.guest_feedback.expired_title" xml:space="preserve">
-    <value>หมดเวลาส่งแบบประเมินแล้ว</value>
-  </data>
-  <data name="ui.guest_feedback.expired_body" xml:space="preserve">
-    <value>แบบประเมินนี้ตอบได้ถึง {date} ขอบคุณที่แวะมาพักกับเรา</value>
   </data>
   <data name="ui.guest_feedback.not_found_title" xml:space="preserve">
     <value>ไม่พบแบบประเมินนี้</value>
@@ -1504,7 +1495,7 @@
     <value>เปิดลิงก์</value>
   </data>
   <data name="ui.feedback_link.expires" xml:space="preserve">
-    <value>ลูกค้าตอบได้ถึง {date}</value>
+    <value>ลูกค้าเปิดลิงก์นี้ประเมินได้ตลอด ไม่มีวันหมดอายุ และกลับมาแก้คำตอบได้</value>
   </data>
   <data name="ui.feedback_link.submitted" xml:space="preserve">
     <value>ลูกค้าส่งแบบประเมินแล้ว</value>
@@ -1897,13 +1888,10 @@
     <value>รอลูกค้าประเมิน</value>
   </data>
   <data name="ui.feedback_page.pending_empty" xml:space="preserve">
-    <value>ไม่มี Booking ที่รอประเมิน (ลูกค้าตอบได้ภายใน {n} วันหลังเช็กเอาต์)</value>
+    <value>ไม่มี Booking ที่เช็กเอาต์ใน {n} วันที่ผ่านมาและยังไม่ได้ประเมิน</value>
   </data>
   <data name="ui.feedback_page.checked_out" xml:space="preserve">
     <value>เช็กเอาต์ {date}</value>
-  </data>
-  <data name="ui.feedback_page.until" xml:space="preserve">
-    <value>ตอบได้ถึง {date}</value>
   </data>
   <data name="ui.feedback_page.show_qr" xml:space="preserve">
     <value>แสดง QR</value>
@@ -2066,6 +2054,21 @@
   </data>
   <data name="ui.guest_feedback.error.nickname" xml:space="preserve">
     <value>ชื่อเล่นยาวได้ไม่เกิน 50 ตัวอักษร</value>
+  </data>
+  <data name="ui.guest_feedback.optional" xml:space="preserve">
+    <value>(ไม่บังคับ)</value>
+  </data>
+  <data name="ui.guest_feedback.again_title" xml:space="preserve">
+    <value>อยากเปลี่ยนคำตอบ?</value>
+  </data>
+  <data name="ui.guest_feedback.again_hint" xml:space="preserve">
+    <value>กลับมาประเมินใหม่ได้ทุกเมื่อ คำตอบใหม่จะแทนคำตอบเดิม</value>
+  </data>
+  <data name="ui.guest_feedback.again" xml:space="preserve">
+    <value>ประเมินอีกครั้ง</value>
+  </data>
+  <data name="ui.guest_feedback.again_notice" xml:space="preserve">
+    <value>คุณเคยประเมินแล้ว แก้คำตอบด้านล่างแล้วกดส่ง คำตอบใหม่จะแทนคำตอบเดิม</value>
   </data>
   <data name="ui.guest_feedback.follow_title" xml:space="preserve">
     <value>ติดตามน้ำเหนือรีสอร์ท</value>

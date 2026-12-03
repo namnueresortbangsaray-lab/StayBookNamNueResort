@@ -142,11 +142,16 @@ Deposit (2026-12-02): one-tap "รับมัดจำแล้ว" (`POST /api
 the Today deposits list and the bell, with a confirmation.
 
 Guest page (2026-12-02, D-35): always white/blue, star ratings, optional nickname (`feedbacks.nickname`), answer window
-3 days (`Feedback__LinkDays`), Facebook/TikTok buttons after answering (`Feedback__FacebookUrl`, `Feedback__TikTokUrl`);
+3 days (`Feedback__LinkDays`; no limit since D-36), Facebook/TikTok buttons after answering (`Feedback__FacebookUrl`, `Feedback__TikTokUrl`);
 no emoji anywhere (`Coerce.StripEmoji` server side, `Scripts/core/no-emoji.js` in the browser).
 
 Logo (2026-12-02): the banner logo is gone; the white logo on a blue chip (`_Logo`) in the sidebar and error page, large on the
 login page (blue band on phones, left half on desktop) and on the guest page.
+
+Feedback again (2026-12-03, D-36): "อยากกลับมาพักอีกไหม" optional (nullable `would_return`, migration
+`MakeWouldReturnOptional`), guests re-answer any time (`?again=1`, the answer is replaced), links never expire,
+real Facebook/TikTok marks (TikTok button in `ink`). Theme lock fix: `data-theme-lock` is "true"/"false" (Razor rendered
+a null value as an empty attribute, which locked every page).
 
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.

@@ -11,7 +11,7 @@ public sealed record FeedbackItemDto(
     int ServiceRating,
     int FacilityRating,
     int OverallRating,
-    bool WouldReturn,
+    bool? WouldReturn,
     string? Comment,
     DateTimeOffset CreatedAt,
     string? Nickname);

@@ -303,10 +303,8 @@ namespace StayBook.Data.Migrations.Postgres
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
-                    b.Property<bool>("WouldReturn")
-                        .ValueGeneratedOnAdd()
+                    b.Property<bool?>("WouldReturn")
                         .HasColumnType("boolean")
-                        .HasDefaultValue(true)
                         .HasColumnName("would_return");
 
                     b.HasKey("Id");

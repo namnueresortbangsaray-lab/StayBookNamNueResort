@@ -14,7 +14,8 @@ public sealed record GuestFeedbackViewModel
 
     public DateOnly? CheckOutDate { get; init; }
 
-    public DateOnly? ExpiresOn { get; init; }
+    /// <summary>The form opened again after an answer (prefilled; sending it replaces the answer).</summary>
+    public bool Again { get; init; }
 
     /// <summary>Ratings entered so far (1–5), kept when the form comes back with errors.</summary>
     public IReadOnlyDictionary<string, int> Ratings { get; init; } = new Dictionary<string, int>();

@@ -28,8 +28,8 @@ const pickIdPhoto = async page => {
 const guestFeedbackPath = page => page.evaluate(async () => {
   const get = async path => (await (await fetch(path, { headers: { Accept: 'application/json' } })).json()).data;
   const snapshot = await get('/api/v1/snapshot');
-  // Links close Feedback__LinkDays after check-out: use one still open, or check out a booking made for the purpose
-  // (far in the future, so it never overlaps the demo data).
+  // A checked-out booking without an answer (its link never closes), or one checked out for the purpose (far in the
+  // future, so it never overlaps the demo data).
   for (const stay of snapshot.stays.filter(s => Number(s.status) === 2 && s.feedback_rating == null)) {
     const link = await get(`/api/v1/stays/${stay.id}/feedback-link`);
     if (link?.url) return { id: stay.id, path: new URL(link.url).pathname };

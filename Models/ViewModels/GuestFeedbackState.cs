@@ -9,13 +9,10 @@ public enum GuestFeedbackState
     /// <summary>The booking is not checked out yet.</summary>
     NotReady,
 
-    /// <summary>More than <c>Feedback__LinkDays</c> days after check-out.</summary>
-    Expired,
-
     /// <summary>The form.</summary>
     Open,
 
-    /// <summary>Already answered: the thank-you message.</summary>
+    /// <summary>Answered: the thank-you message, with a way to answer again.</summary>
     Submitted,
 
     /// <summary>A room's QR code while no guest is staying in that room (nothing to attach an answer to).</summary>

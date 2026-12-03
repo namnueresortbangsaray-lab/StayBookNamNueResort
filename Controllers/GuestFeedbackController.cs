@@ -14,7 +14,7 @@ public sealed class GuestFeedbackController(GuestFeedbackService feedback) : Con
     [HttpGet("/feedback/{token}")]
     [HttpHead("/feedback/{token}")]
     public async Task<IActionResult> Show(string token, CancellationToken cancellationToken) =>
-        Page(await feedback.OpenAsync(token, cancellationToken));
+        Page(await feedback.OpenAsync(token, Again(), cancellationToken));
 
     [HttpPost("/feedback/{token}")]
     [EnableRateLimiting(RateLimitPolicies.Guest)]
@@ -24,14 +24,14 @@ public sealed class GuestFeedbackController(GuestFeedbackService feedback) : Con
         var model = await feedback.SubmitAsync(token, input, HttpContext.ClientIp(), cancellationToken);
 
         // Post/redirect/get: a reload shows the thank-you page instead of sending the form again.
-        return model.State == GuestFeedbackState.Submitted ? Redirect($"{Request.PathBase}{Request.Path}{Request.QueryString}") : Page(model);
+        return model.State == GuestFeedbackState.Submitted ? Redirect(ThanksUrl()) : Page(model);
     }
 
     /// <summary>A room's printed QR code: the form for whoever is staying in that room now.</summary>
     [HttpGet("/feedback/room/{token}")]
     [HttpHead("/feedback/room/{token}")]
     public async Task<IActionResult> ShowRoom(string token, CancellationToken cancellationToken) =>
-        Page(await feedback.OpenRoomAsync(token, cancellationToken));
+        Page(await feedback.OpenRoomAsync(token, Again(), cancellationToken));
 
     [HttpPost("/feedback/room/{token}")]
     [EnableRateLimiting(RateLimitPolicies.Guest)]
@@ -39,7 +39,16 @@ public sealed class GuestFeedbackController(GuestFeedbackService feedback) : Con
     {
         var input = await RequestInput.ReadAsync(Request, cancellationToken);
         var model = await feedback.SubmitRoomAsync(token, input, HttpContext.ClientIp(), cancellationToken);
-        return model.State == GuestFeedbackState.Submitted ? Redirect($"{Request.PathBase}{Request.Path}{Request.QueryString}") : Page(model);
+        return model.State == GuestFeedbackState.Submitted ? Redirect(ThanksUrl()) : Page(model);
+    }
+
+    private bool Again() => Request.Query["again"] == "1";
+
+    /// <summary>The same page without <c>again</c>, keeping a chosen language.</summary>
+    private string ThanksUrl()
+    {
+        var culture = Request.Query["culture"].ToString();
+        return $"{Request.PathBase}{Request.Path}{(culture.Length > 0 ? $"?culture={Uri.EscapeDataString(culture)}" : string.Empty)}";
     }
 
     private ViewResult Page(GuestFeedbackViewModel model)

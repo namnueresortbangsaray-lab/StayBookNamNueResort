@@ -8,7 +8,7 @@ public sealed record FeedbackDto(
     int ServiceRating,
     int FacilityRating,
     int OverallRating,
-    bool WouldReturn,
+    bool? WouldReturn,
     string? Comment,
     DateTimeOffset CreatedAt,
     DateTimeOffset UpdatedAt,

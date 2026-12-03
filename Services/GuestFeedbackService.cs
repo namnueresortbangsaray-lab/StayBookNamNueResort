@@ -14,8 +14,9 @@ using StayBook.Services.Errors;
 namespace StayBook.Services;
 
 /// <summary>
-/// Guest feedback (D-30): staff hand a checked-out guest a link (or its QR code); the guest rates the stay once,
-/// without signing in, until <c>Feedback__LinkDays</c> after check-out. The link carries the booking id sealed with
+/// Guest feedback (D-30): staff hand a checked-out guest a link (or its QR code); the guest rates the stay without
+/// signing in, as often as they like with no time limit (a new answer replaces the old one, so each booking still
+/// counts once in the reports). The link carries the booking id sealed with
 /// ASP.NET Core Data Protection, so nothing is stored for it and it cannot be guessed or altered. Answers go into the
 /// v1 <c>feedbacks</c> table, which staff no longer write (D-24).
 /// </summary>
@@ -55,19 +56,19 @@ public sealed class GuestFeedbackService(
     }
 
     /// <summary>The page for a room's QR code: the form for the guest staying there now, or why there is none.</summary>
-    public async Task<GuestFeedbackViewModel> OpenRoomAsync(string token, CancellationToken cancellationToken)
+    public async Task<GuestFeedbackViewModel> OpenRoomAsync(string token, bool again, CancellationToken cancellationToken)
     {
         var (room, stay, state) = await ResolveRoomAsync(token, cancellationToken);
-        return RoomPage(room, stay, state);
+        return again && stay?.Feedback is { } answer ? Prefilled(stay, answer) : RoomPage(room, stay, state);
     }
 
     /// <summary>Saves an answer sent from a room's QR code as the answer of the booking staying in that room.</summary>
     public async Task<GuestFeedbackViewModel> SubmitRoomAsync(string token, RequestInput input, string ip, CancellationToken cancellationToken)
     {
         var (room, stay, state) = await ResolveRoomAsync(token, cancellationToken);
-        return stay is null || state != GuestFeedbackState.Open
+        return stay is null || state is not (GuestFeedbackState.Open or GuestFeedbackState.Submitted)
             ? RoomPage(room, stay, state)
-            : await AnswerAsync(stay, state, input, ip, cancellationToken);
+            : await AnswerAsync(stay, input, ip, cancellationToken);
     }
 
     /// <summary>The link and QR code for a checked-out booking; <paramref name="requestBase"/> is used without <c>Feedback__PublicBaseUrl</c>.</summary>
@@ -86,35 +87,31 @@ public sealed class GuestFeedbackService(
             throw new ValidationException("status", "ส่งแบบประเมินให้ลูกค้าได้หลังเช็กเอาต์เท่านั้น");
         }
 
-        var expiresOn = ExpiresOn(stay);
-        if (stay.Feedback is null && clock.Today > expiresOn)
-        {
-            throw new ValidationException("status", $"หมดเวลาให้ลูกค้าประเมินแล้ว (ประเมินได้ภายใน {options.Value.LinkDays} วันหลังเช็กเอาต์)");
-        }
-
         var baseUrl = string.IsNullOrWhiteSpace(options.Value.PublicBaseUrl) ? requestBase : options.Value.PublicBaseUrl;
         var url = $"{baseUrl.TrimEnd('/')}/feedback/{protector.Protect(stay.Id.ToString("D"))}";
-        return new FeedbackLinkDto(stay.Id, url, QrPng(url), expiresOn, stay.Feedback is not null);
+        return new FeedbackLinkDto(stay.Id, url, QrPng(url), stay.Feedback is not null);
     }
 
-    /// <summary>The page for a link: the form, or why there is none.</summary>
-    public async Task<GuestFeedbackViewModel> OpenAsync(string token, CancellationToken cancellationToken)
+    /// <summary>The page for a link: the form, the thank-you page, or why there is none. <paramref name="again"/> opens the
+    /// form once more after an answer, filled with that answer.</summary>
+    public async Task<GuestFeedbackViewModel> OpenAsync(string token, bool again, CancellationToken cancellationToken)
     {
         var (stay, state) = await ResolveAsync(token, cancellationToken);
-        return Page(stay, state);
+        return again && stay?.Feedback is { } answer ? Prefilled(stay, answer) : Page(stay, state);
     }
 
-    /// <summary>Saves the guest's answer, or returns the form with errors (field → resource key).</summary>
+    /// <summary>Saves the guest's answer (replacing an earlier one), or returns the form with errors (field → resource key).</summary>
     public async Task<GuestFeedbackViewModel> SubmitAsync(string token, RequestInput input, string ip, CancellationToken cancellationToken)
     {
         var (stay, state) = await ResolveAsync(token, cancellationToken);
-        return stay is null || state != GuestFeedbackState.Open
+        return stay is null || state is not (GuestFeedbackState.Open or GuestFeedbackState.Submitted)
             ? Page(stay, state)
-            : await AnswerAsync(stay, state, input, ip, cancellationToken);
+            : await AnswerAsync(stay, input, ip, cancellationToken);
     }
 
-    /// <summary>Validates and stores one answer for <paramref name="stay"/> (from a booking link or a room QR code).</summary>
-    private async Task<GuestFeedbackViewModel> AnswerAsync(Stay stay, GuestFeedbackState state, RequestInput input, string ip, CancellationToken cancellationToken)
+    /// <summary>Validates and stores the answer for <paramref name="stay"/> (from a booking link or a room QR code); an
+    /// earlier answer of the same booking is replaced, so each booking keeps one answer.</summary>
+    private async Task<GuestFeedbackViewModel> AnswerAsync(Stay stay, RequestInput input, string ip, CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string>();
         var ratings = new Dictionary<string, int>();
@@ -131,6 +128,7 @@ public sealed class GuestFeedbackService(
             }
         }
 
+        // Optional: left unanswered it stays null and is not counted in the "would stay again" share.
         bool? wouldReturn = input.Get("would_return", null) switch
         {
             bool answer => answer,
@@ -138,10 +136,6 @@ public sealed class GuestFeedbackService(
             string text when text.Trim().ToLowerInvariant() is "no" or "0" or "false" => false,
             _ => null,
         };
-        if (wouldReturn is null)
-        {
-            errors["would_return"] = "ui.guest_feedback.error.would_return";
-        }
 
         var comment = CleanComment(input.Get("comment", null));
         if (comment?.Length > CommentMaxLength)
@@ -157,30 +151,40 @@ public sealed class GuestFeedbackService(
 
         if (errors.Count > 0)
         {
-            return Page(stay, state) with { Ratings = ratings, WouldReturn = wouldReturn, Comment = comment, Nickname = nickname, Errors = errors };
+            return Page(stay, GuestFeedbackState.Open) with
+            {
+                Again = stay.Feedback is not null,
+                Ratings = ratings,
+                WouldReturn = wouldReturn,
+                Comment = comment,
+                Nickname = nickname,
+                Errors = errors,
+            };
         }
 
-        var feedback = new Feedback
+        var feedback = await db.Feedbacks.FirstOrDefaultAsync(f => f.StayId == stay.Id, cancellationToken);
+        var before = feedback is null ? null : ToDto(feedback);
+        if (feedback is null)
         {
-            Id = Guid.NewGuid(),
-            StayId = stay.Id,
-            OverallRating = ratings["overall_rating"],
-            CleanlinessRating = ratings["cleanliness_rating"],
-            ServiceRating = ratings["service_rating"],
-            FacilityRating = ratings["facility_rating"],
-            WouldReturn = wouldReturn!.Value,
-            Comment = comment,
-            Nickname = nickname,
-        };
-        db.Feedbacks.Add(feedback);
+            feedback = new Feedback { Id = Guid.NewGuid(), StayId = stay.Id };
+            db.Feedbacks.Add(feedback);
+        }
+
+        feedback.OverallRating = ratings["overall_rating"];
+        feedback.CleanlinessRating = ratings["cleanliness_rating"];
+        feedback.ServiceRating = ratings["service_rating"];
+        feedback.FacilityRating = ratings["facility_rating"];
+        feedback.WouldReturn = wouldReturn;
+        feedback.Comment = comment;
+        feedback.Nickname = nickname;
         try
         {
             // AuditService saves the feedback row and its audit entry together.
-            await audit.RecordGuestAsync("feedback", "stay", stay.Id, null, ToDto(feedback), ip, cancellationToken);
+            await audit.RecordGuestAsync("feedback", "stay", stay.Id, before, ToDto(feedback), ip, cancellationToken);
         }
         catch (DbUpdateException exception) when (DbErrors.IsDuplicate(exception))
         {
-            // Sent twice at the same moment (double tap): the first answer stands.
+            // The first answer sent twice at the same moment (double tap): one of them is kept.
             db.ChangeTracker.Clear();
         }
 
@@ -211,7 +215,8 @@ public sealed class GuestFeedbackService(
             Average(f => f.CleanlinessRating),
             Average(f => f.ServiceRating),
             Average(f => f.FacilityRating),
-            items.Count(f => f.WouldReturn),
+            items.Count(f => f.WouldReturn == true),
+            items.Count(f => f.WouldReturn is not null),
             items);
     }
 
@@ -238,7 +243,6 @@ public sealed class GuestFeedbackService(
             null => (null, GuestFeedbackState.NotFound),
             { Feedback: not null } => (stay, GuestFeedbackState.Submitted),
             { Status: not StayStatus.CheckedOut } => (stay, GuestFeedbackState.NotReady),
-            _ when clock.Today > ExpiresOn(stay) => (stay, GuestFeedbackState.Expired),
             _ => (stay, GuestFeedbackState.Open),
         };
     }
@@ -251,14 +255,28 @@ public sealed class GuestFeedbackService(
             RoomName = stay.Room?.Name,
             CheckInDate = stay.CheckInDate,
             CheckOutDate = stay.CheckOutDate,
-            ExpiresOn = ExpiresOn(stay),
         };
 
-    private DateOnly ExpiresOn(Stay stay) => stay.CheckOutDate.AddDays(options.Value.LinkDays);
+    /// <summary>The form again after an answer, filled with that answer.</summary>
+    private GuestFeedbackViewModel Prefilled(Stay stay, Feedback answer) => Page(stay, GuestFeedbackState.Open) with
+    {
+        Again = true,
+        Ratings = new Dictionary<string, int>
+        {
+            ["overall_rating"] = answer.OverallRating,
+            ["cleanliness_rating"] = answer.CleanlinessRating,
+            ["service_rating"] = answer.ServiceRating,
+            ["facility_rating"] = answer.FacilityRating,
+        },
+        WouldReturn = answer.WouldReturn,
+        Comment = answer.Comment,
+        Nickname = answer.Nickname,
+    };
 
     /// <summary>
     /// The booking a room's QR code answers for: the guest checked in there; else a booking whose dates cover today
-    /// (arrived but not checked in yet in the system); else the latest one checked out within Feedback__LinkDays (answering after leaving).
+    /// (arrived but not checked in yet in the system); else the latest one checked out within Feedback__LinkDays (answering
+    /// after leaving; the booking's own link has no time limit).
     /// </summary>
     private async Task<(Room? Room, Stay? Stay, GuestFeedbackState State)> ResolveRoomAsync(string token, CancellationToken cancellationToken)
     {

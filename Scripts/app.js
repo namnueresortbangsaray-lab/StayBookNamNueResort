@@ -371,8 +371,8 @@ if ($('#app')) {
   }
 
   // ================= GUEST FEEDBACK =================
-  // Checked-out bookings whose guests can still answer (link open for data-feedback-days after check-out), each with
-  // its QR code; below, the answers of the past year.
+  // Bookings checked out in the last data-feedback-days days without an answer, each with its QR code (links never
+  // close; this is only the list of recent ones); below, the answers of the past year.
   function renderFeedbackPage() {
     const days = Number($('#app').dataset.feedbackDays || 30);
     const { today, stays } = state.data;
@@ -385,7 +385,7 @@ if ($('#app')) {
       <span class="room-no">${h(s.room_name)}</span>
       <div class="min-w-0 flex-1">
         <p class="cell-title truncate">${h(s.guest_name)}</p>
-        <p class="cell-sub">${h(t('ui.feedback_page.checked_out', { date: thaiDate(s.check_out_date) }))} · ${h(t('ui.feedback_page.until', { date: thaiDate(shiftDay(s.check_out_date, days)) }))}</p>
+        <p class="cell-sub">${h(t('ui.feedback_page.checked_out', { date: thaiDate(s.check_out_date) }))}</p>
       </div>
       ${canCheckout ? button({ label: t('ui.feedback_page.show_qr'), variant: 'primary', size: 'sm', iconName: 'qr', attributes: { 'data-action': 'feedback-link', 'data-id': s.id } }) : ''}
     </li>`;
@@ -930,7 +930,7 @@ if ($('#app')) {
         <dl class="figure-list">
           <div class="figure"><dt>${h(t('ui.reports.feedback_overall'))}</dt><dd>${h(score(f.average_overall))}</dd></div>
           <div class="figure"><dt>${h(t('ui.reports.feedback_responses'))}</dt><dd>${number(f.response_count)} <span class="block text-xs font-normal text-ink-subtle">${h(t('ui.reports.feedback_rate', { n: number(f.response_count), total: number(f.checked_out_count) }))}</span></dd></div>
-          <div class="figure"><dt>${h(t('ui.reports.feedback_return'))}</dt><dd>${percent(f.would_return_count, f.response_count)}%</dd></div>
+          <div class="figure"><dt>${h(t('ui.reports.feedback_return'))}</dt><dd>${percent(f.would_return_count, f.would_return_answers)}%</dd></div>
         </dl>
         <section aria-labelledby="${id}-topics-title">
           <h3 id="${id}-topics-title" class="mb-2 text-sm font-medium text-ink-muted">${h(t('ui.reports.feedback_topics'))}</h3>
@@ -1498,7 +1498,6 @@ if ($('#app')) {
       $('#feedback-link-qr').src = link.qr_png;
       $('#feedback-link-url').value = link.url;
       $('#feedback-link-open').href = link.url;
-      $('#feedback-link-expires').textContent = t('ui.feedback_link.expires', { date: thaiDate(link.expires_on) });
       $('#feedback-link-status').hidden = !link.submitted;
       $('#feedback-link-dialog').showModal();
     } catch (error) {

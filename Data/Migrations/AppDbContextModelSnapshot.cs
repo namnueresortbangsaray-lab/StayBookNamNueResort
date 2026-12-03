@@ -296,10 +296,8 @@ namespace StayBook.Data.Migrations
                         .HasColumnType("TEXT")
                         .HasColumnName("updated_at");
 
-                    b.Property<bool>("WouldReturn")
-                        .ValueGeneratedOnAdd()
+                    b.Property<bool?>("WouldReturn")
                         .HasColumnType("INTEGER")
-                        .HasDefaultValue(true)
                         .HasColumnName("would_return");
 
                     b.HasKey("Id");

@@ -1438,16 +1438,13 @@
     <value>Send feedback</value>
   </data>
   <data name="ui.guest_feedback.privacy" xml:space="preserve">
-    <value>Your answers go only to the resort team and can be sent once.</value>
+    <value>Your answers go only to the resort team; you can change them later.</value>
   </data>
   <data name="ui.guest_feedback.errors_title" xml:space="preserve">
     <value>Please complete the form</value>
   </data>
   <data name="ui.guest_feedback.error.rating" xml:space="preserve">
     <value>Please choose a score from 1 to 5</value>
-  </data>
-  <data name="ui.guest_feedback.error.would_return" xml:space="preserve">
-    <value>Please choose an answer</value>
   </data>
   <data name="ui.guest_feedback.error.comment" xml:space="preserve">
     <value>Please keep it under 1,000 characters</value>
@@ -1463,12 +1460,6 @@
   </data>
   <data name="ui.guest_feedback.not_ready_body" xml:space="preserve">
     <value>Please open this link again after you check out.</value>
-  </data>
-  <data name="ui.guest_feedback.expired_title" xml:space="preserve">
-    <value>This feedback link has expired</value>
-  </data>
-  <data name="ui.guest_feedback.expired_body" xml:space="preserve">
-    <value>Answers could be sent until {date}. Thank you for staying with us.</value>
   </data>
   <data name="ui.guest_feedback.not_found_title" xml:space="preserve">
     <value>Feedback link not found</value>
@@ -1504,7 +1495,7 @@
     <value>Open link</value>
   </data>
   <data name="ui.feedback_link.expires" xml:space="preserve">
-    <value>Guests can answer until {date}</value>
+    <value>Guests can answer through this link at any time, and change their answer later.</value>
   </data>
   <data name="ui.feedback_link.submitted" xml:space="preserve">
     <value>The guest has already answered</value>
@@ -1897,13 +1888,10 @@
     <value>Waiting for an answer</value>
   </data>
   <data name="ui.feedback_page.pending_empty" xml:space="preserve">
-    <value>No booking is waiting (guests can answer up to {n} days after check-out).</value>
+    <value>No booking checked out in the last {n} days is waiting for an answer.</value>
   </data>
   <data name="ui.feedback_page.checked_out" xml:space="preserve">
     <value>Checked out {date}</value>
-  </data>
-  <data name="ui.feedback_page.until" xml:space="preserve">
-    <value>Open until {date}</value>
   </data>
   <data name="ui.feedback_page.show_qr" xml:space="preserve">
     <value>Show QR</value>
@@ -2066,6 +2054,21 @@
   </data>
   <data name="ui.guest_feedback.error.nickname" xml:space="preserve">
     <value>The nickname can be at most 50 characters</value>
+  </data>
+  <data name="ui.guest_feedback.optional" xml:space="preserve">
+    <value>(optional)</value>
+  </data>
+  <data name="ui.guest_feedback.again_title" xml:space="preserve">
+    <value>Want to change your answer?</value>
+  </data>
+  <data name="ui.guest_feedback.again_hint" xml:space="preserve">
+    <value>You can answer again at any time; the new answer replaces the earlier one.</value>
+  </data>
+  <data name="ui.guest_feedback.again" xml:space="preserve">
+    <value>Answer again</value>
+  </data>
+  <data name="ui.guest_feedback.again_notice" xml:space="preserve">
+    <value>You have answered before. Change your answers below and send them: the new answer replaces the earlier one.</value>
   </data>
   <data name="ui.guest_feedback.follow_title" xml:space="preserve">
     <value>Follow Nam Nuea Resort</value>

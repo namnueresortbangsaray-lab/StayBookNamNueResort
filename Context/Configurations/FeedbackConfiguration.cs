@@ -17,6 +17,5 @@ public sealed class FeedbackConfiguration : IEntityTypeConfiguration<Feedback>
         });
         builder.HasKey(f => f.Id);
         builder.HasIndex(f => f.StayId, "ux_feedbacks_stay_id").IsUnique();
-        builder.Property(f => f.WouldReturn).HasDefaultValue(true).HasSentinel(true);
     }
 }

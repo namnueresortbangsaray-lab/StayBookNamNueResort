@@ -34,12 +34,12 @@ public sealed class GuestFeedbackTests(SqliteDatabaseFactory factory) : IClassFi
         await Assert.ThrowsAsync<NotFoundException>(() => feedback.LinkAsync("not-an-id", Base, default));
 
         // A sealed id of a booking that is not checked out yet opens the "after check-out" page.
-        var early = await feedback.OpenAsync(Seal(stay), default);
+        var early = await feedback.OpenAsync(Seal(stay), false, default);
         Assert.Equal(GuestFeedbackState.NotReady, early.State);
     }
 
     [Fact]
-    public async Task GuestAnswersOnceAndStaffSeeItInTheSummary()
+    public async Task GuestAnswersCanAnswerAgainAndStaffSeeTheLatestAnswer()
     {
         await using var s = await TestServices.CreateAsync(factory);
         var feedback = Service(s);
@@ -52,35 +52,44 @@ public sealed class GuestFeedbackTests(SqliteDatabaseFactory factory) : IClassFi
         Assert.False(link.Submitted);
         var token = link.Url[(link.Url.LastIndexOf('/') + 1)..];
 
-        var page = await feedback.OpenAsync(token, default);
+        var page = await feedback.OpenAsync(token, false, default);
         Assert.Equal(GuestFeedbackState.Open, page.State);
         Assert.Equal("1", page.RoomName);
 
         var incomplete = await feedback.SubmitAsync(token, TestInputs.Input(("overall_rating", "6"), ("comment", new string('ก', 1001))), "203.0.113.9", default);
         Assert.Equal(GuestFeedbackState.Open, incomplete.State);
         Assert.Equal(
-            ["cleanliness_rating", "comment", "facility_rating", "overall_rating", "service_rating", "would_return"],
+            ["cleanliness_rating", "comment", "facility_rating", "overall_rating", "service_rating"],
             incomplete.Errors.Keys.Order(StringComparer.Ordinal));
         Assert.Empty(await s.Db.Feedbacks.ToListAsync());
 
         var sent = await feedback.SubmitAsync(token, TestInputs.Input(Answer), "203.0.113.9", default);
         Assert.Equal(GuestFeedbackState.Submitted, sent.State);
         var row = await s.Db.Feedbacks.AsNoTracking().SingleAsync();
-        Assert.Equal((5, 4, 5, 3, true), (row.OverallRating, row.CleanlinessRating, row.ServiceRating, row.FacilityRating, row.WouldReturn));
+        Assert.Equal((5, 4, 5, 3, (bool?)true), (row.OverallRating, row.CleanlinessRating, row.ServiceRating, row.FacilityRating, row.WouldReturn));
         Assert.Equal("ห้องสะอาด\nพนักงานใจดี", row.Comment);
 
         var audit = await s.Db.AuditLogs.AsNoTracking().SingleAsync(a => a.Action == "feedback");
         Assert.Equal(("stay", stay, null, "203.0.113.9"), (audit.EntityType, audit.EntityId, audit.UserId, audit.IpAddress));
 
-        // A second answer is ignored and the link now shows the thank-you page.
-        var again = await feedback.SubmitAsync(token, TestInputs.Input(("overall_rating", "1"), ("cleanliness_rating", "1"), ("service_rating", "1"), ("facility_rating", "1"), ("would_return", "no")), "203.0.113.9", default);
+        // The link shows the thank-you page; ?again=1 opens the form filled with the answer.
+        Assert.Equal(GuestFeedbackState.Submitted, (await feedback.OpenAsync(token, false, default)).State);
+        var reopened = await feedback.OpenAsync(token, true, default);
+        Assert.Equal((GuestFeedbackState.Open, true, 4, true), (reopened.State, reopened.Again, reopened.Ratings["cleanliness_rating"], reopened.WouldReturn == true));
+        Assert.Equal("ห้องสะอาด\nพนักงานใจดี", reopened.Comment);
+        s.Db.ChangeTracker.Clear();
+
+        // A second answer replaces the first (one answer per booking); "would stay again" may be left out.
+        var again = await feedback.SubmitAsync(token, TestInputs.Input(("overall_rating", "2"), ("cleanliness_rating", "1"), ("service_rating", "1"), ("facility_rating", "1")), "203.0.113.9", default);
         Assert.Equal(GuestFeedbackState.Submitted, again.State);
-        Assert.Equal(5, (await s.Db.Feedbacks.AsNoTracking().SingleAsync()).OverallRating);
+        var replaced = await s.Db.Feedbacks.AsNoTracking().SingleAsync();
+        Assert.Equal((row.Id, 2, (bool?)null, (string?)null), (replaced.Id, replaced.OverallRating, replaced.WouldReturn, replaced.Comment));
+        Assert.Equal(2, await s.Db.AuditLogs.CountAsync(a => a.Action == "feedback"));
         Assert.True((await feedback.LinkAsync(stay.ToString(), Base, default)).Submitted);
 
-        Assert.Equal(5, (await s.Queries.StayAsync(stay))!.FeedbackRating);
+        Assert.Equal(2, (await s.Queries.StayAsync(stay))!.FeedbackRating);
         var summary = await feedback.SummaryAsync(new DateOnly(2030, 1, 1), new DateOnly(2030, 1, 31), default);
-        Assert.Equal((1, 1, 5.0, 4.0, 1), (summary.CheckedOutCount, summary.ResponseCount, summary.AverageOverall, summary.AverageCleanliness, summary.WouldReturnCount));
+        Assert.Equal((1, 1, 2.0, 1.0, 0, 0), (summary.CheckedOutCount, summary.ResponseCount, summary.AverageOverall, summary.AverageCleanliness, summary.WouldReturnCount, summary.WouldReturnAnswers));
         Assert.Equal("ลูกค้า ทดสอบ", Assert.Single(summary.Items).GuestName);
         Assert.Equal(0, (await feedback.SummaryAsync(new DateOnly(2030, 2, 1), new DateOnly(2030, 2, 28), default)).ResponseCount);
     }
@@ -94,28 +103,26 @@ public sealed class GuestFeedbackTests(SqliteDatabaseFactory factory) : IClassFi
         await CheckOutAsync(s, stay);
         var token = Seal(stay);
 
-        Assert.Equal(GuestFeedbackState.NotFound, (await feedback.OpenAsync("made-up", default)).State);
-        Assert.Equal(GuestFeedbackState.NotFound, (await feedback.OpenAsync(token[..^2], default)).State);
-        Assert.Equal(GuestFeedbackState.NotFound, (await feedback.OpenAsync(new EphemeralDataProtectionProvider().CreateProtector("StayBook.GuestFeedback.v1").Protect(stay.ToString()), default)).State);
+        Assert.Equal(GuestFeedbackState.NotFound, (await feedback.OpenAsync("made-up", false, default)).State);
+        Assert.Equal(GuestFeedbackState.NotFound, (await feedback.OpenAsync(token[..^2], false, default)).State);
+        Assert.Equal(GuestFeedbackState.NotFound, (await feedback.OpenAsync(new EphemeralDataProtectionProvider().CreateProtector("StayBook.GuestFeedback.v1").Protect(stay.ToString()), false, default)).State);
         Assert.Equal(GuestFeedbackState.NotFound, (await feedback.SubmitAsync("made-up", TestInputs.Input(Answer), "203.0.113.9", default)).State);
-        Assert.Equal(GuestFeedbackState.Open, (await feedback.OpenAsync(token, default)).State);
+        Assert.Equal(GuestFeedbackState.Open, (await feedback.OpenAsync(token, false, default)).State);
     }
 
     [Fact]
-    public async Task LinksCloseAfterTheAnswerPeriod()
+    public async Task LinksNeverClose()
     {
         await using var s = await TestServices.CreateAsync(factory);
-        var feedback = Service(s, linkDays: 30);
+        var feedback = Service(s, linkDays: 3);
         var stay = await CreateStayAsync(s);
         await CheckOutAsync(s, stay);
         await s.Db.Database.ExecuteSqlInterpolatedAsync($"UPDATE stays SET check_in_date = '2020-01-01', check_out_date = '2020-01-02' WHERE id = {stay.ToString()}");
 
-        var page = await feedback.OpenAsync(Seal(stay), default);
-        Assert.Equal((GuestFeedbackState.Expired, new DateOnly(2020, 2, 1)), (page.State, page.ExpiresOn));
-        Assert.Equal(GuestFeedbackState.Expired, (await feedback.SubmitAsync(Seal(stay), TestInputs.Input(Answer), "203.0.113.9", default)).State);
-        var closed = await Assert.ThrowsAsync<ValidationException>(() => feedback.LinkAsync(stay.ToString(), Base, default));
-        Assert.Contains("30 วัน", closed.Errors["status"], StringComparison.Ordinal);
-        Assert.Empty(await s.Db.Feedbacks.ToListAsync());
+        Assert.Equal(GuestFeedbackState.Open, (await feedback.OpenAsync(Seal(stay), false, default)).State);
+        Assert.False((await feedback.LinkAsync(stay.ToString(), Base, default)).Submitted);
+        Assert.Equal(GuestFeedbackState.Submitted, (await feedback.SubmitAsync(Seal(stay), TestInputs.Input(Answer), "203.0.113.9", default)).State);
+        Assert.Single(await s.Db.Feedbacks.ToListAsync());
     }
 
     private GuestFeedbackService Service(TestServices s, int linkDays = 30) => new(

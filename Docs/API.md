@@ -56,7 +56,7 @@ Checks run in this order: 401 → 419 → 403 → 422/404/409.
 | PUT | `/api/v1/users/{id}` | manage_users | Update `name, email, role, active` (accounts are deactivated, never deleted) |
 | POST | `/api/v1/users/{id}/password` | manage_users | Set a new password (`password`, `confirm_password`); also lifts a sign-in lockout |
 | POST | `/api/v1/account/password` | any (signed in) | Change own password: `current_password`, `password`, `confirm_password` |
-| GET | `/api/v1/stays/{id}/feedback-link` | checkout | Guest feedback link for a checked-out booking: `stay_id, url, qr_png, expires_on, submitted` (`qr_png` is a PNG data URI); 422 before check-out or after the answer period |
+| GET | `/api/v1/stays/{id}/feedback-link` | checkout | Guest feedback link for a checked-out booking: `stay_id, url, qr_png, submitted` (`qr_png` is a PNG data URI; links never expire, `expires_on` was dropped 2026-12-03); 422 before check-out |
 | GET | `/api/v1/feedback?start=&end=` | any | Guest answers for bookings that start in the range (validated like the snapshot): counts, averages, `items` newest first |
 | GET / POST | `/feedback/{token}` | none (public) | Guest feedback page (HTML form, antiforgery `_token`); 404 for an unknown link |
 | GET / POST | `/feedback/room/{token}` | none (public) | The same form from a room's printed QR code: the answer belongs to the booking staying in that room (checked in; else booked with dates covering today; else checked out today or yesterday); "no stay right now" when there is none; 404 for an unknown code |
@@ -121,10 +121,12 @@ sealed with ASP.NET Core Data Protection (purpose `StayBook.GuestFeedback.v1`, k
 stored for it, it cannot be guessed or altered, and losing the key ring invalidates open links.
 
 The page asks four ratings 1–5 (`overall_rating`, `cleanliness_rating`, `service_rating`, `facility_rating`),
-`would_return` (`yes`/`no`), an optional `comment` (≤ 1000 characters) and an optional `nickname` (≤ 50, added 2026-12-02); errors are shown inline (422) in Thai or,
-with `?culture=en`, English. One answer per booking (`feedbacks.stay_id` is unique): later posts show the thank-you
-page. The link works until `Feedback__LinkDays` (3 since 2026-12-02; was 30) days after the check-out date; before check-out or later the page
-says so. `Feedback__PublicBaseUrl` sets the address used in links (otherwise the one staff use, which only works for
+an optional `would_return` (`yes`/`no`, optional since 2026-12-03; stored as null when left out), an optional `comment` (≤ 1000 characters) and an optional `nickname` (≤ 50, added 2026-12-02); errors are shown inline (422) in Thai or,
+with `?culture=en`, English. One answer per booking (`feedbacks.stay_id` is unique), but guests may answer again at any
+time (2026-12-03): the thank-you page links to `?again=1`, which opens the form filled with the answer, and a new post
+replaces it (audited with before and after). The link has no end date; before check-out the page says so.
+`Feedback__LinkDays` (3) now only sets how long after check-out a room QR code still finds the booking and how long
+the staff page lists a booking as waiting for an answer. `Feedback__PublicBaseUrl` sets the address used in links (otherwise the one staff use, which only works for
 guests on the resort network). Posts are limited to 20 per minute per IP. Audit: action `feedback` on `stay`, no user,
 the guest's IP. The page sends `Cache-Control: no-store` and `X-Robots-Tag: noindex`, and names only the room and dates.
 
@@ -135,7 +137,9 @@ answer (one per booking, `feedbacks`), so it appears on the feedback page and in
 
 The guest page is always light (white and blue, `ViewData["ForceLight"]`), rates with stars, and after an answer
 offers the resort's Facebook and TikTok (`Feedback__FacebookUrl`, `Feedback__TikTokUrl`; hidden when empty).
-`GET /api/v1/feedback` items end with `nickname`.
+`GET /api/v1/feedback` items end with `nickname`; `would_return_count` counts "yes" among `would_return_answers`
+(answers that include that optional question, added 2026-12-03). The follow buttons show the real Facebook and TikTok
+marks (Simple Icons, CC0): Facebook in the app's blue, TikTok black in the app's navy ink.
 
 ## Emoji (2026-12-02)
 
