@@ -183,9 +183,6 @@
   <data name="ui.login.password" xml:space="preserve">
     <value>รหัสผ่าน</value>
   </data>
-  <data name="ui.login.place" xml:space="preserve">
-    <value>บางเสร่ · ชลบุรี</value>
-  </data>
   <data name="ui.login.panel" xml:space="preserve">
     <value>ระบบจัดการห้องพักของรีสอร์ท: ดูห้องว่าง รับจอง เช็กอิน เช็กเอาต์ และข้อมูลลูกค้า ได้ในที่เดียว</value>
   </data>

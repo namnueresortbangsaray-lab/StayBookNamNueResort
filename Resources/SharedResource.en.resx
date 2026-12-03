@@ -183,9 +183,6 @@
   <data name="ui.login.password" xml:space="preserve">
     <value>Password</value>
   </data>
-  <data name="ui.login.place" xml:space="preserve">
-    <value>Bang Sare · Chon Buri</value>
-  </data>
   <data name="ui.login.panel" xml:space="preserve">
     <value>The resort's room system: see free rooms, take bookings, check guests in and out and keep guest details in one place</value>
   </data>

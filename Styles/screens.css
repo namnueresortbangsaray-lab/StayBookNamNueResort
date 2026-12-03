@@ -12,7 +12,6 @@
   }
   .password-toggle[aria-pressed='true'] .password-show,
   .password-toggle:not([aria-pressed='true']) .password-hide { display: none; }
-  .brand-place-line { @apply -mt-1 text-base lg:text-lg; }
   @media screen {
     /* Dark theme: a deep blue panel instead of the bright dark-theme primary. */
     [data-theme='dark'] .brand-panel { @apply bg-primary-subtle text-ink; }
