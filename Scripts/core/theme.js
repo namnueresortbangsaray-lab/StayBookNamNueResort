@@ -33,8 +33,9 @@ export function setTheme(preference) {
 export const toggleTheme = () => setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
 
 export function initTheme() {
-  // Guest pages lock the light theme (data-theme-lock): no device or other-tab changes.
-  if (root.hasAttribute('data-theme-lock')) return;
+  // Guest pages lock the light theme (data-theme-lock="true"): no device or other-tab changes. Razor renders a null
+  // attribute value here as an empty attribute, so the layout always writes "true" or "false" and only "true" locks.
+  if (root.dataset.themeLock === 'true') return;
   apply(themePreference(), false);
   media.addEventListener('change', () => {
     if (themePreference() === 'system') apply('system', true);

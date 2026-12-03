@@ -10,7 +10,7 @@
     var strings = T.GetAllStrings(includeParentCultures: true).ToDictionary(s => s.Name, s => s.Value);
 }
 <!doctype html>
-<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme-pref="@preference" data-theme="@(preference == "system" ? null : preference)" data-theme-lock="@(forceLight ? "" : null)">
+<html lang="@System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName" data-theme-pref="@preference" data-theme="@(preference == "system" ? null : preference)" data-theme-lock="@(forceLight ? "true" : "false")">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

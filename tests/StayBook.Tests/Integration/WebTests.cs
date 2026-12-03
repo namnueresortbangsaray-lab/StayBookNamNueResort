@@ -19,7 +19,10 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
         using var client = app.CreateBrowser();
         var get = await client.GetAsync("/login");
         Assert.Equal(HttpStatusCode.OK, get.StatusCode);
-        Assert.Contains("<title>เข้าสู่ระบบ · Stay Book · น้ำเหนือรีสอร์ท</title>", await get.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var login = await get.Content.ReadAsStringAsync();
+        Assert.Contains("<title>เข้าสู่ระบบ · Stay Book · น้ำเหนือรีสอร์ท</title>", login, StringComparison.Ordinal);
+        // Staff pages follow the theme switch; only the guest feedback page locks the light theme.
+        Assert.Contains("data-theme-lock=\"false\"", login, StringComparison.Ordinal);
         Assert.Equal(HttpStatusCode.OK, (await client.SendAsync(new HttpRequestMessage(HttpMethod.Head, "/login"))).StatusCode);
     }
 
@@ -373,7 +376,9 @@ public sealed class WebTests : IClassFixture<StayBookFactory>
         var page = await guest.GetAsync(path);
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
         Assert.True(page.Headers.CacheControl?.NoStore);
-        Assert.Contains("ความพึงพอใจโดยรวม", await page.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        var form = await page.Content.ReadAsStringAsync();
+        Assert.Contains("ความพึงพอใจโดยรวม", form, StringComparison.Ordinal);
+        Assert.Contains("data-theme-lock=\"true\"", form, StringComparison.Ordinal);
 
         var answer = new Dictionary<string, string>
         {
