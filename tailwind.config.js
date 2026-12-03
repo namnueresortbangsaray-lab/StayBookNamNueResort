@@ -16,6 +16,7 @@ module.exports = {
       ink: { DEFAULT: token('ink'), muted: token('ink-muted'), subtle: token('ink-subtle') },
       primary: { DEFAULT: token('primary'), hover: token('primary-hover'), subtle: token('primary-subtle'), on: token('on-primary') },
       accent: { DEFAULT: token('accent'), ink: token('accent-ink'), subtle: token('accent-subtle') },
+      violet: { DEFAULT: token('violet'), subtle: token('violet-subtle') },
       success: { DEFAULT: token('success'), subtle: token('success-subtle') },
       warning: { DEFAULT: token('warning'), subtle: token('warning-subtle') },
       danger: { DEFAULT: token('danger'), subtle: token('danger-subtle') },

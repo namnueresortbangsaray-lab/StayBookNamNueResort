@@ -573,6 +573,21 @@
   <data name="ui.reports.rooms_used" xml:space="preserve">
     <value>Rooms occupied</value>
   </data>
+  <data name="ui.reports.legend.weekday" xml:space="preserve">
+    <value>Weekdays</value>
+  </data>
+  <data name="ui.reports.legend.weekend" xml:space="preserve">
+    <value>Saturday–Sunday</value>
+  </data>
+  <data name="ui.reports.legend.occ_low" xml:space="preserve">
+    <value>Under 30% occupied</value>
+  </data>
+  <data name="ui.reports.legend.occ_mid" xml:space="preserve">
+    <value>30–59%</value>
+  </data>
+  <data name="ui.reports.legend.occ_high" xml:space="preserve">
+    <value>60% or more</value>
+  </data>
   <data name="ui.reports.show_table" xml:space="preserve">
     <value>Show as table</value>
   </data>

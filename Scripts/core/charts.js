@@ -21,11 +21,16 @@ export function barChart({ points, label, format = String, height = 230 }) {
   const bars = points.map((p, i) => {
     const x = left + i * step + (step - barWidth) / 2;
     const barHeight = Math.max(p.value ? 2 : 0, scale(p.value));
-    return `<rect class="bar" x="${x}" y="${height - bottom - barHeight}" width="${barWidth}" height="${barHeight}" rx="2"><title>${h(p.title)}</title></rect>`
+    return `<rect class="bar${p.tone ? ` tone-${p.tone}` : ''}" x="${x}" y="${height - bottom - barHeight}" width="${barWidth}" height="${barHeight}" rx="2"><title>${h(p.title)}</title></rect>`
       + (i % every === 0 ? `<text class="axis" x="${x + barWidth / 2}" y="${height - 8}" text-anchor="middle">${h(p.label)}</text>` : '');
   }).join('');
 
   return `<svg class="chart" viewBox="0 0 ${width} ${height}" role="img" aria-label="${h(label)}">${grid}${bars}</svg>`;
+}
+
+/** Colour key for a chart or breakdown: swatch + label per tone. */
+export function chartLegend(items) {
+  return `<ul class="chart-legend">${items.map(i => `<li><span class="legend-swatch tone-${i.tone}" aria-hidden="true"></span>${h(i.label)}</li>`).join('')}</ul>`;
 }
 
 /** Accessible data table behind a chart: hidden until requested, always shown when printing. */

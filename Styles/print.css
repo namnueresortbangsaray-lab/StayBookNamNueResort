@@ -16,7 +16,6 @@
   .data-table tr { break-inside: avoid; }
   h2, h3 { break-after: avoid; }
   a { color: inherit; text-decoration: none; }
-  .chart .bar, .chart .bar-alt { fill: rgb(var(--c-ink-muted)) !important; }
 }
 
 /* Room QR sheet: four cards per A4 page (2 × 136 mm rows in 277 mm) with dashed cut lines. */

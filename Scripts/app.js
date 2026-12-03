@@ -1,5 +1,5 @@
 import { api } from './core/api.js';
-import { barChart, chartTable } from './core/charts.js';
+import { barChart, chartLegend, chartTable } from './core/charts.js';
 import { $, $$, escapeHtml as h, formObject, toast } from './core/dom.js';
 import { fileSize, iso, longDate, money, monthTitle, nights, number, shortDate, thaiDate } from './core/format.js';
 import { t } from './core/i18n.js';
@@ -767,6 +767,8 @@ if ($('#app')) {
     scroller.scrollLeft = Math.max(0, day.offsetLeft - room - day.offsetWidth);
   }
 
+  const CHANNEL_TONES = { walk_in: 'accent', phone: 'violet', line: 'success', page_chat: 'primary' };
+  const channelTone = code => CHANNEL_TONES[code] ?? (code ? 'info' : 'neutral');
   const channelLabel = code => (code && [...$('#booking-channel').options].find(o => o.value === code)?.text) || t('ui.channel.none');
 
   // ================= REPORTS =================
@@ -783,7 +785,7 @@ if ($('#app')) {
 
   const figureGroup = (title, items) => `<section aria-label="${h(title)}"><h2 class="mb-2 text-sm font-medium text-ink-muted">${h(title)}</h2><dl class="figure-list">${items.map(([label, value]) => `<div class="figure"><dt>${h(label)}</dt><dd>${value}</dd></div>`).join('')}</dl></section>`;
 
-  function chartCard(id, title, subtitle, total, points, table) {
+  function chartCard(id, title, subtitle, total, points, table, legend = []) {
     return `<section class="card" aria-labelledby="${id}-title">
       <div class="card-header items-start">
         <div><h2 id="${id}-title" class="card-title">${h(title)}</h2><p class="text-sm text-ink-muted">${h(subtitle)}</p></div>
@@ -791,6 +793,7 @@ if ($('#app')) {
       </div>
       <div class="card-body">
         ${barChart(points)}
+        ${legend.length ? chartLegend(legend) : ''}
         <button type="button" class="link no-print mt-3 text-sm" data-toggle-table="${id}-table" aria-expanded="false" aria-controls="${id}-table">${h(t('ui.reports.show_table'))}</button>
         ${chartTable({ id: `${id}-table`, ...table })}
       </div>
@@ -822,6 +825,7 @@ if ($('#app')) {
         <div><h2 id="channels-title" class="card-title">${h(t('ui.reports.channels_title'))}</h2><p class="text-sm text-ink-muted">${h(t('ui.reports.channels_sub'))}</p></div>
         ${top ? `<p class="text-sm text-ink-muted">${h(t('ui.reports.channels_top'))} <span class="font-semibold text-ink">${h(top.label)}</span> <span class="tabular-nums">${share(top)}%</span></p>` : ''}
       </div>
+      ${total ? `<div class="card-body pt-0"><div class="stack-bar" aria-hidden="true">${rows.map(r => `<span class="tone-${channelTone(r.code)}" style="width:${(r.count / total) * 100}%"></span>`).join('')}</div></div>` : ''}
       <div class="table-wrap">
         <table class="data-table">
           <caption class="sr-only">${h(t('ui.reports.channels_title'))}</caption>
@@ -834,9 +838,9 @@ if ($('#app')) {
             <th scope="col" class="num">${h(t('ui.reports.net_revenue'))}</th>
           </tr></thead>
           <tbody>${rows.map(r => `<tr>
-            <td class="font-medium ${r.code ? 'text-ink' : 'text-ink-subtle'}">${h(r.label)}</td>
+            <td class="font-medium ${r.code ? 'text-ink' : 'text-ink-subtle'}"><span class="inline-flex items-center gap-2"><span class="legend-swatch tone-${channelTone(r.code)}" aria-hidden="true"></span>${h(r.label)}</span></td>
             <td class="num">${number(r.count)} <span class="text-ink-subtle">· ${share(r)}%</span></td>
-            <td class="hidden sm:table-cell"><div class="stack-bar" aria-hidden="true">${r.count ? `<span class="tone-primary" style="width:${share(r)}%"></span>` : ''}</div></td>
+            <td class="hidden sm:table-cell"><div class="stack-bar" aria-hidden="true">${r.count ? `<span class="tone-${channelTone(r.code)}" style="width:${share(r)}%"></span>` : ''}</div></td>
             <td class="num hidden xl:table-cell">${number(r.guests)}</td>
             <td class="num hidden xl:table-cell">${number(r.nights)}</td>
             <td class="num">${money(r.revenue)}</td>
@@ -849,6 +853,11 @@ if ($('#app')) {
   function renderAnalytics() {
     const a = state.data.analytics;
     const percent = value => `${(value * 100).toFixed(1)}%`;
+    const weekend = date => [0, 6].includes(new Date(`${date}T00:00:00`).getDay());
+    const fullness = d => {
+      const share = a.total_rooms ? d.occupied / a.total_rooms : 0;
+      return share >= 0.6 ? 'violet' : share >= 0.3 ? 'primary' : 'info';
+    };
     $('#report-print-range').textContent = `${thaiDate(a.start)} – ${thaiDate(a.end)}`;
     $('#analytics').innerHTML = `
       <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -874,13 +883,15 @@ if ($('#app')) {
         ${chartCard('revenue', t('ui.reports.revenue_title'), t('ui.reports.revenue_sub'), money(a.net_revenue_satang), {
           label: t('ui.reports.revenue_title'),
           format: value => money(Math.round(value)),
-          points: a.daily.map(d => ({ label: d.date.slice(8), value: Number(d.revenue_satang), title: `${thaiDate(d.date)}: ${money(d.revenue_satang)}` })),
-        }, { caption: t('ui.reports.revenue_title'), headers: [t('ui.col.date'), t('ui.reports.net_revenue')], rows: a.daily.map(d => [thaiDate(d.date), money(d.revenue_satang)]) })}
+          points: a.daily.map(d => ({ label: d.date.slice(8), value: Number(d.revenue_satang), tone: weekend(d.date) ? 'accent' : 'success', title: `${thaiDate(d.date)}: ${money(d.revenue_satang)}` })),
+        }, { caption: t('ui.reports.revenue_title'), headers: [t('ui.col.date'), t('ui.reports.net_revenue')], rows: a.daily.map(d => [thaiDate(d.date), money(d.revenue_satang)]) },
+        [{ tone: 'success', label: t('ui.reports.legend.weekday') }, { tone: 'accent', label: t('ui.reports.legend.weekend') }])}
         ${chartCard('occupancy', t('ui.reports.occupancy_title'), t('ui.reports.occupancy_sub', { n: a.total_rooms }), percent(a.occupancy_rate), {
           label: t('ui.reports.occupancy_title'),
           format: value => number(Math.round(value)),
-          points: a.daily.map(d => ({ label: d.date.slice(8), value: d.occupied, title: `${thaiDate(d.date)}: ${d.occupied}/${a.total_rooms}` })),
-        }, { caption: t('ui.reports.occupancy_title'), headers: [t('ui.col.date'), t('ui.reports.rooms_used')], rows: a.daily.map(d => [thaiDate(d.date), `${d.occupied}/${a.total_rooms}`]) })}
+          points: a.daily.map(d => ({ label: d.date.slice(8), value: d.occupied, tone: fullness(d), title: `${thaiDate(d.date)}: ${d.occupied}/${a.total_rooms}` })),
+        }, { caption: t('ui.reports.occupancy_title'), headers: [t('ui.col.date'), t('ui.reports.rooms_used')], rows: a.daily.map(d => [thaiDate(d.date), `${d.occupied}/${a.total_rooms}`]) },
+        [{ tone: 'info', label: t('ui.reports.legend.occ_low') }, { tone: 'primary', label: t('ui.reports.legend.occ_mid') }, { tone: 'violet', label: t('ui.reports.legend.occ_high') }])}
       </div>
       <div class="mt-6 grid gap-6 md:grid-cols-2">
         ${breakdown(t('ui.reports.status_title'), [
@@ -908,9 +919,9 @@ if ($('#app')) {
       return `<section class="card mt-6" aria-labelledby="${id}-title">${header}<div class="card-body">${emptyState({ iconName: 'star', title: t('ui.reports.feedback_empty') })}</div></section>`;
     }
     const topics = [
-      ['cleanliness_rating', f.average_cleanliness],
-      ['service_rating', f.average_service],
-      ['facility_rating', f.average_facility],
+      ['cleanliness_rating', f.average_cleanliness, 'info'],
+      ['service_rating', f.average_service, 'violet'],
+      ['facility_rating', f.average_facility, 'success'],
     ];
     const answered = value => iso(new Date(value));
     return `<section class="card mt-6" aria-labelledby="${id}-title">
@@ -923,9 +934,9 @@ if ($('#app')) {
         </dl>
         <section aria-labelledby="${id}-topics-title">
           <h3 id="${id}-topics-title" class="mb-2 text-sm font-medium text-ink-muted">${h(t('ui.reports.feedback_topics'))}</h3>
-          <ul class="space-y-3 text-sm">${topics.map(([key, value]) => `<li>
+          <ul class="space-y-3 text-sm">${topics.map(([key, value, tone]) => `<li>
             <div class="flex items-center justify-between gap-3"><span class="text-ink-muted">${h(t(`ui.guest_feedback.q.${key}`))}</span><span class="tabular-nums text-ink">${h(score(value))}</span></div>
-            <div class="stack-bar mt-1.5" aria-hidden="true"><span class="tone-primary" style="width:${(Number(value) / 5) * 100}%"></span></div>
+            <div class="stack-bar mt-1.5" aria-hidden="true"><span class="tone-${tone}" style="width:${(Number(value) / 5) * 100}%"></span></div>
           </li>`).join('')}</ul>
         </section>
       </div>

@@ -31,6 +31,9 @@
   --c-danger-subtle: 251 233 231;
   --c-info: 11 106 140;
   --c-info-subtle: 225 241 248;
+  --c-violet: 109 63 199;
+  --c-violet-subtle: 239 234 251;
+  --c-star: 250 194 20;
   --c-selection: 201 220 250;
   --c-scrim: 20 33 61;
 }
@@ -62,6 +65,9 @@
     --c-danger-subtle: 63 29 29;
     --c-info: 95 195 232;
     --c-info-subtle: 15 46 61;
+    --c-violet: 176 148 255;
+    --c-violet-subtle: 42 33 74;
+    --c-star: 250 204 21;
     --c-selection: 36 70 126;
     --c-scrim: 3 7 14;
   }

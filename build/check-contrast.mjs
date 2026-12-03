@@ -35,9 +35,11 @@ const pairs = [
   ['success', 'surface', 4.5],
   ['warning', 'surface', 4.5],
   ['info', 'surface', 4.5],
+  ['violet', 'violet-subtle', 4.5],
+  ['violet', 'surface', 4.5],
   ['ink', 'selection', 4.5],
   // Non-text: control borders, focus ring, status icons and chart marks against their surfaces.
-  ...['control', 'primary', 'accent', 'success', 'warning', 'danger', 'info'].flatMap(fg => backgrounds.map(bg => [fg, bg, 3])),
+  ...['control', 'primary', 'accent', 'success', 'warning', 'danger', 'info', 'violet'].flatMap(fg => backgrounds.map(bg => [fg, bg, 3])),
 ];
 
 let failures = 0;

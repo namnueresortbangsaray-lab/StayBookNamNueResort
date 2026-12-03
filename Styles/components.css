@@ -7,6 +7,7 @@
 .tone-warning { --tone: var(--c-warning); --tone-bg: var(--c-warning-subtle); }
 .tone-danger { --tone: var(--c-danger); --tone-bg: var(--c-danger-subtle); }
 .tone-info { --tone: var(--c-info); --tone-bg: var(--c-info-subtle); }
+.tone-violet { --tone: var(--c-violet); --tone-bg: var(--c-violet-subtle); }
 
 @layer components {
 
@@ -109,20 +110,20 @@
   .star .icon { @apply h-9 w-9; stroke-width: 1.5; transition: fill var(--motion-fast) ease; }
   .star:has(:focus-visible) { outline: 2px solid rgb(var(--c-primary)); outline-offset: 2px; }
   .stars:has(.star:nth-child(1) input:checked) .star:nth-child(-n+1),
-  .stars:has(.star:nth-child(1):hover) .star:nth-child(-n+1) { @apply text-primary; }
-  .stars:has(.star:nth-child(1) input:checked) .star:nth-child(-n+1) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(1):hover) .star:nth-child(-n+1) { @apply text-accent; }
+  .stars:has(.star:nth-child(1) input:checked) .star:nth-child(-n+1) .icon { fill: rgb(var(--c-star)); }
   .stars:has(.star:nth-child(2) input:checked) .star:nth-child(-n+2),
-  .stars:has(.star:nth-child(2):hover) .star:nth-child(-n+2) { @apply text-primary; }
-  .stars:has(.star:nth-child(2) input:checked) .star:nth-child(-n+2) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(2):hover) .star:nth-child(-n+2) { @apply text-accent; }
+  .stars:has(.star:nth-child(2) input:checked) .star:nth-child(-n+2) .icon { fill: rgb(var(--c-star)); }
   .stars:has(.star:nth-child(3) input:checked) .star:nth-child(-n+3),
-  .stars:has(.star:nth-child(3):hover) .star:nth-child(-n+3) { @apply text-primary; }
-  .stars:has(.star:nth-child(3) input:checked) .star:nth-child(-n+3) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(3):hover) .star:nth-child(-n+3) { @apply text-accent; }
+  .stars:has(.star:nth-child(3) input:checked) .star:nth-child(-n+3) .icon { fill: rgb(var(--c-star)); }
   .stars:has(.star:nth-child(4) input:checked) .star:nth-child(-n+4),
-  .stars:has(.star:nth-child(4):hover) .star:nth-child(-n+4) { @apply text-primary; }
-  .stars:has(.star:nth-child(4) input:checked) .star:nth-child(-n+4) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(4):hover) .star:nth-child(-n+4) { @apply text-accent; }
+  .stars:has(.star:nth-child(4) input:checked) .star:nth-child(-n+4) .icon { fill: rgb(var(--c-star)); }
   .stars:has(.star:nth-child(5) input:checked) .star:nth-child(-n+5),
-  .stars:has(.star:nth-child(5):hover) .star:nth-child(-n+5) { @apply text-primary; }
-  .stars:has(.star:nth-child(5) input:checked) .star:nth-child(-n+5) .icon { fill: currentColor; }
+  .stars:has(.star:nth-child(5):hover) .star:nth-child(-n+5) { @apply text-accent; }
+  .stars:has(.star:nth-child(5) input:checked) .star:nth-child(-n+5) .icon { fill: rgb(var(--c-star)); }
   .fieldset-invalid .star { @apply text-danger; }
   .rating-scale { @apply mt-1.5 flex justify-between gap-3 text-xs text-ink-subtle; }
 

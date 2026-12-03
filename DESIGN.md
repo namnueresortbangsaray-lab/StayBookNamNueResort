@@ -43,17 +43,19 @@ not extended, so `text-gray-500` does not exist.
 | `warning` (+`subtle`) | Departing, deposit due | `#8A5A10` / `#FCF1DC` | `#E8B04F` / `#3A2C12` |
 | `danger` (+`subtle`) | Errors, destructive actions | `#C0392B` / `#FBE9E7` | `#FF8A7A` / `#3F1D1D` |
 | `info` (+`subtle`) | Booked / arriving | `#0B6A8C` / `#E1F1F8` | `#5FC3E8` / `#0F2E3D` |
+| `violet` (+`subtle`) | Extra chart colour (high occupancy, phone channel, service) | `#6D3FC7` / `#EFEAFB` | `#B094FF` / `#2A214A` |
+| `star` | Fill of chosen rating stars (outline `accent`, which carries the 3:1) | `#FAC214` | `#FACC15` |
 | `selection` | `::selection` | `#C9DCFA` | `#24467E` |
 | `scrim` | Dialog and sheet backdrops, popover shadow | `#14213D` | `#03070E` |
 
 Dark surfaces get lighter with elevation (canvas → surface → raised). The browser chrome colour comes from the
 `data-light` / `data-dark` attributes of the `theme-color` meta in `_Layout.cshtml` (its only copy).
 
-**Tones.** `.tone-{primary,accent,success,warning,danger,info,neutral}` set `--tone` and `--tone-bg`; `.pill`,
+**Tones.** `.tone-{primary,accent,success,warning,danger,info,violet,neutral}` set `--tone` and `--tone-bg`; `.pill`,
 `.chip`, `.room-tile`, `.toast`, `.timeline-item`, `.tone-text` and chart marks read them. These classes live outside
 `@layer` in `components.css` because the names are composed at runtime (`tone-${status.tone}`) and would be purged.
 
-**Contrast gate.** `build/check-contrast.mjs` runs first in `npm run build` and fails the build if any of 62 pairs per
+**Contrast gate.** `build/check-contrast.mjs` runs first in `npm run build` and fails the build if any of 68 pairs per
 theme misses WCAG AA: text pairs (each ink, primary and danger on every background, status on its subtle, on-primary on
 primary and hover) need 4.5:1; controls, focus ring, status icons and chart marks need 3:1. Examples (light / dark): ink on canvas 14.9 / 15.7, ink-subtle on sunken 5.0 / 6.0, primary on canvas 5.4 / 6.6,
 on-primary on primary 5.8 / 6.6, control on surface 3.5 / 4.2; the lowest text pair is 4.8 / 5.1. Brief values that
@@ -132,7 +134,7 @@ and disabled styles.
 | Button | `.btn` + `.btn-primary` · `-secondary` · `-ghost` · `-danger`, sizes `.btn-sm` `.btn-lg`, `.btn-icon`; `button()` | `setButtonLoading()` adds `.btn-spinner`, `aria-busy` and a label |
 | Field | `.label` (+ `.req`), `.field`, `.hint`, `.field-error` (filled from `[data-field-error]`), `.form-grid`, `.form-section` | Labels above inputs; errors with icon, linked by `aria-describedby` |
 | Checkbox / switch | `.check-row` + `.form-checkbox` (or `.form-radio`), `.switch` | `.fieldset-invalid` marks a fieldset with an error |
-| Star rating | `fieldset.star-question` > `.stars` > `label.star` (visually hidden radio + Lucide star + `sr-only` "n จาก 5"), `.rating-scale` | Guest feedback page (`/feedback/{token}`, `/feedback/room/{token}`: `.guest-shell`, blue `.guest-hero`, `.guest-card`, always light via `data-theme-lock`); checked or hovered star N fills stars 1..N with CSS `:has`, no JavaScript |
+| Star rating | `fieldset.star-question` > `.stars` > `label.star` (visually hidden radio + Lucide star + `sr-only` "n จาก 5"), `.rating-scale` | Guest feedback page (`/feedback/{token}`, `/feedback/room/{token}`: `.guest-shell`, blue `.guest-hero`, `.guest-card`, always light via `data-theme-lock`); checked star N fills stars 1..N yellow (hover outlines them in amber) with CSS `:has`, no JavaScript |
 | Receipt sheet | `.receipt-frame` > `.receipt-sheet` > `.rc-copy` > `.rc-line` (`--y`, `--x1`, `--x2` in pt) with `b` labels and `.rc-fill` > `.rc-value[data-receipt]` | `/receipt`: the resort's Word receipt rebuilt at its measured positions in `Receipt Sarabun` (Sarabun sized like TH SarabunPSK); scaled to fit on screen, printed on the top half of an A4 sheet with no page margins (`@page receipt`), paper-white in both themes |
 | Segmented control | `.segmented` + `.segmented-item[aria-pressed]` | Booking view, report range |
 | Tabs | `.tabs` + `.tab[role=tab]`; `selectTab()` | Arrow keys, Home/End |
@@ -161,7 +163,7 @@ and disabled styles.
 | Progress / skeleton | `.progress` (indeterminate upload), `.skeleton` (first load) | |
 | Room board | `renderRoomMap()` → `.room-hero` (resort, date, `.room-hero-stat` figures for free / in use / all rooms, `.room-hero-bar` occupancy), state and zone chips, `.room-zone-head` (icon, name, "ว่าง x / y" pill), `.room-grid` > `button.room-tile.tone-*` (`.room-tile-icon`, `-no`, `-state`, `-meta`, `-pet`) | Each room is a white tile with a status band on top, its status icon in a filled tone circle with a soft halo, the number, the status as a pill and the price (vacant) or guest (in use); three per row on phones, auto-fill 9rem from 640px; a vacant room opens a new booking, an occupied one its booking |
 | Room chart | `renderCalendar()` → `.tl-scroll` > `.tl-grid` (`.tl-corner`, `.tl-day`, `.tl-room`, `.tl-cell`, `.tl-bar.tone-*`) | Bookings → ปฏิทิน: rooms down, nights across (5rem columns, 4.5rem on phones), one bar per booking with status icon and name ("คุณ" dropped; full details in `title` and screen-reader text). Follows the list search and status chips; a bar opens the booking menu, a day lists that day below; scrolls to the selected day and keeps its position on re-render. Sticky room column, weekend and today shading |
-| Charts | `barChart()` + `chartTable()` (`Scripts/core/charts.js`), `.stack-bar` | SVG in tokens; every chart has a table ("ดูเป็นตาราง") that prints |
+| Charts | `barChart()` (points may carry a `tone`) + `chartLegend()` + `chartTable()` (`Scripts/core/charts.js`), `.stack-bar` | SVG in tokens, several colours with a legend: revenue green on weekdays and amber at weekends, occupancy teal / blue / violet under 30%, 30–59%, 60%+, one colour per booking channel (walk-in amber, phone violet, LINE green, page chat blue) and per feedback topic; every chart has a table ("ดูเป็นตาราง") and prints in colour |
 
 ## Dark mode
 

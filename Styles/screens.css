@@ -99,6 +99,9 @@
   /* ---------- Charts (inline SVG, themed by tokens) ---------- */
   .chart { @apply block h-auto w-full; }
   .chart .bar { fill: rgb(var(--c-primary)); }
+  .chart .bar[class*='tone-'] { fill: rgb(var(--tone)); }
+  .chart-legend { @apply mt-3 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted; }
+  .chart-legend li { @apply inline-flex items-center gap-1.5; }
   .chart .bar-alt { fill: rgb(var(--c-accent)); }
   .chart .bar:hover,
   .chart .bar-alt:hover { opacity: 0.8; }
