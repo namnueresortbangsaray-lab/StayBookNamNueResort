@@ -3,7 +3,10 @@ namespace StayBook.Helpers.Options;
 /// <summary>Guest feedback links (<c>Feedback__*</c>, deviation D-30).</summary>
 public sealed class FeedbackOptions
 {
-    /// <summary>A guest can answer until this many days after the booking's check-out date.</summary>
+    /// <summary>
+    /// Days after check-out a room QR code still finds the booking, and the staff page lists it as waiting for an
+    /// answer. Booking links themselves never expire (D-36).
+    /// </summary>
     public int LinkDays { get; set; } = 3;
 
     /// <summary>

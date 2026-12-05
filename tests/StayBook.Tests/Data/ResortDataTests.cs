@@ -1,9 +1,11 @@
 using System.Globalization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 using StayBook.Context;
 using StayBook.Data.Seed;
 using StayBook.Helpers.Identity;
+using StayBook.Helpers.Options;
 using StayBook.Models.Entities;
 using StayBook.Services;
 using StayBook.Services.Errors;
@@ -329,6 +331,34 @@ public abstract class ResortDataTests(IDatabaseFactory factory)
         await s.Rooms.DeleteAsync(rooms[1].Id.ToString(), s.Admin, default);
         Assert.Empty(Directory.GetFiles(s.UploadsPath));
         Assert.Equal(0, await s.Db.StayIdPhotos.CountAsync());
+    }
+
+    [Fact]
+    public async Task TestDataWipeRemovesBookingsAndGuestsButKeepsRoomsAndUsers()
+    {
+        await using var s = await TestServices.CreateAsync(factory);
+        var rooms = await s.Queries.RoomsAsync();
+        var stay = await s.Stays.SaveAsync(TestInputs.Stay(rooms[0].Id, ("id_verified", true), ("status", 1L)), null, s.Admin, default);
+        await s.IdPhotos.StoreAsync(stay.Id.ToString(), Png(1_000), s.Admin, default);
+        s.Db.ChangeTracker.Clear();
+        DataWipeService Wipe(bool allow) => new(s.Db, s.Storage, new AuditService(s.Db), Microsoft.Extensions.Options.Options.Create(new MaintenanceOptions { AllowWipe = allow }), NullLogger<DataWipeService>.Instance);
+
+        // Switched off (the live site): as if the endpoint did not exist.
+        await Assert.ThrowsAsync<NotFoundException>(() => Wipe(false).WipeBookingsAsync(TestInputs.Input(("confirm", DataWipeService.ConfirmPhrase)), s.Admin, default));
+        var wrong = await Assert.ThrowsAsync<ValidationException>(() => Wipe(true).WipeBookingsAsync(TestInputs.Input(("confirm", "ok")), s.Admin, default));
+        Assert.Equal("พิมพ์คำว่า ล้างข้อมูล เพื่อยืนยัน", wrong.Errors["confirm"]);
+        Assert.Equal(1, await s.Db.Stays.CountAsync());
+
+        var result = await Wipe(true).WipeBookingsAsync(TestInputs.Input(("confirm", " ล้างข้อมูล ")), s.Admin, default);
+        Assert.Equal((1, 1, 1), (result.Stays, result.Guests, result.IdPhotos));
+        Assert.Equal(0, await s.Db.Stays.IgnoreQueryFilters().CountAsync());
+        Assert.Equal(0, await s.Db.Guests.IgnoreQueryFilters().CountAsync());
+        Assert.Equal(0, await s.Db.StayIdPhotos.CountAsync());
+        Assert.Empty(Directory.GetFiles(s.UploadsPath));
+        Assert.Equal(rooms.Count, await s.Db.Rooms.CountAsync());
+        Assert.Equal(0, await s.Db.Rooms.CountAsync(r => r.Status != 0));
+        Assert.True(await s.Db.Users.AnyAsync());
+        Assert.True(await s.Db.AuditLogs.AnyAsync(a => a.EntityType == "all_bookings" && a.Action == "delete"));
     }
 
     [Fact]

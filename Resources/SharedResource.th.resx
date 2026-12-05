@@ -1209,6 +1209,33 @@
   <data name="ui.account.change_submit" xml:space="preserve">
     <value>เปลี่ยนรหัสผ่าน</value>
   </data>
+  <data name="ui.wipe.title" xml:space="preserve">
+    <value>ล้างข้อมูลทดสอบ</value>
+  </data>
+  <data name="ui.wipe.body" xml:space="preserve">
+    <value>ลบ Booking และลูกค้าทั้งหมด พร้อมการตรวจห้องตอนเช็กเอาต์ แบบประเมิน ไฟล์แนบ และรูปบัตรประชาชน ลบแล้วกู้คืนไม่ได้</value>
+  </data>
+  <data name="ui.wipe.kept" xml:space="preserve">
+    <value>ห้องพัก โซน ประเภทห้อง บัญชีผู้ใช้ ข้อความบอกเราหน่อย และประวัติการแก้ไขยังอยู่ ห้องทุกห้องกลับเป็นว่าง ปุ่มนี้มีเฉพาะเครื่องทดสอบ</value>
+  </data>
+  <data name="ui.wipe.button" xml:space="preserve">
+    <value>ล้างข้อมูล Booking และลูกค้า</value>
+  </data>
+  <data name="ui.wipe.dialog_title" xml:space="preserve">
+    <value>ล้างข้อมูล Booking และลูกค้าทั้งหมด?</value>
+  </data>
+  <data name="ui.wipe.dialog_sub" xml:space="preserve">
+    <value>ใช้สำหรับเครื่องทดสอบเท่านั้น</value>
+  </data>
+  <data name="ui.wipe.confirm_label" xml:space="preserve">
+    <value>พิมพ์คำว่า {0} เพื่อยืนยัน</value>
+  </data>
+  <data name="ui.wipe.submit" xml:space="preserve">
+    <value>ล้างข้อมูล</value>
+  </data>
+  <data name="ui.wipe.done" xml:space="preserve">
+    <value>ล้างข้อมูล Booking และลูกค้าแล้ว</value>
+  </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>ผู้ใช้งานระบบ</value>
   </data>

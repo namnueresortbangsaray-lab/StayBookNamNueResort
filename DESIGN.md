@@ -157,6 +157,7 @@ and disabled styles.
 | Alert | `.alert.tone-*` | Login errors, inline notices |
 | Empty state | `emptyState()` → `.empty` | Explains and offers the next action; when a search or filter caused it, "ล้างการค้นหา" comes first |
 | Logo | `<partial name="_Logo" model="size classes" />` → `.logo-chip` (`logo_white.webp` on `primary`, `primary-subtle` in dark); login `.brand-panel` with `.brand-panel-logo` (blue band on top below 1024px, left half above) | The white logo only ever sits on blue; `logo_banner.webp` was removed (2026-12-02). `logo_square.webp` stays for the favicon, pop-up icon and QR cards |
+| Test-data wipe | `.wipe-card` on `#page-users` + `#wipe-dialog` (`#wipe-form`, typed `confirm`) | Rendered only with `Maintenance__AllowWipe=true`; `btn-danger`, warning alert in the dialog |
 | Avatar | `.avatar`, `.avatar-lg` | Initials |
 | Timeline | `.timeline` + `.timeline-item.tone-*` | Guest notes |
 | Loading / failure | `#splash` (3px top bar), `#loading` skeleton, `<main data-state="loading\|failed">` | The shell shows at once; while there is no data the page panels are hidden and the skeleton or the failure card (with retry) fills the content |

@@ -149,6 +149,8 @@
   .guest-hero-lang { @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary-on/40 px-3 text-sm font-medium hover:bg-primary-on/10; }
   .guest-hero-icon { @apply flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-primary; }
   .guest-hero-stay { @apply mt-3 inline-flex items-center gap-2 rounded-full border border-primary-on/50 px-3 py-1 text-sm; }
+  /* Test-data wipe (staff accounts page, only with Maintenance__AllowWipe). */
+  .wipe-card { @apply border-danger/40; }
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }
   /* Follow buttons: Facebook in the app's blue, TikTok black in the app's navy ink. The TikTok mark keeps its own
      cyan and red (brand colours, the one place hex values are used). */

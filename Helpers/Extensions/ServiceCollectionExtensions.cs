@@ -61,6 +61,7 @@ public static class ServiceCollectionExtensions
         services.Configure<UploadOptions>(o => o.MaxBytes = uploads.MaxBytes);
         services.Configure<IdPhotoOptions>(configuration.GetSection("IdPhotos"));
         services.Configure<FeedbackOptions>(configuration.GetSection("Feedback"));
+        services.Configure<MaintenanceOptions>(configuration.GetSection("Maintenance"));
         services.Configure<AuthOptions>(o =>
         {
             o.SessionLifetimeMinutes = auth.SessionLifetimeMinutes;
@@ -151,6 +152,7 @@ public static class ServiceCollectionExtensions
         services.AddScoped<GuestFeedbackService>();
         services.AddScoped<ReceiptService>();
         services.AddScoped<SuggestionService>();
+        services.AddScoped<DataWipeService>();
         services.AddHostedService<IdPhotoRetentionService>();
         services.AddScoped<DatabaseSeeder>();
         services.AddSingleton<IFileStorage, LocalFileStorage>();

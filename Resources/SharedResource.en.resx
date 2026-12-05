@@ -1209,6 +1209,33 @@
   <data name="ui.account.change_submit" xml:space="preserve">
     <value>Change password</value>
   </data>
+  <data name="ui.wipe.title" xml:space="preserve">
+    <value>Clear test data</value>
+  </data>
+  <data name="ui.wipe.body" xml:space="preserve">
+    <value>Deletes every booking and guest, with their check-out inspections, feedback, attachments and ID card photos. This cannot be undone.</value>
+  </data>
+  <data name="ui.wipe.kept" xml:space="preserve">
+    <value>Rooms, zones, room types, staff accounts, Tell us messages and the audit log stay; every room becomes vacant. This button exists only on test installations.</value>
+  </data>
+  <data name="ui.wipe.button" xml:space="preserve">
+    <value>Clear bookings and guests</value>
+  </data>
+  <data name="ui.wipe.dialog_title" xml:space="preserve">
+    <value>Clear all bookings and guests?</value>
+  </data>
+  <data name="ui.wipe.dialog_sub" xml:space="preserve">
+    <value>For test installations only</value>
+  </data>
+  <data name="ui.wipe.confirm_label" xml:space="preserve">
+    <value>Type {0} to confirm</value>
+  </data>
+  <data name="ui.wipe.submit" xml:space="preserve">
+    <value>Clear data</value>
+  </data>
+  <data name="ui.wipe.done" xml:space="preserve">
+    <value>Bookings and guests cleared</value>
+  </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>Staff accounts</value>
   </data>

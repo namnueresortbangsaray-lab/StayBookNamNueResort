@@ -2,6 +2,7 @@
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.AuthOptions> AuthSettings
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.IdPhotoOptions> PhotoSettings
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.FeedbackOptions> FeedbackSettings
+@inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.MaintenanceOptions> MaintenanceSettings
 @{
     var name = string.IsNullOrEmpty(Model.Name) ? T["ui.user.fallback"].Value : Model.Name;
     var initial = System.Globalization.StringInfo.GetNextTextElement(name);
@@ -187,6 +188,18 @@
           <button type="button" class="btn btn-primary" data-action="new-user"><icon name="plus" /><span>@T["ui.users.new"]</span></button>
         </div>
         <div id="user-list"></div>
+        @if (MaintenanceSettings.Value.AllowWipe)
+        {
+          @* Test installations only (Maintenance__AllowWipe); never shown on the live site. *@
+          <section class="card wipe-card mt-6" aria-labelledby="wipe-title">
+            <div class="card-header"><h2 id="wipe-title" class="card-title flex items-center gap-2 text-danger"><icon name="warning" class="h-5 w-5" /><span>@T["ui.wipe.title"]</span></h2></div>
+            <div class="card-body space-y-3">
+              <p class="text-sm text-ink-muted">@T["ui.wipe.body"]</p>
+              <p class="text-sm text-ink-muted">@T["ui.wipe.kept"]</p>
+              <button type="button" class="btn btn-danger" data-action="wipe-bookings"><icon name="trash" /><span>@T["ui.wipe.button"]</span></button>
+            </div>
+          </section>
+        }
       </section>
 
       <section id="page-rooms" data-page-panel hidden aria-labelledby="page-title">
@@ -880,6 +893,32 @@
 </dialog>
 
 <!-- Confirmation -->
+@if (MaintenanceSettings.Value.AllowWipe)
+{
+<dialog id="wipe-dialog" class="modal [--dialog-w:30rem]" aria-labelledby="wipe-dialog-title">
+  <form id="wipe-form" novalidate>
+    <div class="dialog-header">
+      <div>
+        <h2 id="wipe-dialog-title" class="dialog-title">@T["ui.wipe.dialog_title"]</h2>
+        <p class="dialog-sub">@T["ui.wipe.dialog_sub"]</p>
+      </div>
+      <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="@T["ui.close"]"><icon name="close" /></button>
+    </div>
+    <div class="dialog-body space-y-4">
+      <div class="alert tone-danger"><icon name="warning" /><span>@T["ui.wipe.body"]</span></div>
+      <div>
+        <label class="label" for="wipe-confirm">@T["ui.wipe.confirm_label", StayBook.Services.DataWipeService.ConfirmPhrase]<span class="req" aria-hidden="true">*</span></label>
+        <input id="wipe-confirm" class="field" name="confirm" required autocomplete="off" spellcheck="false">
+      </div>
+    </div>
+    <div class="dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close>@T["ui.cancel"]</button>
+      <button class="btn btn-danger" type="submit"><icon name="trash" /><span>@T["ui.wipe.submit"]</span></button>
+    </div>
+  </form>
+</dialog>
+}
+
 <dialog id="confirm-dialog" class="modal [--dialog-w:28rem]" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
   <div class="p-5 sm:p-6">
     <div class="flex items-start gap-3">

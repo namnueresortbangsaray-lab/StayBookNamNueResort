@@ -64,6 +64,7 @@ Checks run in this order: 401 → 419 → 403 → 422/404/409.
 | GET | `/api/v1/suggestions` | any | "บอกเราหน่อย" messages: `id, kind, message, status, user_id, user_name, created_at, updated_at`, newest first; admins get everyone's, others their own |
 | POST | `/api/v1/suggestions` | any | Send a message: `kind` (`idea` or `bug`, `กรุณาเลือกประเภทข้อความ`), `message` (1–2000 characters, `กรุณาพิมพ์ข้อความ`) |
 | PUT | `/api/v1/suggestions/{id}` | manage_users | Set `status`: `new`, `read` or `done` (404 `ไม่พบข้อความ`) |
+| POST | `/api/v1/maintenance/wipe-bookings` | manage_users | Test installations only: 404 unless `Maintenance__AllowWipe=true`. Body `confirm` must be `ล้างข้อมูล` (422 `{confirm: พิมพ์คำว่า ล้างข้อมูล เพื่อยืนยัน}`); deletes every booking and guest with their inspections, feedback, attachments and ID card photos, sets rooms vacant; returns `stays, guests, feedbacks, attachments, id_photos` counts; audited as `delete` on `all_bookings` |
 | GET | `/receipt?stay=` | booking | Receipt page (ใบเสร็จรับเงิน, HTML): a form beside a preview of the half-A4 receipt, filled from the booking when `stay` is a known id (payment for, dates, amount; "ได้รับเงินจาก" is left for staff to write; otherwise blank); printed in the browser, nothing stored, `Cache-Control: no-store` |
 
 ID card photos are deleted automatically `IdPhotos__RetentionDays` (90) days after check-out, and with their booking or room.

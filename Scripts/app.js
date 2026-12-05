@@ -1783,6 +1783,12 @@ if ($('#app')) {
     if (a === 'new-user') openUser();
     if (a === 'edit-user') openUser(id);
     if (a === 'reset-password') openPasswordDialog('reset-password', id);
+    if (a === 'wipe-bookings') {
+      const f = $('#wipe-form');
+      f.reset();
+      clearErrors(f);
+      $('#wipe-dialog').showModal();
+    }
     if (a === 'change-password') {
       b.closest('dialog')?.close();
       openPasswordDialog('account-password');
@@ -1980,6 +1986,12 @@ if ($('#app')) {
     e.preventDefault();
     const d = formObject(e.currentTarget);
     await mutate(`/api/v1/users/${d.id}/password`, 'POST', { password: d.password, confirm_password: d.confirm_password }, e.currentTarget);
+  });
+
+  // Test installations only (Maintenance__AllowWipe): the form exists only when the switch is on.
+  $('#wipe-form')?.addEventListener('submit', async e => {
+    e.preventDefault();
+    await mutate('/api/v1/maintenance/wipe-bookings', 'POST', formObject(e.currentTarget), e.currentTarget, { saved: t('ui.wipe.done') });
   });
 
   $('#account-password-form').addEventListener('submit', async e => {

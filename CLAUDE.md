@@ -153,6 +153,10 @@ Feedback again (2026-12-03, D-36): "อยากกลับมาพักอ�
 real Facebook/TikTok marks (TikTok button in `ink`). Theme lock fix: `data-theme-lock` is "true"/"false" (Razor rendered
 a null value as an empty attribute, which locked every page).
 
+Test-data wipe (2026-12-05, D-37): with `Maintenance__AllowWipe=true` admins see "ล้างข้อมูล Booking และลูกค้า" on the
+staff accounts page (`DataWipeService`, type `ล้างข้อมูล`): bookings, guests and their children go; rooms, users,
+suggestions and audit stay. Off by default and on the live site; the owner wants it removed before real use.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 
