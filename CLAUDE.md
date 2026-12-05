@@ -157,6 +157,9 @@ Test-data wipe (2026-12-05, D-37): with `Maintenance__AllowWipe=true` admins see
 staff accounts page (`DataWipeService`, type `ล้างข้อมูล`): bookings, guests and their children go; rooms, users,
 suggestions and audit stay. Off by default and on the live site; the owner wants it removed before real use.
 
+Today page (2026-12-05): "ต้องแก้สถานะ" card for overdue check-outs and missed check-ins, prep counts and flags on arrivals,
+balance due on departures, "ห้องว่างคืนนี้" with prices and a Book button; client-side from the snapshot, no API change.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

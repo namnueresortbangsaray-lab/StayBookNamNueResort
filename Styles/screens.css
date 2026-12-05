@@ -149,6 +149,11 @@
   .guest-hero-lang { @apply inline-flex min-h-11 items-center gap-1.5 rounded-full border border-primary-on/40 px-3 text-sm font-medium hover:bg-primary-on/10; }
   .guest-hero-icon { @apply flex h-11 w-11 flex-none items-center justify-center rounded-full bg-surface text-primary; }
   .guest-hero-stay { @apply mt-3 inline-flex items-center gap-2 rounded-full border border-primary-on/50 px-3 py-1 text-sm; }
+  /* Today: summary line under a card header (what to prepare, balance due), free rooms tonight, status to fix. */
+  .today-prep { @apply flex flex-wrap items-center gap-1.5 border-b border-line bg-sunken/60 px-4 py-2.5 sm:px-5; }
+  .tonight-grid { @apply grid gap-3 sm:grid-cols-2 2xl:grid-cols-3; }
+  .tonight-room { @apply flex min-w-0 items-center gap-3 rounded border border-line px-3 py-2.5; }
+  .attention-card { @apply border-danger/40; }
   /* Test-data wipe (staff accounts page, only with Maintenance__AllowWipe). */
   .wipe-card { @apply border-danger/40; }
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }

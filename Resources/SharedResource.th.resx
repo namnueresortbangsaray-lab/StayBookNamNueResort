@@ -1236,6 +1236,66 @@
   <data name="ui.wipe.done" xml:space="preserve">
     <value>ล้างข้อมูล Booking และลูกค้าแล้ว</value>
   </data>
+  <data name="ui.today.fix_title" xml:space="preserve">
+    <value>ต้องแก้สถานะ</value>
+  </data>
+  <data name="ui.today.fix_sub" xml:space="preserve">
+    <value>Booking เหล่านี้เลยวันแล้วแต่สถานะยังไม่เปลี่ยน ผังห้องจะแสดงผิดจนกว่าจะแก้</value>
+  </data>
+  <data name="ui.today.overdue" xml:space="preserve">
+    <value>เลยวันเช็กเอาต์ {date} แต่ยังไม่ได้เช็กเอาต์</value>
+  </data>
+  <data name="ui.today.missed" xml:space="preserve">
+    <value>เลยวันเข้าพัก {date} แต่ยังไม่ได้เช็กอิน</value>
+  </data>
+  <data name="ui.today.balance" xml:space="preserve">
+    <value>คงเหลือ {amount}</value>
+  </data>
+  <data name="ui.today.balance_none" xml:space="preserve">
+    <value>ไม่มียอดคงเหลือ</value>
+  </data>
+  <data name="ui.today.balance_total_label" xml:space="preserve">
+    <value>ยอดคงเหลือรวม</value>
+  </data>
+  <data name="ui.today.prep_title" xml:space="preserve">
+    <value>ต้องเตรียม</value>
+  </data>
+  <data name="ui.today.prep_id" xml:space="preserve">
+    <value>ยังไม่ตรวจบัตร {n}</value>
+  </data>
+  <data name="ui.today.prep_regular" xml:space="preserve">
+    <value>ลูกค้าประจำ {n}</value>
+  </data>
+  <data name="ui.today.prep_beds" xml:space="preserve">
+    <value>เตียงเสริม {n}</value>
+  </data>
+  <data name="ui.today.prep_pets" xml:space="preserve">
+    <value>สัตว์เลี้ยง {n}</value>
+  </data>
+  <data name="ui.today.tonight_title" xml:space="preserve">
+    <value>ห้องว่างคืนนี้</value>
+  </data>
+  <data name="ui.today.tonight_sub" xml:space="preserve">
+    <value>รวมห้องที่ลูกค้าเช็กเอาต์วันนี้ กดจองเพื่อรับ Walk-in ได้ทันที</value>
+  </data>
+  <data name="ui.today.tonight_count" xml:space="preserve">
+    <value>ว่าง {n} ห้อง</value>
+  </data>
+  <data name="ui.today.tonight_none" xml:space="preserve">
+    <value>คืนนี้ห้องเต็มทุกห้อง</value>
+  </data>
+  <data name="ui.today.per_night" xml:space="preserve">
+    <value>{price} / คืน</value>
+  </data>
+  <data name="ui.today.max_guests" xml:space="preserve">
+    <value>สูงสุด {n} คน</value>
+  </data>
+  <data name="ui.today.pet_ok" xml:space="preserve">
+    <value>รับสัตว์เลี้ยง</value>
+  </data>
+  <data name="ui.today.book" xml:space="preserve">
+    <value>จอง</value>
+  </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>ผู้ใช้งานระบบ</value>
   </data>

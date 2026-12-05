@@ -453,20 +453,42 @@ if ($('#app')) {
     return `<div class="kpi"><p class="kpi-label">${icon(iconName)}<span>${h(label)}</span></p><p class="kpi-value">${value}</p><p class="kpi-sub">${h(sub)}</p></div>`;
   }
 
-  function todayRow(s, action) {
+  /** What is still owed on a booking: net total less a deposit that was received (the app records no other payment). */
+  const balanceDue = s => Math.max(0, Number(s.total_amount_satang) - (s.deposit_paid ? Number(s.deposit_amount_satang) : 0));
+
+  function todayRow(s, action, { prep = false, balance = false, sub = null } = {}) {
+    const guest = prep ? state.data.guests.find(g => g.id === s.guest_id) : null;
     const flags = [
+      prep && s.is_regular ? pill('accent', 'star', t('ui.guest.regular_short')) : '',
       !s.id_verified && Number(s.status) === 0 ? pill('warning', 'idCard', t('ui.flag.id_pending')) : '',
-      !s.deposit_paid && Number(s.deposit_amount_satang) > 0 ? pill('warning', 'wallet', t('ui.flag.deposit_pending', { amount: money(s.deposit_amount_satang) })) : '',
+      !s.deposit_paid && Number(s.deposit_amount_satang) > 0 && Number(s.status) < 2 ? pill('warning', 'wallet', t('ui.flag.deposit_pending', { amount: money(s.deposit_amount_satang) })) : '',
+      prep && s.extra_bed ? pill('info', 'bed', t('ui.alerts.extra_bed')) : '',
+      prep && Number(s.pet_count) > 0 ? pill('accent', 'paw', t('ui.alerts.pets', { n: s.pet_count, type: s.pet_type || '' })) : '',
+      balance ? (balanceDue(s) > 0 ? pill('danger', 'wallet', t('ui.today.balance', { amount: money(balanceDue(s)) })) : pill('success', 'check', t('ui.today.balance_none'))) : '',
     ].join('');
+    const notes = prep ? [
+      [s.note, 'note', 'ui.alerts.stay_note'],
+      [guest?.preferences, 'star', 'ui.alerts.preferences'],
+    ].filter(([text]) => text) : [];
     return `<li class="flex items-center gap-3 px-4 py-3 sm:px-5">
       <span class="room-no">${h(s.room_name)}</span>
       <div class="min-w-0 flex-1">
         <p class="cell-title truncate">${h(s.guest_name)}</p>
-        <p class="cell-sub">${h(s.phone || t('ui.no_phone'))} · ${h(t('ui.guests_count', { n: s.guests }))} · ${h(t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }))}</p>
+        <p class="cell-sub">${h(sub ?? `${s.phone || t('ui.no_phone')} · ${t('ui.guests_count', { n: s.guests })} · ${t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) })}`)}</p>
         ${flags ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${flags}</div>` : ''}
+        ${notes.length ? `<dl class="alert-notes">${notes.map(([text, iconName, key]) => `<div><dt>${icon(iconName)}<span>${h(t(key))}</span></dt><dd>${h(text)}</dd></div>`).join('')}</dl>` : ''}
       </div>
       ${action}
     </li>`;
+  }
+
+  // Rooms nobody sleeps in tonight: no booking covering tonight, and no guest still checked in past their date
+  // (a room whose guest leaves today counts as free).
+  function freeTonight() {
+    const { today, stays, rooms } = state.data;
+    const taken = new Set(stays.filter(s => (Number(s.status) === 1 && s.check_out_date !== today)
+      || (Number(s.status) === 0 && s.check_in_date <= today && s.check_out_date > today)).map(s => s.room_id));
+    return rooms.filter(r => !taken.has(r.id));
   }
 
   const listOrEmpty = (items, emptyText) => items.length
@@ -483,6 +505,26 @@ if ($('#app')) {
     const hour = new Date().getHours();
     const greeting = t(hour < 12 ? 'ui.today.morning' : hour < 17 ? 'ui.today.afternoon' : 'ui.today.evening');
     const notes = stays.filter(s => s.note && Number(s.status) < 2).sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at))).slice(0, 5);
+    // Status left behind: still checked in after the check-out date, or still booked after the arrival date.
+    const overdue = stays.filter(s => Number(s.status) === 1 && s.check_out_date < today).sort((a, b) => a.check_out_date.localeCompare(b.check_out_date));
+    const missed = stays.filter(s => Number(s.status) === 0 && s.check_in_date < today).sort((a, b) => a.check_in_date.localeCompare(b.check_in_date));
+    const dueTotal = departures.reduce((sum, s) => sum + balanceDue(s), 0);
+    const prepCounts = [
+      ['idCard', 'warning', 'ui.today.prep_id', arrivals.filter(s => !s.id_verified).length],
+      ['star', 'accent', 'ui.today.prep_regular', arrivals.filter(s => s.is_regular).length],
+      ['bed', 'info', 'ui.today.prep_beds', arrivals.filter(s => s.extra_bed).length],
+      ['paw', 'accent', 'ui.today.prep_pets', arrivals.filter(s => Number(s.pet_count) > 0).length],
+    ].filter(([, , , n]) => n);
+    const tonight = freeTonight();
+    const summaryButton = s => button({ label: t('ui.summary.view'), size: 'sm', iconName: 'info', attributes: { 'data-action': 'stay-summary', 'data-id': s.id } });
+    const fixCard = overdue.length || missed.length ? `
+      <section class="card attention-card mt-6" aria-labelledby="today-fix">
+        <div class="card-header items-start"><div><h3 id="today-fix" class="card-title flex items-center gap-2 text-danger">${icon('warning', 'h-5 w-5')}<span>${h(t('ui.today.fix_title'))}</span></h3><p class="text-sm text-ink-muted">${h(t('ui.today.fix_sub'))}</p></div>${pill('danger', 'warning', t('ui.items_count', { n: overdue.length + missed.length }))}</div>
+        <ul class="divide-y divide-line">
+          ${overdue.map(s => todayRow(s, canCheckout ? button({ label: t('ui.action.inspect'), variant: 'primary', size: 'sm', iconName: 'depart', attributes: { 'data-action': 'checkout', 'data-id': s.id } }) : summaryButton(s), { sub: t('ui.today.overdue', { date: thaiDate(s.check_out_date) }) })).join('')}
+          ${missed.map(s => todayRow(s, summaryButton(s), { sub: t('ui.today.missed', { date: thaiDate(s.check_in_date) }) })).join('')}
+        </ul>
+      </section>` : '';
 
     $('#today-desk').innerHTML = `
       <div class="section-head">
@@ -491,7 +533,8 @@ if ($('#app')) {
           <h2 class="page-heading">${h(greeting)}</h2>
         </div>
       </div>
-      <div class="kpi-strip kpi-strip-5">
+      ${fixCard}
+      <div class="kpi-strip kpi-strip-5 ${fixCard ? 'mt-6' : ''}">
         ${kpi(t('ui.today.arrivals'), number(arrivals.length), t('ui.today.arrivals_sub', { n: arrivals.filter(s => !s.id_verified).length }), 'arrive')}
         ${kpi(t('ui.today.departures'), number(departures.length), t('ui.today.departures_sub'), 'depart')}
         ${kpi(t('ui.today.in_house'), number(inHouse.length), t('ui.guests_count', { n: inHouse.reduce((sum, s) => sum + Number(s.guests), 0) }), 'bed')}
@@ -501,13 +544,26 @@ if ($('#app')) {
       <div class="mt-6 grid gap-6 md:grid-cols-2">
         <section class="card" aria-labelledby="today-arrivals">
           <div class="card-header"><h3 id="today-arrivals" class="card-title">${h(t('ui.today.arrivals_title'))}</h3>${pill('info', 'arrive', t('ui.items_count', { n: arrivals.length }))}</div>
-          ${listOrEmpty(arrivals.map(s => todayRow(s, canBook ? button({ label: t('ui.action.check_in'), variant: 'primary', size: 'sm', iconName: 'arrive', attributes: { 'data-action': 'check-in', 'data-id': s.id } }) : '')), t('ui.today.no_arrivals'))}
+          ${prepCounts.length ? `<div class="today-prep"><span class="text-xs font-medium text-ink-muted">${h(t('ui.today.prep_title'))}</span>${prepCounts.map(([iconName, tone, key, n]) => pill(tone, iconName, t(key, { n }))).join('')}</div>` : ''}
+          ${listOrEmpty(arrivals.map(s => todayRow(s, canBook ? button({ label: t('ui.action.check_in'), variant: 'primary', size: 'sm', iconName: 'arrive', attributes: { 'data-action': 'check-in', 'data-id': s.id } }) : '', { prep: true })), t('ui.today.no_arrivals'))}
         </section>
         <section class="card" aria-labelledby="today-departures">
           <div class="card-header"><h3 id="today-departures" class="card-title">${h(t('ui.today.departures_title'))}</h3>${pill('warning', 'depart', t('ui.items_count', { n: departures.length }))}</div>
-          ${listOrEmpty(departures.map(s => todayRow(s, canCheckout ? button({ label: t('ui.action.inspect'), variant: 'primary', size: 'sm', iconName: 'depart', attributes: { 'data-action': 'checkout', 'data-id': s.id } }) : '')), t('ui.today.no_departures'))}
+          ${departures.length ? `<div class="today-prep"><span class="text-xs font-medium text-ink-muted">${h(t('ui.today.balance_total_label'))}</span><span class="text-sm font-semibold tabular-nums ${dueTotal ? 'text-danger' : 'text-ink'}">${money(dueTotal)}</span></div>` : ''}
+          ${listOrEmpty(departures.map(s => todayRow(s, canCheckout ? button({ label: t('ui.action.inspect'), variant: 'primary', size: 'sm', iconName: 'depart', attributes: { 'data-action': 'checkout', 'data-id': s.id } }) : '', { balance: true })), t('ui.today.no_departures'))}
         </section>
       </div>
+      <section class="card mt-6" aria-labelledby="today-tonight">
+        <div class="card-header items-start"><div><h3 id="today-tonight" class="card-title">${h(t('ui.today.tonight_title'))}</h3><p class="text-sm text-ink-muted">${h(t('ui.today.tonight_sub'))}</p></div>${pill(tonight.length ? 'success' : 'neutral', 'vacant', t('ui.today.tonight_count', { n: tonight.length }))}</div>
+        <div class="card-body">${tonight.length ? `<ul class="tonight-grid">${tonight.map(r => `<li class="tonight-room">
+            <span class="room-no">${h(r.name)}</span>
+            <div class="min-w-0 flex-1">
+              <p class="cell-title truncate">${h(r.type)} · ${h(r.zone)}</p>
+              <p class="cell-sub">${h(t('ui.today.per_night', { price: money(r.price_satang) }))} · ${h(t('ui.today.max_guests', { n: r.max_guests }))}${r.is_pet_friendly ? ` · ${h(t('ui.today.pet_ok'))}` : ''}</p>
+            </div>
+            ${canBook ? `<button type="button" class="btn btn-secondary btn-sm" data-action="new-booking" data-id="${h(r.id)}">${icon('plus')}<span>${h(t('ui.today.book'))}</span><span class="sr-only"> ${h(t('ui.room_label', { name: r.name }))}</span></button>` : ''}
+          </li>`).join('')}</ul>` : `<p class="py-4 text-center text-sm text-ink-muted">${h(t('ui.today.tonight_none'))}</p>`}</div>
+      </section>
       <section class="card mt-6" aria-labelledby="today-rooms">
         <div class="card-header"><h3 id="today-rooms" class="card-title">${h(t('ui.today.rooms_title'))}</h3><button type="button" class="link text-sm" data-page="room-map">${h(t('ui.today.open_room_map'))}</button></div>
         <div class="card-body">

@@ -1236,6 +1236,66 @@
   <data name="ui.wipe.done" xml:space="preserve">
     <value>Bookings and guests cleared</value>
   </data>
+  <data name="ui.today.fix_title" xml:space="preserve">
+    <value>Needs a status update</value>
+  </data>
+  <data name="ui.today.fix_sub" xml:space="preserve">
+    <value>These bookings are past their dates but their status did not change; the room board is wrong until they are fixed.</value>
+  </data>
+  <data name="ui.today.overdue" xml:space="preserve">
+    <value>Past check-out on {date} but still checked in</value>
+  </data>
+  <data name="ui.today.missed" xml:space="preserve">
+    <value>Past arrival on {date} but not checked in</value>
+  </data>
+  <data name="ui.today.balance" xml:space="preserve">
+    <value>Balance {amount}</value>
+  </data>
+  <data name="ui.today.balance_none" xml:space="preserve">
+    <value>Nothing left to pay</value>
+  </data>
+  <data name="ui.today.balance_total_label" xml:space="preserve">
+    <value>Balance due in total</value>
+  </data>
+  <data name="ui.today.prep_title" xml:space="preserve">
+    <value>To prepare</value>
+  </data>
+  <data name="ui.today.prep_id" xml:space="preserve">
+    <value>ID not checked {n}</value>
+  </data>
+  <data name="ui.today.prep_regular" xml:space="preserve">
+    <value>Regular guests {n}</value>
+  </data>
+  <data name="ui.today.prep_beds" xml:space="preserve">
+    <value>Extra beds {n}</value>
+  </data>
+  <data name="ui.today.prep_pets" xml:space="preserve">
+    <value>With pets {n}</value>
+  </data>
+  <data name="ui.today.tonight_title" xml:space="preserve">
+    <value>Free tonight</value>
+  </data>
+  <data name="ui.today.tonight_sub" xml:space="preserve">
+    <value>Includes rooms whose guests check out today; book one for a walk-in straight away.</value>
+  </data>
+  <data name="ui.today.tonight_count" xml:space="preserve">
+    <value>{n} free</value>
+  </data>
+  <data name="ui.today.tonight_none" xml:space="preserve">
+    <value>Every room is taken tonight</value>
+  </data>
+  <data name="ui.today.per_night" xml:space="preserve">
+    <value>{price} / night</value>
+  </data>
+  <data name="ui.today.max_guests" xml:space="preserve">
+    <value>up to {n} guests</value>
+  </data>
+  <data name="ui.today.pet_ok" xml:space="preserve">
+    <value>pets welcome</value>
+  </data>
+  <data name="ui.today.book" xml:space="preserve">
+    <value>Book</value>
+  </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>Staff accounts</value>
   </data>
