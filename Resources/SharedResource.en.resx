@@ -1297,7 +1297,7 @@
     <value>Book</value>
   </data>
   <data name="ui.short.mode" xml:space="preserve">
-    <value>Booking type</value>
+    <value>Stay type</value>
   </data>
   <data name="ui.short.overnight" xml:space="preserve">
     <value>Overnight</value>
@@ -1361,6 +1361,57 @@
   </data>
   <data name="ui.room_state.short" xml:space="preserve">
     <value>Short stay</value>
+  </data>
+  <data name="ui.short.overnight_sub" xml:space="preserve">
+    <value>Leaves on a later day</value>
+  </data>
+  <data name="ui.short.short_sub" xml:space="preserve">
+    <value>Same day, {0} baht / {1} h</value>
+  </data>
+  <data name="ui.short.now" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="ui.short.extend_quick" xml:space="preserve">
+    <value>Quick extension</value>
+  </data>
+  <data name="ui.short.hours_short" xml:space="preserve">
+    <value>{n} h</value>
+  </data>
+  <data name="ui.short.extend_preview" xml:space="preserve">
+    <value>Leaves at {end} · new net total {total}</value>
+  </data>
+  <data name="ui.short.today_title" xml:space="preserve">
+    <value>Short stays today</value>
+  </data>
+  <data name="ui.short.today_sub" xml:space="preserve">
+    <value>{n} in a room · revenue today {amount}</value>
+  </data>
+  <data name="ui.short.today_none" xml:space="preserve">
+    <value>No short stays today yet</value>
+  </data>
+  <data name="ui.short.new" xml:space="preserve">
+    <value>Short stay</value>
+  </data>
+  <data name="ui.short.over" xml:space="preserve">
+    <value>{n} min over</value>
+  </data>
+  <data name="ui.short.left" xml:space="preserve">
+    <value>{n} min left</value>
+  </data>
+  <data name="ui.short.until" xml:space="preserve">
+    <value>Until {time}</value>
+  </data>
+  <data name="ui.short.arrives" xml:space="preserve">
+    <value>Arrives {time}</value>
+  </data>
+  <data name="ui.reports.short_count" xml:space="preserve">
+    <value>Short stays</value>
+  </data>
+  <data name="ui.reports.short_revenue" xml:space="preserve">
+    <value>Short-stay revenue</value>
+  </data>
+  <data name="ui.reports.short_extensions" xml:space="preserve">
+    <value>Extension charges</value>
   </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>Staff accounts</value>

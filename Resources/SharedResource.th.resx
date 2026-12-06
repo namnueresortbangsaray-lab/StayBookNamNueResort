@@ -1297,7 +1297,7 @@
     <value>จอง</value>
   </data>
   <data name="ui.short.mode" xml:space="preserve">
-    <value>โหมดการจอง</value>
+    <value>ประเภทการเข้าพัก</value>
   </data>
   <data name="ui.short.overnight" xml:space="preserve">
     <value>ค้างคืน</value>
@@ -1361,6 +1361,57 @@
   </data>
   <data name="ui.room_state.short" xml:space="preserve">
     <value>พักชั่วคราว</value>
+  </data>
+  <data name="ui.short.overnight_sub" xml:space="preserve">
+    <value>เข้าวันหนึ่ง ออกอีกวัน</value>
+  </data>
+  <data name="ui.short.short_sub" xml:space="preserve">
+    <value>เข้า-ออกวันเดียว {0} บาท / {1} ชม.</value>
+  </data>
+  <data name="ui.short.now" xml:space="preserve">
+    <value>ตอนนี้</value>
+  </data>
+  <data name="ui.short.extend_quick" xml:space="preserve">
+    <value>ต่อเวลาด่วน</value>
+  </data>
+  <data name="ui.short.hours_short" xml:space="preserve">
+    <value>{n} ชม.</value>
+  </data>
+  <data name="ui.short.extend_preview" xml:space="preserve">
+    <value>ออกเวลา {end} · ยอดสุทธิใหม่ {total}</value>
+  </data>
+  <data name="ui.short.today_title" xml:space="preserve">
+    <value>พักชั่วคราววันนี้</value>
+  </data>
+  <data name="ui.short.today_sub" xml:space="preserve">
+    <value>อยู่ในห้อง {n} ห้อง · รายได้วันนี้ {amount}</value>
+  </data>
+  <data name="ui.short.today_none" xml:space="preserve">
+    <value>วันนี้ยังไม่มีลูกค้าพักชั่วคราว</value>
+  </data>
+  <data name="ui.short.new" xml:space="preserve">
+    <value>พักชั่วคราว</value>
+  </data>
+  <data name="ui.short.over" xml:space="preserve">
+    <value>เกินเวลา {n} นาที</value>
+  </data>
+  <data name="ui.short.left" xml:space="preserve">
+    <value>เหลือ {n} นาที</value>
+  </data>
+  <data name="ui.short.until" xml:space="preserve">
+    <value>ถึง {time}</value>
+  </data>
+  <data name="ui.short.arrives" xml:space="preserve">
+    <value>เข้า {time}</value>
+  </data>
+  <data name="ui.reports.short_count" xml:space="preserve">
+    <value>พักชั่วคราว (ครั้ง)</value>
+  </data>
+  <data name="ui.reports.short_revenue" xml:space="preserve">
+    <value>รายได้พักชั่วคราว</value>
+  </data>
+  <data name="ui.reports.short_extensions" xml:space="preserve">
+    <value>ค่าต่อเวลา</value>
   </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>ผู้ใช้งานระบบ</value>

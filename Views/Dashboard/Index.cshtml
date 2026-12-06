@@ -300,9 +300,15 @@
     <div class="dialog-body">
       <div class="booking-mode">
         <p class="label" id="booking-mode-label">@T["ui.short.mode"]</p>
-        <div class="segmented" role="group" aria-labelledby="booking-mode-label">
-          <button type="button" class="segmented-item" data-action="booking-mode" data-booking-mode="overnight" aria-pressed="true"><icon name="bed" /><span>@T["ui.short.overnight"]</span></button>
-          <button type="button" class="segmented-item" data-action="booking-mode" data-booking-mode="short" aria-pressed="false"><icon name="clock" /><span>@T["ui.short.short"]</span></button>
+        <div class="mode-choice" role="group" aria-labelledby="booking-mode-label">
+          <button type="button" class="mode-option" data-action="booking-mode" data-booking-mode="overnight" aria-pressed="true">
+            <span class="mode-option-icon"><icon name="bed" /></span>
+            <span class="min-w-0"><span class="mode-option-title">@T["ui.short.overnight"]</span><span class="mode-option-sub">@T["ui.short.overnight_sub"]</span></span>
+          </button>
+          <button type="button" class="mode-option" data-action="booking-mode" data-booking-mode="short" aria-pressed="false">
+            <span class="mode-option-icon"><icon name="clock" /></span>
+            <span class="min-w-0"><span class="mode-option-title">@T["ui.short.short"]</span><span class="mode-option-sub">@T["ui.short.short_sub", ShortStaySettings.Value.PriceBaht.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture), ShortStaySettings.Value.Hours]</span></span>
+          </button>
         </div>
       </div>
       <section class="form-section">
@@ -346,7 +352,10 @@
           <div class="form-grid sm:col-span-2" data-short-only hidden>
             <div>
               <label class="label" for="booking-start-time">@T["ui.short.start_time"]<span class="req" aria-hidden="true">*</span></label>
-              <input id="booking-start-time" class="field" type="time" name="start_time" aria-describedby="booking-start-time-hint">
+              <div class="flex gap-2">
+                <input id="booking-start-time" class="field min-w-0 flex-1" type="time" name="start_time" aria-describedby="booking-start-time-hint">
+                <button type="button" class="btn btn-secondary flex-none" data-action="start-now">@T["ui.short.now"]</button>
+              </div>
               <p id="booking-start-time-hint" class="hint">@T["ui.short.start_time_hint", ShortStaySettings.Value.Hours]</p>
             </div>
             <div>

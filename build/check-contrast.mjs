@@ -24,6 +24,7 @@ const pairs = [
   ...['ink', 'ink-muted', 'ink-subtle', 'primary', 'danger'].flatMap(fg => backgrounds.map(bg => [fg, bg, 4.5])),
   ['ink', 'primary-subtle', 4.5],
   ['primary', 'primary-subtle', 4.5],
+  ['ink-muted', 'primary-subtle', 4.5],
   ['on-primary', 'primary', 4.5],
   ['on-primary', 'primary-hover', 4.5],
   ['accent-ink', 'accent-subtle', 4.5],

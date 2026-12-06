@@ -163,7 +163,9 @@ balance due on departures, "ห้องว่างคืนนี้" with pri
 Short stays (2026-12-06, D-38): booking form switch "ค้างคืน / พักชั่วคราว"; a short stay is one day from a start time
 for `ShortStay__Hours` (2) at `ShortStay__PriceBaht` (200, editable), "ต่อเวลา" adds hours and a typed extra charge
 (`POST /api/v1/stays/{id}/extend-time`); migration `AddShortStays` (both providers); clashes by time with other short
-stays and with overnight stays covering the whole day; 162 tests green.
+stays and with overnight stays covering the whole day; 162 tests green. Then: switch renamed "ประเภทการเข้าพัก" with two large
+choices, "ตอนนี้" time button, quick +1/+2/+3 hours with a preview, "พักชั่วคราววันนี้" card on Today (short stays leave the
+arrivals/departures lists), short-stay figures in Reports.
 
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
