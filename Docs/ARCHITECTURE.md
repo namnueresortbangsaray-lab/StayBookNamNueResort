@@ -41,7 +41,7 @@ endpoint, so they never trigger a login redirect.
 | Service | Responsibility |
 |---|---|
 | `ResortQueries` | Read models with v1 shape and ordering (rooms, joined stays, guest summaries, attachments) |
-| `StayService` | Create/edit with validation, capacity, pet and overlap rules, guest lookup by phone, pricing; check-in; checkout with inspection; delete |
+| `StayService` | Create/edit with validation, capacity, pet and overlap rules, guest lookup by phone, pricing; short stays (one day, by time, extended by the hour: `ExtendShortStayAsync`, `ShortStay__*`); check-in; checkout with inspection; delete |
 | `RoomService`, `GuestService` | Room CRUD with cascade delete; guest profile update |
 | `UserService` | Staff accounts: create/edit/deactivate (never delete), admin password reset (lifts lockout), own password change; self-lockout and last-admin guards; new security stamp on sign-in-relevant changes |
 | `RoomCategoryService` | Zone and room-type lists (`room_zones`, `room_types`): rename cascades to rooms, delete only when unused, room defaults per type; `RoomCategorySync` (Data) fills the lists from rooms after migrate, seed and `import:php` |

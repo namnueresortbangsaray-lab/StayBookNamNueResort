@@ -39,4 +39,17 @@ public class StayDto
 
     /// <summary>Added after v1 (D-27), so it comes last; see <c>BookingChannels</c>.</summary>
     public string? BookingChannel { get; init; }
+
+    /// <summary>Short stays (added after v1, after <see cref="BookingChannel"/>): <c>overnight</c> or <c>short</c>.</summary>
+    public string StayMode { get; init; } = Entities.StayModes.Overnight;
+
+    public string? StartTime { get; init; }
+
+    public int? DurationHours { get; init; }
+
+    public int ExtensionHours { get; init; }
+
+    public long? ShortPriceSatang { get; init; }
+
+    public long ExtensionFeeSatang { get; init; }
 }

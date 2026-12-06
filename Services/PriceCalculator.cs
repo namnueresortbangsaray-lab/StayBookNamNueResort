@@ -22,6 +22,17 @@ public static class PriceCalculator
         return new PriceBreakdown(nights, roomTotal, extraGuestTotal, extraBedTotal, petTotal, gross, net, Math.Max(0, net - (depositPaid ? deposit : 0)));
     }
 
+    /// <summary>
+    /// Short stay: the stay price plus extension charges (shown together as the room total), less the discount; no
+    /// nights, extra guests, extra bed, pets or deposit.
+    /// </summary>
+    public static PriceBreakdown CalculateShort(long shortPrice, long extensionFee, long discount)
+    {
+        var gross = shortPrice + extensionFee;
+        var net = Math.Max(0, gross - discount);
+        return new PriceBreakdown(0, gross, 0, 0, 0, gross, net, net);
+    }
+
     /// <summary><c>max(1, |to - from| in days)</c>.</summary>
     public static int Nights(DateOnly from, DateOnly to) => Math.Max(1, Math.Abs(to.DayNumber - from.DayNumber));
 }

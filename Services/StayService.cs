@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using StayBook.Context;
 using StayBook.Helpers.Http;
+using StayBook.Helpers.Options;
 using StayBook.Models.Dtos;
 using StayBook.Models.Entities;
 using StayBook.Services.Errors;
@@ -9,9 +11,10 @@ using StayBook.Services.Validation;
 namespace StayBook.Services;
 
 /// <summary>Booking lifecycle: create/edit, check-in, checkout with inspection, delete.</summary>
-public sealed class StayService(AppDbContext db, ResortQueries queries, AuditService audit, AppClock clock, IdPhotoService idPhotos)
+public sealed class StayService(AppDbContext db, ResortQueries queries, AuditService audit, AppClock clock, IdPhotoService idPhotos, IOptions<ShortStayOptions> shortStay)
 {
     private const string BookingNotFound = "ไม่พบ Booking";
+    private const string ShortClash = "ห้องนี้มีการพักชั่วคราวทับซ้อนในช่วงเวลาที่เลือก";
 
     public async Task<StayWithPriceDto> SaveAsync(RequestInput input, string? id, Actor actor, CancellationToken cancellationToken)
     {
@@ -46,6 +49,11 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
                 throw new ValidationException("room_id", "ไม่สามารถย้ายห้องระหว่างเข้าพักได้ กรุณาเช็กเอาต์ก่อน");
             }
 
+            if (stay.Status == StayStatus.CheckedIn && stay.StayMode != data.StayMode)
+            {
+                throw new ValidationException("stay_mode", "ไม่สามารถเปลี่ยนโหมดการจองระหว่างเข้าพักได้");
+            }
+
             status = stay.Status;
         }
 
@@ -67,13 +75,28 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
             throw new ValidationException("room_id", "ห้องนี้ไม่รองรับสัตว์เลี้ยง");
         }
 
+        // Overnight stays use v1's date rule. A short stay on day D (from = to = D) meets the same query: it clashes with
+        // overnight stays that cover the whole day (check-in before D, check-out after D), and other short stays are
+        // compared by time.
         if (await HasOverlapAsync(room.Id, data.CheckInDate, data.CheckOutDate, stay?.Id, cancellationToken))
         {
             throw new ValidationException("room_id", "ห้องนี้มี Booking ทับซ้อนในช่วงวันที่เลือก");
         }
 
+        var wasShort = stay?.StayMode == StayModes.Short;
+        var durationHours = data.IsShort ? (wasShort ? stay!.DurationHours ?? Settings.Hours : Settings.Hours) : (int?)null;
+        var extensionHours = data.IsShort && wasShort ? stay!.ExtensionHours : 0;
+        var extensionFee = data.IsShort && wasShort ? stay!.ExtensionFeeSatang : 0;
+        var shortPrice = data.IsShort ? data.ShortPriceSatang ?? (wasShort ? stay!.ShortPriceSatang : null) ?? DefaultShortPrice : (long?)null;
+        if (data.IsShort && await HasShortClashAsync(room.Id, data.CheckInDate, data.StartTime!, durationHours!.Value + extensionHours, stay?.Id, cancellationToken))
+        {
+            throw new ValidationException("start_time", ShortClash);
+        }
+
         var guest = await FindOrCreateGuestAsync(data, cancellationToken);
-        var price = PriceCalculator.Calculate(room, data.Guests, data.CheckInDate, data.CheckOutDate, data.ExtraBed, data.PetCount, data.DiscountAmountSatang, data.DepositAmountSatang, data.DepositPaid);
+        var price = data.IsShort
+            ? PriceCalculator.CalculateShort(shortPrice!.Value, extensionFee, data.DiscountAmountSatang)
+            : PriceCalculator.Calculate(room, data.Guests, data.CheckInDate, data.CheckOutDate, data.ExtraBed, data.PetCount, data.DiscountAmountSatang, data.DepositAmountSatang, data.DepositPaid);
 
         if (stay is null)
         {
@@ -103,6 +126,13 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
         {
             stay.BookingChannel = data.BookingChannel.Length == 0 ? null : data.BookingChannel;
         }
+
+        stay.StayMode = data.StayMode;
+        stay.StartTime = data.IsShort ? data.StartTime : null;
+        stay.DurationHours = durationHours;
+        stay.ExtensionHours = extensionHours;
+        stay.ShortPriceSatang = shortPrice;
+        stay.ExtensionFeeSatang = extensionFee;
 
         if (status == StayStatus.CheckedIn)
         {
@@ -141,6 +171,55 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
         return after;
     }
 
+    /// <summary>
+    /// "ต่อเวลา": adds hours to a short stay that is booked or checked in, with the amount charged for them (may be 0).
+    /// The new end must not run into another short stay of the room. Audited as an update.
+    /// </summary>
+    public async Task<StayDto> ExtendShortStayAsync(string id, RequestInput input, Actor actor, CancellationToken cancellationToken)
+    {
+        var (stay, before) = await LoadAsync(id, cancellationToken);
+        if (stay.StayMode != StayModes.Short)
+        {
+            throw new ValidationException("stay_mode", "ต่อเวลาได้เฉพาะการพักชั่วคราว");
+        }
+
+        if (stay.Status == StayStatus.CheckedOut)
+        {
+            throw new ValidationException("status", "Booking ที่เช็กเอาต์แล้วไม่สามารถแก้ไขได้");
+        }
+
+        var errors = new Dictionary<string, string>();
+        var hours = Coerce.ToInt(input.Get("hours", 1L));
+        if (hours is < 1 or > 24)
+        {
+            errors["hours"] = "จำนวนชั่วโมงที่ต่อต้องอยู่ระหว่าง 1–24";
+        }
+
+        if (!RoomRequest.ValidMoney(input.Get("fee", 0L)))
+        {
+            errors["fee"] = "ค่าต่อเวลาต้องเป็นตัวเลขที่ไม่ติดลบ";
+        }
+
+        if (errors.Count > 0)
+        {
+            throw new ValidationException(errors);
+        }
+
+        var totalHours = (stay.DurationHours ?? Settings.Hours) + stay.ExtensionHours + (int)hours;
+        if (await HasShortClashAsync(stay.RoomId, stay.CheckInDate, stay.StartTime ?? "00:00", totalHours, stay.Id, cancellationToken))
+        {
+            throw new ValidationException("hours", ShortClash);
+        }
+
+        stay.ExtensionHours += (int)hours;
+        stay.ExtensionFeeSatang += RoomRequest.Money(input.Get("fee", 0L));
+        stay.TotalAmountSatang = PriceCalculator.CalculateShort(stay.ShortPriceSatang ?? DefaultShortPrice, stay.ExtensionFeeSatang, stay.DiscountAmountSatang).TotalAmountSatang;
+        await db.SaveChangesAsync(cancellationToken);
+        var after = await queries.StayAsync(stay.Id, cancellationToken) ?? throw new InvalidOperationException("Stay not found after update.");
+        await audit.RecordAsync("update", "stay", stay.Id, before, after, actor, cancellationToken);
+        return after;
+    }
+
     public async Task<StayDto> CheckInAsync(string id, Actor actor, CancellationToken cancellationToken)
     {
         var (stay, before) = await LoadAsync(id, cancellationToken);
@@ -157,6 +236,13 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
         if (await HasOverlapAsync(stay.RoomId, stay.CheckInDate, stay.CheckOutDate, stay.Id, cancellationToken))
         {
             throw new ValidationException("room_id", "ห้องมีรายการเข้าพักอื่นทับซ้อน");
+        }
+
+        // Short stays share a day with other bookings, so nobody checks in while the other guest is still in the room.
+        var isShort = stay.StayMode == StayModes.Short;
+        if (await db.Stays.AnyAsync(s => s.RoomId == stay.RoomId && s.Id != stay.Id && s.Status == StayStatus.CheckedIn && (isShort || s.StayMode == StayModes.Short), cancellationToken))
+        {
+            throw new ValidationException("room_id", "ห้องนี้ยังมีผู้เข้าพักอยู่ กรุณาเช็กเอาต์ก่อน");
         }
 
         var after = await SetStatusAsync(stay, StayStatus.CheckedIn, null, cancellationToken);
@@ -230,6 +316,33 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
                 && s.CheckOutDate > from
                 && (except == null || s.Id != except),
             cancellationToken);
+
+    /// <summary>Whether another booked or checked-in short stay of the room on <paramref name="day"/> overlaps the time window.</summary>
+    private async Task<bool> HasShortClashAsync(Guid roomId, DateOnly day, string startTime, int hours, Guid? except, CancellationToken cancellationToken)
+    {
+        var others = await db.Stays
+            .Where(s => s.RoomId == roomId
+                && s.StayMode == StayModes.Short
+                && s.CheckInDate == day
+                && (s.Status == StayStatus.Booked || s.Status == StayStatus.CheckedIn)
+                && (except == null || s.Id != except))
+            .Select(s => new { s.StartTime, s.DurationHours, s.ExtensionHours })
+            .ToListAsync(cancellationToken);
+        var start = Minutes(startTime);
+        var end = start + (hours * 60);
+        return others.Any(o =>
+        {
+            var otherStart = Minutes(o.StartTime ?? "00:00");
+            var otherEnd = otherStart + (((o.DurationHours ?? Settings.Hours) + o.ExtensionHours) * 60);
+            return start < otherEnd && otherStart < end;
+        });
+    }
+
+    private static int Minutes(string time) => (int.Parse(time[..2], System.Globalization.CultureInfo.InvariantCulture) * 60) + int.Parse(time[3..5], System.Globalization.CultureInfo.InvariantCulture);
+
+    private ShortStayOptions Settings => shortStay.Value;
+
+    private long DefaultShortPrice => (long)Math.Round(Math.Max(0, Settings.PriceBaht) * 100);
 
     private async Task<StayDto> SetStatusAsync(Stay stay, int status, CheckoutInspection? inspection, CancellationToken cancellationToken)
     {
@@ -321,6 +434,12 @@ public sealed class StayService(AppDbContext db, ResortQueries queries, AuditSer
         IsRegular = s.IsRegular,
         FeedbackRating = s.FeedbackRating,
         BookingChannel = s.BookingChannel,
+        StayMode = s.StayMode,
+        StartTime = s.StartTime,
+        DurationHours = s.DurationHours,
+        ExtensionHours = s.ExtensionHours,
+        ShortPriceSatang = s.ShortPriceSatang,
+        ExtensionFeeSatang = s.ExtensionFeeSatang,
         PriceBreakdown = price,
     };
 }

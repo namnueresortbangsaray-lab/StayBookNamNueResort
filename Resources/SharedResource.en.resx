@@ -1296,6 +1296,72 @@
   <data name="ui.today.book" xml:space="preserve">
     <value>Book</value>
   </data>
+  <data name="ui.short.mode" xml:space="preserve">
+    <value>Booking type</value>
+  </data>
+  <data name="ui.short.overnight" xml:space="preserve">
+    <value>Overnight</value>
+  </data>
+  <data name="ui.short.short" xml:space="preserve">
+    <value>Short stay</value>
+  </data>
+  <data name="ui.short.badge" xml:space="preserve">
+    <value>Short</value>
+  </data>
+  <data name="ui.short.window" xml:space="preserve">
+    <value>Short {start}–{end}</value>
+  </data>
+  <data name="ui.short.start_time" xml:space="preserve">
+    <value>Arrival time</value>
+  </data>
+  <data name="ui.short.start_time_hint" xml:space="preserve">
+    <value>In and out on the same day, {0} hours; can be extended later</value>
+  </data>
+  <data name="ui.short.price" xml:space="preserve">
+    <value>Short stay price (baht)</value>
+  </data>
+  <data name="ui.short.price_hint" xml:space="preserve">
+    <value>Starts at the set price; can be changed</value>
+  </data>
+  <data name="ui.short.price_line" xml:space="preserve">
+    <value>Short stay, {hours} h</value>
+  </data>
+  <data name="ui.short.time" xml:space="preserve">
+    <value>Time</value>
+  </data>
+  <data name="ui.short.time_value" xml:space="preserve">
+    <value>{window} ({hours} h)</value>
+  </data>
+  <data name="ui.short.extended" xml:space="preserve">
+    <value>Extended</value>
+  </data>
+  <data name="ui.short.extended_value" xml:space="preserve">
+    <value>Extended {n} h {amount}</value>
+  </data>
+  <data name="ui.short.extend" xml:space="preserve">
+    <value>Extend time</value>
+  </data>
+  <data name="ui.short.extend_intro" xml:space="preserve">
+    <value>Now {window}. Enter the extra hours and the amount charged for them.</value>
+  </data>
+  <data name="ui.short.extend_hours" xml:space="preserve">
+    <value>Extra hours</value>
+  </data>
+  <data name="ui.short.extend_fee" xml:space="preserve">
+    <value>Extra charge (baht)</value>
+  </data>
+  <data name="ui.short.extend_fee_hint" xml:space="preserve">
+    <value>Added to the net total of this booking; 0 for no charge</value>
+  </data>
+  <data name="ui.action.extend-time_title" xml:space="preserve">
+    <value>Extend short stay</value>
+  </data>
+  <data name="ui.action.extend-time_submit" xml:space="preserve">
+    <value>Extend</value>
+  </data>
+  <data name="ui.room_state.short" xml:space="preserve">
+    <value>Short stay</value>
+  </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>Staff accounts</value>
   </data>

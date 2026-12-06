@@ -61,6 +61,7 @@ public static class ServiceCollectionExtensions
         services.Configure<UploadOptions>(o => o.MaxBytes = uploads.MaxBytes);
         services.Configure<IdPhotoOptions>(configuration.GetSection("IdPhotos"));
         services.Configure<FeedbackOptions>(configuration.GetSection("Feedback"));
+        services.Configure<ShortStayOptions>(configuration.GetSection("ShortStay"));
         services.Configure<MaintenanceOptions>(configuration.GetSection("Maintenance"));
         services.Configure<AuthOptions>(o =>
         {

@@ -3,12 +3,13 @@
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.IdPhotoOptions> PhotoSettings
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.FeedbackOptions> FeedbackSettings
 @inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.MaintenanceOptions> MaintenanceSettings
+@inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.ShortStayOptions> ShortStaySettings
 @{
     var name = string.IsNullOrEmpty(Model.Name) ? T["ui.user.fallback"].Value : Model.Name;
     var initial = System.Globalization.StringInfo.GetNextTextElement(name);
     var role = T[$"ui.role.{Model.Role}"];
 }
-<div id="app" data-role="@Model.Role" data-user-id="@Model.Id" data-feedback-days="@FeedbackSettings.Value.LinkDays" class="app-shell">
+<div id="app" data-role="@Model.Role" data-user-id="@Model.Id" data-feedback-days="@FeedbackSettings.Value.LinkDays" data-short-price="@ShortStaySettings.Value.PriceBaht.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-short-hours="@ShortStaySettings.Value.Hours" class="app-shell">
   <div id="splash" class="splash" aria-hidden="true"><div class="progress"></div></div>
 
   <aside id="sidebar" class="sidebar no-print">
@@ -295,7 +296,15 @@
       <button type="button" class="btn btn-ghost btn-icon" data-close aria-label="@T["ui.close"]"><icon name="close" /></button>
     </div>
     <input type="hidden" name="id">
+    <input type="hidden" name="stay_mode" value="overnight">
     <div class="dialog-body">
+      <div class="booking-mode">
+        <p class="label" id="booking-mode-label">@T["ui.short.mode"]</p>
+        <div class="segmented" role="group" aria-labelledby="booking-mode-label">
+          <button type="button" class="segmented-item" data-action="booking-mode" data-booking-mode="overnight" aria-pressed="true"><icon name="bed" /><span>@T["ui.short.overnight"]</span></button>
+          <button type="button" class="segmented-item" data-action="booking-mode" data-booking-mode="short" aria-pressed="false"><icon name="clock" /><span>@T["ui.short.short"]</span></button>
+        </div>
+      </div>
       <section class="form-section">
         <h3 class="form-section-title">@T["ui.booking.section.guest"]</h3>
         <div class="form-grid">
@@ -329,10 +338,22 @@
             <input id="booking-in" class="field" type="date" name="check_in_date" required aria-describedby="booking-in-hint">
             <p id="booking-in-hint" class="hint">@T["ui.booking.check_in_hint"]</p>
           </div>
-          <div>
+          <div data-overnight-only>
             <label class="label" for="booking-out">@T["ui.booking.check_out"]<span class="req" aria-hidden="true">*</span></label>
             <input id="booking-out" class="field" type="date" name="check_out_date" required aria-describedby="booking-out-hint">
             <p id="booking-out-hint" class="hint">@T["ui.booking.check_out_hint"]</p>
+          </div>
+          <div class="form-grid sm:col-span-2" data-short-only hidden>
+            <div>
+              <label class="label" for="booking-start-time">@T["ui.short.start_time"]<span class="req" aria-hidden="true">*</span></label>
+              <input id="booking-start-time" class="field" type="time" name="start_time" aria-describedby="booking-start-time-hint">
+              <p id="booking-start-time-hint" class="hint">@T["ui.short.start_time_hint", ShortStaySettings.Value.Hours]</p>
+            </div>
+            <div>
+              <label class="label" for="booking-short-price">@T["ui.short.price"]<span class="req" aria-hidden="true">*</span></label>
+              <input id="booking-short-price" class="field num" type="number" name="short_price" min="0" step="0.01" inputmode="decimal" aria-describedby="booking-short-price-hint">
+              <p id="booking-short-price-hint" class="hint">@T["ui.short.price_hint"]</p>
+            </div>
           </div>
           <div class="sm:col-span-2">
             <label class="label" for="booking-room">@T["ui.booking.room"]<span class="req" aria-hidden="true">*</span></label>
@@ -342,11 +363,11 @@
             <label class="label" for="booking-guests">@T["ui.booking.guests"]<span class="req" aria-hidden="true">*</span></label>
             <input id="booking-guests" class="field" type="number" name="guests" min="1" value="2" required inputmode="numeric">
           </div>
-          <label class="check-row self-end">
+          <label class="check-row self-end" data-overnight-only>
             <input type="checkbox" name="extra_bed" class="form-checkbox check">
             <span>@T["ui.booking.extra_bed"]</span>
           </label>
-          <div>
+          <div data-overnight-only>
             <label class="label" for="booking-pet-type">@T["ui.booking.pet_type"]</label>
             <select id="booking-pet-type" class="field form-select" name="pet_type">
               <option value="">@T["ui.booking.pet_none"]</option>
@@ -355,7 +376,7 @@
               <option value="อื่น ๆ">@T["ui.booking.pet_other"]</option>
             </select>
           </div>
-          <div>
+          <div data-overnight-only>
             <label class="label" for="booking-pet-count">@T["ui.booking.pet_count"]</label>
             <input id="booking-pet-count" class="field" type="number" name="pet_count" min="0" value="0" inputmode="numeric">
           </div>
@@ -368,7 +389,7 @@
       <section class="form-section">
         <h3 class="form-section-title">@T["ui.booking.section.payment"]</h3>
         <div class="form-grid">
-          <div>
+          <div data-overnight-only>
             <label class="label" for="booking-deposit">@T["ui.booking.deposit"]</label>
             <input id="booking-deposit" class="field num" type="number" name="deposit_amount" min="0" step="0.01" value="0" inputmode="decimal">
           </div>
@@ -376,7 +397,7 @@
             <label class="label" for="booking-discount">@T["ui.booking.discount"]</label>
             <input id="booking-discount" class="field num" type="number" name="discount_amount" min="0" step="0.01" value="0" inputmode="decimal">
           </div>
-          <label class="check-row">
+          <label class="check-row" data-overnight-only>
             <input type="checkbox" name="deposit_paid" class="form-checkbox check">
             <span>@T["ui.booking.deposit_paid"]</span>
           </label>

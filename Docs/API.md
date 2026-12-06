@@ -36,6 +36,7 @@ Checks run in this order: 401 → 419 → 403 → 422/404/409.
 | PUT | `/api/v1/guests/{id}` | edit_guest | Update guest profile |
 | POST | `/api/v1/stays` | booking | Create booking; links or creates the guest by phone; returns `price_breakdown` |
 | PUT / DELETE | `/api/v1/stays/{id}` | booking | Edit/extend or delete booking |
+| POST | `/api/v1/stays/{id}/extend-time` | booking | Short stays only ("ต่อเวลา"): `hours` (1–24, default 1) and `fee` (baht, ≥ 0) are added to the stay and its net total; 422 `{stay_mode: ต่อเวลาได้เฉพาะการพักชั่วคราว}` for an overnight stay, `{hours: ห้องนี้มีการพักชั่วคราวทับซ้อนในช่วงเวลาที่เลือก}` when the new end runs into another short stay; audited as `update` |
 | POST | `/api/v1/stays/{id}/deposit-paid` | booking | Mark the deposit as received ("รับมัดจำแล้ว"); 422 `{deposit_amount: Booking นี้ยังไม่ได้กำหนดเงินมัดจำ}` without a deposit; audited as `update` |
 | POST | `/api/v1/stays/{id}/check-in` | booking | Check in (requires `id_verified`, no overlap) |
 | POST | `/api/v1/stays/{id}/checkout` | checkout | Inspection + check out atomically |
@@ -103,6 +104,22 @@ v1 clients do not erase it. Anything else is 422 `{booking_channel: กรุณ
 (snapshot, search, create/update responses) end with `booking_channel` (null when not recorded), after
 `feedback_rating`; the contract test ignores that one key (deviation D-27). The reports page groups bookings that
 start in the range by channel (count, share, guests, nights, net revenue of checked-in stays) on the client.
+
+## Short stays (added after v1)
+
+A booking is overnight (v1) or a short stay ("พักชั่วคราว", D-38): `stay_mode` = `overnight` (default, also when the
+field is left out) or `short` (else 422 `{stay_mode: กรุณาเลือกโหมดการจองที่ถูกต้อง}`). A short stay is a few hours
+on one day: `check_out_date` is ignored and stored equal to `check_in_date`; `start_time` (`HH:mm`, Bangkok time) is
+required (`กรุณาระบุเวลาเข้าพัก`); `short_price` (baht) defaults to `ShortStay__PriceBaht` (200) and the stay lasts
+`ShortStay__Hours` (2). Extra bed, pets and deposit are not used (stored as none). Net total = short price + extension
+charges − discount. Rules: a short stay on day D clashes with an overnight stay that covers the whole day (check-in
+before D, check-out after D), not with one that arrives or leaves on D; two short stays of a room clash when their times
+overlap (`{start_time: ห้องนี้มีการพักชั่วคราวทับซ้อนในช่วงเวลาที่เลือก}`); nobody checks in to a room while a short-stay
+guest is checked in there, and a short stay does not check in while another guest is
+(`{room_id: ห้องนี้ยังมีผู้เข้าพักอยู่ กรุณาเช็กเอาต์ก่อน}`); the mode cannot change while checked in. Stay rows end with
+`stay_mode, start_time, duration_hours, extension_hours, short_price_satang, extension_fee_satang` after
+`booking_channel` (the contract test ignores them). Short stays count no nights (occupancy, guest nights) but their
+revenue counts as usual. Migration `AddShortStays` (both providers) adds the columns and widens `ck_stays_dates`.
 
 ## Staff accounts (added after v1)
 

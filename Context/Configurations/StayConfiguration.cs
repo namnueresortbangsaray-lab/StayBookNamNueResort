@@ -13,7 +13,9 @@ public sealed class StayConfiguration : IEntityTypeConfiguration<Stay>
             t.HasCheckConstraint("ck_stays_guests", "guests >= 1");
             t.HasCheckConstraint("ck_stays_total_amount_satang", "total_amount_satang >= 0");
             t.HasCheckConstraint("ck_stays_status", "status IN (0,1,2)");
-            t.HasCheckConstraint("ck_stays_dates", "check_out_date > check_in_date");
+            // Short stays begin and end on the same day; overnight stays end after they begin.
+            t.HasCheckConstraint("ck_stays_dates", "check_out_date > check_in_date OR (stay_mode = 'short' AND check_out_date = check_in_date)");
+            t.HasCheckConstraint("ck_stays_stay_mode", "stay_mode IN ('overnight','short')");
         });
         builder.HasKey(s => s.Id);
         builder.HasIndex(s => new { s.CheckInDate, s.CheckOutDate }, "idx_stays_dates");
@@ -30,5 +32,9 @@ public sealed class StayConfiguration : IEntityTypeConfiguration<Stay>
         builder.Property(s => s.PetCount).HasDefaultValue(0);
         builder.Property(s => s.PetFeeSatang).HasDefaultValue(0L);
         builder.Property(s => s.DiscountAmountSatang).HasDefaultValue(0L);
+        builder.Property(s => s.StayMode).HasMaxLength(16).HasDefaultValue(StayModes.Overnight);
+        builder.Property(s => s.StartTime).HasMaxLength(5);
+        builder.Property(s => s.ExtensionHours).HasDefaultValue(0);
+        builder.Property(s => s.ExtensionFeeSatang).HasDefaultValue(0L);
     }
 }

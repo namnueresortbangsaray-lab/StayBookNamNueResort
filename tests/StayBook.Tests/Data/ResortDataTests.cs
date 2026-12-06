@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging.Abstractions;
 using StayBook.Context;
 using StayBook.Data.Seed;
+using StayBook.Helpers.Http;
 using StayBook.Helpers.Identity;
 using StayBook.Helpers.Options;
 using StayBook.Models.Entities;
@@ -60,6 +61,49 @@ public abstract class ResortDataTests(IDatabaseFactory factory)
             TestInputs.Stay(room.Id, ("guest_name", "ลูกค้า ชนกัน"), ("phone", "0877777777"), ("check_in_date", "2030-01-11"), ("check_out_date", "2030-01-13")),
             null, s.Admin, default));
         Assert.Equal("ห้องนี้มี Booking ทับซ้อนในช่วงวันที่เลือก", overlap.Errors["room_id"]);
+    }
+
+    [Fact]
+    public async Task ShortStaysTakeHoursOnOneDayAndCanBeExtended()
+    {
+        await using var s = await TestServices.CreateAsync(factory);
+        var room = (await s.Queries.RoomsAsync())[0];
+        await s.Stays.SaveAsync(TestInputs.Stay(room.Id), null, s.Admin, default);
+        RequestInput Short(string day, string time, string phone, params (string Key, object? Value)[] more) =>
+            TestInputs.Stay(room.Id, [("stay_mode", "short"), ("check_in_date", day), ("check_out_date", ""), ("start_time", time), ("phone", phone), .. more]);
+
+        // The overnight stay covers all of 11 January; on its check-out day the room is free for a short stay.
+        var covered = await Assert.ThrowsAsync<ValidationException>(() => s.Stays.SaveAsync(Short("2030-01-11", "14:00", "0811111111"), null, s.Admin, default));
+        Assert.Equal("ห้องนี้มี Booking ทับซ้อนในช่วงวันที่เลือก", covered.Errors["room_id"]);
+        var first = await s.Stays.SaveAsync(Short("2030-01-12", "14:00", "0811111111", ("pet_count", 2L), ("pet_type", "สุนัข"), ("extra_bed", true)), null, s.Admin, default);
+        Assert.Equal(StayModes.Short, first.StayMode);
+        Assert.Equal(first.CheckInDate, first.CheckOutDate);
+        Assert.Equal(("14:00", 2, 20_000L), (first.StartTime, first.DurationHours ?? 0, first.TotalAmountSatang));
+        Assert.Equal((0, false), (first.PetCount, first.ExtraBed));
+
+        var clash = await Assert.ThrowsAsync<ValidationException>(() => s.Stays.SaveAsync(Short("2030-01-12", "15:00", "0822222222"), null, s.Admin, default));
+        Assert.Equal("ห้องนี้มีการพักชั่วคราวทับซ้อนในช่วงเวลาที่เลือก", clash.Errors["start_time"]);
+        var second = await s.Stays.SaveAsync(Short("2030-01-12", "16:00", "0822222222", ("short_price", "250")), null, s.Admin, default);
+        Assert.Equal(25_000, second.TotalAmountSatang);
+        var missing = await Assert.ThrowsAsync<ValidationException>(() => s.Stays.SaveAsync(Short("2030-01-13", "", "0833333333"), null, s.Admin, default));
+        Assert.Equal("กรุณาระบุเวลาเข้าพัก", missing.Errors["start_time"]);
+
+        // Extending the first stay would run into the second; the second can be extended, with the charge added.
+        var blocked = await Assert.ThrowsAsync<ValidationException>(() => s.Stays.ExtendShortStayAsync(first.Id.ToString(), new RequestInput(new Dictionary<string, object?> { ["hours"] = 1L, ["fee"] = "100" }), s.Admin, default));
+        Assert.Equal("ห้องนี้มีการพักชั่วคราวทับซ้อนในช่วงเวลาที่เลือก", blocked.Errors["hours"]);
+        var extended = await s.Stays.ExtendShortStayAsync(second.Id.ToString(), new RequestInput(new Dictionary<string, object?> { ["hours"] = 1L, ["fee"] = "100.50" }), s.Admin, default);
+        Assert.Equal((1, 10_050L, 35_050L), (extended.ExtensionHours, extended.ExtensionFeeSatang, extended.TotalAmountSatang));
+        var edited = await s.Stays.SaveAsync(Short("2030-01-12", "16:00", "0822222222", ("discount_amount", "50")), second.Id.ToString(), s.Admin, default);
+        Assert.Equal((1, 30_050L), (edited.ExtensionHours, edited.TotalAmountSatang));
+
+        // One guest in the room at a time.
+        await s.Stays.SaveAsync(Short("2030-01-12", "14:00", "0811111111", ("id_verified", true)), first.Id.ToString(), s.Admin, default);
+        await s.Stays.SaveAsync(Short("2030-01-12", "16:00", "0822222222", ("id_verified", true), ("discount_amount", "50")), second.Id.ToString(), s.Admin, default);
+        await s.Stays.CheckInAsync(first.Id.ToString(), s.Admin, default);
+        var busy = await Assert.ThrowsAsync<ValidationException>(() => s.Stays.CheckInAsync(second.Id.ToString(), s.Admin, default));
+        Assert.Equal("ห้องนี้ยังมีผู้เข้าพักอยู่ กรุณาเช็กเอาต์ก่อน", busy.Errors["room_id"]);
+        await s.Stays.CheckoutAsync(first.Id.ToString(), new RequestInput(new Dictionary<string, object?> { ["no_damage"] = true }), s.Admin, default);
+        Assert.Equal(StayStatus.CheckedIn, (await s.Stays.CheckInAsync(second.Id.ToString(), s.Admin, default)).Status);
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 // Advance alerts for booked guests: which bookings check in from today to ALERT_DAYS ahead, and browser pop-ups
 // (Notification API) for them while the dashboard is open. Only stay ids and dates are remembered on the device.
-import { iso, nights } from './core/format.js';
+import { isShortStay, iso, nights, shortEnd } from './core/format.js';
 import { t } from './core/i18n.js';
 
 export const ALERT_DAYS = 3;
@@ -84,7 +84,7 @@ export function notifyArrivals(arrivals, today, onClick) {
     for (const s of fresh) {
       const details = [
         t('ui.room_label', { name: s.room_name }),
-        t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }),
+        isShortStay(s) ? t('ui.short.window', { start: s.start_time, end: shortEnd(s) }) : t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }),
         t('ui.guests_count', { n: s.guests }),
         !s.id_verified ? t('ui.flag.id_pending') : '',
         Number(s.pet_count) > 0 ? t('ui.alerts.pets', { n: s.pet_count, type: s.pet_type || '' }) : '',

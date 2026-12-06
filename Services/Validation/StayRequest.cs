@@ -13,7 +13,10 @@ public static class StayRequest
         var name = Coerce.TrimStr(input["guest_name"]);
         var phone = Coerce.TrimStr(input["phone"]);
         var from = Coerce.ToStr(input["check_in_date"]);
-        var to = Coerce.ToStr(input["check_out_date"]);
+        // Short stays (added after v1): one day, so the check-out date is the check-in date. Without stay_mode: overnight.
+        var mode = input["stay_mode"] is null ? StayModes.Overnight : Coerce.TrimStr(input["stay_mode"]);
+        var isShort = mode == StayModes.Short;
+        var to = isShort ? from : Coerce.ToStr(input["check_out_date"]);
         if (Coerce.MbStrlen(name) < 2)
         {
             errors["guest_name"] = "ชื่อลูกค้าต้องมีอย่างน้อย 2 ตัวอักษร";
@@ -31,7 +34,7 @@ public static class StayRequest
             errors["check_in_date"] = "วันที่เช็กอินไม่ถูกต้อง";
         }
 
-        if (!validTo || (from.Length > 0 && string.CompareOrdinal(to, from) <= 0))
+        if (!isShort && (!validTo || (from.Length > 0 && string.CompareOrdinal(to, from) <= 0)))
         {
             errors["check_out_date"] = "วันที่เช็กเอาต์ต้องอยู่หลังวันเช็กอิน";
         }
@@ -82,27 +85,72 @@ public static class StayRequest
             errors["booking_channel"] = "กรุณาเลือกช่องทางการจองที่ถูกต้อง";
         }
 
+        if (!StayModes.All.Contains(mode))
+        {
+            errors["stay_mode"] = "กรุณาเลือกโหมดการจองที่ถูกต้อง";
+        }
+
+        string? startTime = null;
+        long? shortPrice = null;
+        if (isShort)
+        {
+            startTime = ParseTime(Coerce.TrimStr(input["start_time"]));
+            if (startTime is null)
+            {
+                errors["start_time"] = "กรุณาระบุเวลาเข้าพัก";
+            }
+
+            if (input["short_price"] is not null && Coerce.TrimStr(input["short_price"]).Length > 0)
+            {
+                if (!RoomRequest.ValidMoney(input["short_price"]))
+                {
+                    errors["short_price"] = "ราคาพักชั่วคราวต้องเป็นตัวเลขที่ไม่ติดลบ";
+                }
+                else
+                {
+                    shortPrice = RoomRequest.Money(input["short_price"]);
+                }
+            }
+        }
+
         if (errors.Count > 0)
         {
             throw new ValidationException(errors);
         }
 
+        // A short stay has no extra bed, pets or deposit: it is a few hours, paid for on arrival.
         return new StayInput(
             name,
             phone,
             Coerce.ToStr(input["room_id"]),
             checkIn,
-            checkOut,
+            isShort ? checkIn : checkOut,
             (int)guests,
-            Coerce.ToBool(input.Get("extra_bed", false)),
+            !isShort && Coerce.ToBool(input.Get("extra_bed", false)),
             (int)status,
             Coerce.Clean(input["note"]),
-            RoomRequest.Money(input.Get("deposit_amount", 0L)),
-            Coerce.ToBool(input.Get("deposit_paid", false)),
+            isShort ? 0 : RoomRequest.Money(input.Get("deposit_amount", 0L)),
+            !isShort && Coerce.ToBool(input.Get("deposit_paid", false)),
             idVerified,
-            petCount > 0 ? petType : null,
-            petCount,
+            !isShort && petCount > 0 ? petType : null,
+            isShort ? 0 : petCount,
             RoomRequest.Money(input.Get("discount_amount", 0L)),
-            channel);
+            channel,
+            mode,
+            startTime,
+            shortPrice);
+    }
+
+    /// <summary><c>H:mm</c> or <c>HH:mm</c> (00:00–23:59) as <c>HH:mm</c>; null otherwise.</summary>
+    public static string? ParseTime(string value)
+    {
+        var parts = value.Split(':');
+        return parts.Length is 2 or 3
+            && parts[0].Length is 1 or 2 && parts[1].Length == 2
+            && int.TryParse(parts[0], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var hours)
+            && int.TryParse(parts[1], System.Globalization.NumberStyles.None, System.Globalization.CultureInfo.InvariantCulture, out var minutes)
+            && hours is >= 0 and < 24 && minutes is >= 0 and < 60
+            ? $"{hours:00}:{minutes:00}"
+            : null;
     }
 }

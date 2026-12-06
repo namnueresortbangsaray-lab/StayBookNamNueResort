@@ -49,6 +49,12 @@ public sealed class StaysController(ResortQueries queries, StayService stays, Up
     public async Task<IActionResult> DepositPaid(string id, CancellationToken cancellationToken) =>
         ApiResults.Ok(await stays.MarkDepositPaidAsync(id, HttpContext.Actor(), cancellationToken), Saved);
 
+    [HttpPost("stays/{id}/extend-time")]
+    [RequireAbility(Abilities.Booking)]
+    [EnableRateLimiting(RateLimitPolicies.Writes)]
+    public async Task<IActionResult> ExtendTime(string id, CancellationToken cancellationToken) =>
+        ApiResults.Ok(await stays.ExtendShortStayAsync(id, await InputAsync(), HttpContext.Actor(), cancellationToken), Saved);
+
     [HttpPost("stays/{id}/check-in")]
     [RequireAbility(Abilities.Booking)]
     [EnableRateLimiting(RateLimitPolicies.Writes)]

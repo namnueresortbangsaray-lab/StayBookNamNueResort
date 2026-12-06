@@ -15,8 +15,8 @@ const STORED = /[0-9a-f]{48}\.(webp|png|jpg|pdf)/g;
 const VOLATILE_KEYS = new Set(['today']);
 const COMPARED_HEADERS = ['content-type', 'content-disposition', 'location', 'x-content-type-options', 'x-frame-options', 'referrer-policy', 'permissions-policy'];
 
-// Fields added after v1 at the end of a row (D-27 booking_channel); everything else in the row is still compared.
-const ADDED_KEYS = new Set(['booking_channel']);
+// Fields added after v1 at the end of a row (D-27 booking_channel, D-38 short stays); everything else in the row is still compared.
+const ADDED_KEYS = new Set(['booking_channel', 'stay_mode', 'start_time', 'duration_hours', 'extension_hours', 'short_price_satang', 'extension_fee_satang']);
 
 const mask = value => {
   if (typeof value === 'string') return value.replace(UUID, '<uuid>').replace(TIMESTAMP, '<ts>').replace(STORED, '<stored>');

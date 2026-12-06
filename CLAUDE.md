@@ -160,6 +160,11 @@ suggestions and audit stay. Off by default and on the live site; the owner wants
 Today page (2026-12-05): "ต้องแก้สถานะ" card for overdue check-outs and missed check-ins, prep counts and flags on arrivals,
 balance due on departures, "ห้องว่างคืนนี้" with prices and a Book button; client-side from the snapshot, no API change.
 
+Short stays (2026-12-06, D-38): booking form switch "ค้างคืน / พักชั่วคราว"; a short stay is one day from a start time
+for `ShortStay__Hours` (2) at `ShortStay__PriceBaht` (200, editable), "ต่อเวลา" adds hours and a typed extra charge
+(`POST /api/v1/stays/{id}/extend-time`); migration `AddShortStays` (both providers); clashes by time with other short
+stays and with overnight stays covering the whole day; 162 tests green.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

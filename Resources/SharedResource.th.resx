@@ -1296,6 +1296,72 @@
   <data name="ui.today.book" xml:space="preserve">
     <value>จอง</value>
   </data>
+  <data name="ui.short.mode" xml:space="preserve">
+    <value>โหมดการจอง</value>
+  </data>
+  <data name="ui.short.overnight" xml:space="preserve">
+    <value>ค้างคืน</value>
+  </data>
+  <data name="ui.short.short" xml:space="preserve">
+    <value>พักชั่วคราว</value>
+  </data>
+  <data name="ui.short.badge" xml:space="preserve">
+    <value>ชั่วคราว</value>
+  </data>
+  <data name="ui.short.window" xml:space="preserve">
+    <value>ชั่วคราว {start}–{end}</value>
+  </data>
+  <data name="ui.short.start_time" xml:space="preserve">
+    <value>เวลาเข้าพัก</value>
+  </data>
+  <data name="ui.short.start_time_hint" xml:space="preserve">
+    <value>เข้าและออกภายในวันเดียวกัน อยู่ได้ {0} ชม. ต่อเวลาได้ภายหลัง</value>
+  </data>
+  <data name="ui.short.price" xml:space="preserve">
+    <value>ราคาพักชั่วคราว (บาท)</value>
+  </data>
+  <data name="ui.short.price_hint" xml:space="preserve">
+    <value>ราคาเริ่มต้นตามที่ตั้งไว้ แก้ได้</value>
+  </data>
+  <data name="ui.short.price_line" xml:space="preserve">
+    <value>พักชั่วคราว {hours} ชม.</value>
+  </data>
+  <data name="ui.short.time" xml:space="preserve">
+    <value>เวลา</value>
+  </data>
+  <data name="ui.short.time_value" xml:space="preserve">
+    <value>{window} ({hours} ชม.)</value>
+  </data>
+  <data name="ui.short.extended" xml:space="preserve">
+    <value>ต่อเวลา</value>
+  </data>
+  <data name="ui.short.extended_value" xml:space="preserve">
+    <value>ต่อเวลา {n} ชม. {amount}</value>
+  </data>
+  <data name="ui.short.extend" xml:space="preserve">
+    <value>ต่อเวลา</value>
+  </data>
+  <data name="ui.short.extend_intro" xml:space="preserve">
+    <value>ตอนนี้ {window} ใส่จำนวนชั่วโมงที่ต่อและราคาที่คิดเพิ่ม</value>
+  </data>
+  <data name="ui.short.extend_hours" xml:space="preserve">
+    <value>ต่อเพิ่ม (ชั่วโมง)</value>
+  </data>
+  <data name="ui.short.extend_fee" xml:space="preserve">
+    <value>ราคาที่คิดเพิ่ม (บาท)</value>
+  </data>
+  <data name="ui.short.extend_fee_hint" xml:space="preserve">
+    <value>บวกเข้ายอดสุทธิของ Booking นี้ ใส่ 0 ถ้าไม่คิดเพิ่ม</value>
+  </data>
+  <data name="ui.action.extend-time_title" xml:space="preserve">
+    <value>ต่อเวลาพักชั่วคราว</value>
+  </data>
+  <data name="ui.action.extend-time_submit" xml:space="preserve">
+    <value>ต่อเวลา</value>
+  </data>
+  <data name="ui.room_state.short" xml:space="preserve">
+    <value>พักชั่วคราว</value>
+  </data>
   <data name="ui.users.title" xml:space="preserve">
     <value>ผู้ใช้งานระบบ</value>
   </data>

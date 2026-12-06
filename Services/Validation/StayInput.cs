@@ -16,4 +16,10 @@ public sealed record StayInput(
     string? PetType,
     int PetCount,
     long DiscountAmountSatang,
-    string? BookingChannel = null);
+    string? BookingChannel = null,
+    string StayMode = Models.Entities.StayModes.Overnight,
+    string? StartTime = null,
+    long? ShortPriceSatang = null)
+{
+    public bool IsShort => StayMode == Models.Entities.StayModes.Short;
+}

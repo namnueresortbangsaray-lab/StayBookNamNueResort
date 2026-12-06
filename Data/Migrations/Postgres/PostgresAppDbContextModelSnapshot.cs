@@ -636,6 +636,22 @@ namespace StayBook.Data.Migrations.Postgres
                         .HasDefaultValue(0L)
                         .HasColumnName("discount_amount_satang");
 
+                    b.Property<int?>("DurationHours")
+                        .HasColumnType("integer")
+                        .HasColumnName("duration_hours");
+
+                    b.Property<long>("ExtensionFeeSatang")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasDefaultValue(0L)
+                        .HasColumnName("extension_fee_satang");
+
+                    b.Property<int>("ExtensionHours")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("extension_hours");
+
                     b.Property<bool>("ExtraBed")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("boolean")
@@ -700,11 +716,30 @@ namespace StayBook.Data.Migrations.Postgres
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityAlwaysColumn(b.Property<long>("RowId"));
 
+                    b.Property<long?>("ShortPriceSatang")
+                        .HasColumnType("bigint")
+                        .HasColumnName("short_price_satang");
+
+                    b.Property<string>("StartTime")
+                        .HasMaxLength(5)
+                        .HasColumnType("character varying(5)")
+                        .HasColumnName("start_time")
+                        .UseCollation("C");
+
                     b.Property<int>("Status")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("integer")
                         .HasDefaultValue(0)
                         .HasColumnName("status");
+
+                    b.Property<string>("StayMode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("overnight")
+                        .HasColumnName("stay_mode")
+                        .UseCollation("C");
 
                     b.Property<long>("TotalAmountSatang")
                         .HasColumnType("bigint")
@@ -724,11 +759,13 @@ namespace StayBook.Data.Migrations.Postgres
 
                     b.ToTable("stays", null, t =>
                         {
-                            t.HasCheckConstraint("ck_stays_dates", "check_out_date > check_in_date");
+                            t.HasCheckConstraint("ck_stays_dates", "check_out_date > check_in_date OR (stay_mode = 'short' AND check_out_date = check_in_date)");
 
                             t.HasCheckConstraint("ck_stays_guests", "guests >= 1");
 
                             t.HasCheckConstraint("ck_stays_status", "status IN (0,1,2)");
+
+                            t.HasCheckConstraint("ck_stays_stay_mode", "stay_mode IN ('overnight','short')");
 
                             t.HasCheckConstraint("ck_stays_total_amount_satang", "total_amount_satang >= 0");
                         });

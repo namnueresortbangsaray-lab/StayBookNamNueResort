@@ -1,7 +1,7 @@
 import { api } from './core/api.js';
 import { barChart, chartLegend, chartTable } from './core/charts.js';
 import { $, $$, escapeHtml as h, formObject, toast } from './core/dom.js';
-import { fileSize, iso, longDate, money, monthTitle, nights, number, shortDate, thaiDate } from './core/format.js';
+import { fileSize, isShortStay, iso, longDate, money, monthTitle, nights, number, shortDate, shortEnd, shortHours, stayNights, thaiDate } from './core/format.js';
 import { t } from './core/i18n.js';
 import { icon } from './core/icons.js';
 import { initPreferences } from './core/preferences.js';
@@ -78,6 +78,7 @@ if ($('#app')) {
     vacant: { tone: 'success', icon: 'vacant', label: t('ui.room_state.vacant') },
     arriving: { tone: 'info', icon: 'arrive', label: t('ui.room_state.arriving') },
     occupied: { tone: 'primary', icon: 'bed', label: t('ui.room_state.occupied') },
+    short: { tone: 'violet', icon: 'clock', label: t('ui.room_state.short') },
     departing: { tone: 'warning', icon: 'depart', label: t('ui.room_state.departing') },
   };
 
@@ -89,11 +90,20 @@ if ($('#app')) {
   const balanceOf = s => Math.max(0, Number(s.total_amount_satang || 0) - (s.deposit_paid ? Number(s.deposit_amount_satang || 0) : 0));
   const attachmentsOf = stayIds => (state.data.attachments || []).filter(file => stayIds.includes(file.stay_id));
   const isImage = file => String(file.mime_type).startsWith('image/');
+  // "2 คืน" for an overnight stay, "ชั่วคราว 14:00–16:00" for a short stay.
+  const shortWindow = s => t('ui.short.window', { start: s.start_time || '', end: shortEnd(s) });
+  const stayLength = s => (isShortStay(s) ? shortWindow(s) : t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }));
+  const SHORT_PRICE = Number($('#app')?.dataset.shortPrice || 200);
+  const SHORT_HOURS = Number($('#app')?.dataset.shortHours || 2);
+  const nowTime = () => {
+    const d = new Date();
+    return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  };
 
   function roomStatus(room) {
     const today = state.data.today;
     const stay = state.data.stays.find(s => s.room_id === room.id && Number(s.status) === 1);
-    if (stay) return { key: stay.check_out_date === today ? 'departing' : 'occupied', stay };
+    if (stay) return { key: isShortStay(stay) ? 'short' : stay.check_out_date === today ? 'departing' : 'occupied', stay };
     const arrival = state.data.stays.find(s => s.room_id === room.id && Number(s.status) === 0 && s.check_in_date === today);
     return arrival ? { key: 'arriving', stay: arrival } : { key: 'vacant', stay: null };
   }
@@ -103,7 +113,8 @@ if ($('#app')) {
     const items = [{ action: 'stay-summary', id: stay.id, label: t('ui.summary.view'), icon: 'info' }];
     if (depositDue(stay)) items.push({ action: 'deposit-paid', id: stay.id, label: t('ui.deposit.mark_paid_amount', { amount: money(stay.deposit_amount_satang) }), icon: 'wallet' });
     if (canBook && status === 0) items.push({ action: 'edit-booking', id: stay.id, label: t('ui.booking.edit'), icon: 'edit' });
-    if (canBook && status === 1) items.push({ action: 'extend', id: stay.id, label: t('ui.action.extend'), icon: 'clock' });
+    if (canBook && status === 1 && !isShortStay(stay)) items.push({ action: 'extend', id: stay.id, label: t('ui.action.extend'), icon: 'clock' });
+    if (canBook && status < 2 && isShortStay(stay)) items.push({ action: 'extend-time', id: stay.id, label: t('ui.short.extend'), icon: 'clock' });
     if (canCheckout && status === 2 && stay.feedback_rating == null) items.push({ action: 'feedback-link', id: stay.id, label: t('ui.feedback_link.action'), icon: 'qr' });
     if (canBook) items.push({ action: 'receipt', id: stay.id, label: t('ui.receipt.action'), icon: 'receipt' });
     items.push({ action: 'upload', id: stay.id, label: t('ui.action.upload'), icon: 'upload' });
@@ -216,9 +227,9 @@ if ($('#app')) {
       [guest?.customer_note, 'info', 'ui.alerts.guest_note'],
     ].filter(([text]) => text);
     const sub = [
-      t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }),
+      stayLength(s),
       t('ui.guests_count', { n: s.guests }),
-      t('ui.alerts.check_out', { date: thaiDate(s.check_out_date) }),
+      isShortStay(s) ? '' : t('ui.alerts.check_out', { date: thaiDate(s.check_out_date) }),
       s.booking_channel ? t(`ui.channel.${s.booking_channel}`) : '',
     ].filter(Boolean).join(' · ');
     const actions = [
@@ -334,12 +345,14 @@ if ($('#app')) {
     $('#stay-summary-sub').innerHTML = `${pill(status.tone, status.icon, status.label)}<span>${h([t('ui.room_label', { name: s.room_name }), s.zone, s.room_type].filter(Boolean).join(' · '))}</span>`;
     $('#stay-summary-body').innerHTML = [
       group('ui.summary.stay', 'calendar', [
+        row('ui.short.mode', isShortStay(s) ? pill('violet', 'clock', t('ui.short.short')) : ''),
         row('ui.col.check_in', h(longDate(s.check_in_date))),
-        row('ui.col.check_out', h(longDate(s.check_out_date))),
-        row('ui.col.nights', h(t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }))),
+        isShortStay(s) ? '' : row('ui.col.check_out', h(longDate(s.check_out_date))),
+        isShortStay(s) ? row('ui.short.time', h(t('ui.short.time_value', { window: shortWindow(s), hours: shortHours(s) }))) : row('ui.col.nights', h(stayLength(s))),
+        isShortStay(s) && Number(s.extension_hours) > 0 ? row('ui.short.extended', h(t('ui.short.extended_value', { n: s.extension_hours, amount: money(s.extension_fee_satang) }))) : '',
         row('ui.col.guests', h(t('ui.guests_count', { n: s.guests }))),
-        row('ui.alerts.extra_bed', h(t(s.extra_bed ? 'ui.summary.yes' : 'ui.summary.no'))),
-        row('ui.col.pet', h(Number(s.pet_count) > 0 ? t('ui.alerts.pets', { n: s.pet_count, type: s.pet_type || '' }) : t('ui.summary.no'))),
+        isShortStay(s) ? '' : row('ui.alerts.extra_bed', h(t(s.extra_bed ? 'ui.summary.yes' : 'ui.summary.no'))),
+        isShortStay(s) ? '' : row('ui.col.pet', h(Number(s.pet_count) > 0 ? t('ui.alerts.pets', { n: s.pet_count, type: s.pet_type || '' }) : t('ui.summary.no'))),
         row('ui.summary.channel', h(s.booking_channel ? t(`ui.channel.${s.booking_channel}`) : t('ui.channel.none'))),
       ].join('')),
       group('ui.summary.guest', 'user', [
@@ -474,7 +487,7 @@ if ($('#app')) {
       <span class="room-no">${h(s.room_name)}</span>
       <div class="min-w-0 flex-1">
         <p class="cell-title truncate">${h(s.guest_name)}</p>
-        <p class="cell-sub">${h(sub ?? `${s.phone || t('ui.no_phone')} · ${t('ui.guests_count', { n: s.guests })} · ${t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) })}`)}</p>
+        <p class="cell-sub">${h(sub ?? `${s.phone || t('ui.no_phone')} · ${t('ui.guests_count', { n: s.guests })} · ${stayLength(s)}`)}</p>
         ${flags ? `<div class="mt-1.5 flex flex-wrap gap-1.5">${flags}</div>` : ''}
         ${notes.length ? `<dl class="alert-notes">${notes.map(([text, iconName, key]) => `<div><dt>${icon(iconName)}<span>${h(t(key))}</span></dt><dd>${h(text)}</dd></div>`).join('')}</dl>` : ''}
       </div>
@@ -650,7 +663,7 @@ if ($('#app')) {
           // A guest's name without the honorific, so it fits a small tile; the full details are in the title.
           const guest = stay ? String(stay.guest_name).replace(/^(คุณ|Mr\.?|Mrs\.?|Ms\.?)\s*/i, '') : '';
           const detail = stay
-            ? (key === 'arriving' ? t('ui.room_board.arrives_today') : t('ui.room_board.leaves', { date: shortDate(stay.check_out_date) }))
+            ? (key === 'arriving' ? t('ui.room_board.arrives_today') : key === 'short' ? shortWindow(stay) : t('ui.room_board.leaves', { date: shortDate(stay.check_out_date) }))
             : `${money(room.price_satang)} ${t('ui.per_night')}`;
           const title = [t('ui.room_label', { name: room.name }), room.type, status.label, stay?.guest_name, detail].filter(Boolean).join(' · ');
           return `<button type="button" class="room-tile tone-${status.tone}" data-action="${stay ? 'stay-summary' : 'new-booking'}" data-id="${stay?.id || room.id}" title="${h(title)}">
@@ -688,9 +701,9 @@ if ($('#app')) {
         },
       },
       { key: 'room', label: t('ui.col.room'), className: 'whitespace-nowrap', value: s => s.room_name, cell: s => `<span class="inline-flex items-center gap-2"><span class="room-no">${highlight(s.room_name, q)}</span><span class="cell-sub tablet-hide">${highlight(s.zone, q)}</span></span>` },
-      { key: 'check_in', label: t('ui.col.check_in'), className: 'whitespace-nowrap', firstDir: 'desc', value: s => s.check_in_date, cell: s => `<time datetime="${s.check_in_date}">${h(thaiDate(s.check_in_date))}</time><span class="cell-sub tablet-only">→ <time datetime="${s.check_out_date}">${h(thaiDate(s.check_out_date))}</time></span>` },
-      { key: 'check_out', label: t('ui.col.check_out'), className: 'whitespace-nowrap', tabletHide: true, firstDir: 'desc', value: s => s.check_out_date, cell: s => `<time datetime="${s.check_out_date}">${h(thaiDate(s.check_out_date))}</time>` },
-      { key: 'nights', label: t('ui.col.nights'), num: true, optional: true, mobileHide: true, tabletHide: true, value: s => nights(s.check_in_date, s.check_out_date), cell: s => number(nights(s.check_in_date, s.check_out_date)) },
+      { key: 'check_in', label: t('ui.col.check_in'), className: 'whitespace-nowrap', firstDir: 'desc', value: s => s.check_in_date, cell: s => `<time datetime="${s.check_in_date}">${h(thaiDate(s.check_in_date))}</time>${isShortStay(s) ? `<span class="cell-sub block">${h(shortWindow(s))}</span>` : `<span class="cell-sub tablet-only">→ <time datetime="${s.check_out_date}">${h(thaiDate(s.check_out_date))}</time></span>`}` },
+      { key: 'check_out', label: t('ui.col.check_out'), className: 'whitespace-nowrap', tabletHide: true, firstDir: 'desc', value: s => s.check_out_date, cell: s => `<time datetime="${s.check_out_date}">${h(thaiDate(s.check_out_date))}</time>${isShortStay(s) ? `<span class="cell-sub block">${h(shortEnd(s))}</span>` : ''}` },
+      { key: 'nights', label: t('ui.col.nights'), num: true, optional: true, mobileHide: true, tabletHide: true, value: s => stayNights(s), cell: s => (isShortStay(s) ? `<span class="text-ink-subtle">${h(t('ui.short.badge'))}</span>` : number(stayNights(s))) },
       { key: 'guests', label: t('ui.col.guests'), num: true, optional: true, mobileHide: true, tabletHide: true, value: s => Number(s.guests), cell: s => number(s.guests) },
       {
         key: 'status', label: t('ui.col.status'), value: s => Number(s.status),
@@ -758,20 +771,22 @@ if ($('#app')) {
       </button>`;
     }).join('');
 
-    const stays = filteredStays().filter(s => s.check_in_date < end && s.check_out_date > start);
+    // A short stay begins and ends on one day; it is drawn across that day.
+    const lastDay = s => (isShortStay(s) ? shiftDay(s.check_out_date, 1) : s.check_out_date);
+    const stays = filteredStays().filter(s => s.check_in_date < end && lastDay(s) > start);
     const rows = state.data.rooms.map((room, r) => {
       const row = r + 2;
       const cells = dates.map((d, i) => `<div class="tl-cell ${d.getDay() === 0 || d.getDay() === 6 ? 'is-weekend' : ''} ${iso(d) === state.data.today ? 'is-today' : ''}" style="grid-row:${row};grid-column:${i + 2}" aria-hidden="true"></div>`).join('');
       // Checked-out bars first, so a current booking is drawn on top if an old one overlaps it.
       const bars = stays.filter(s => s.room_id === room.id).sort((a, b) => Number(b.status === 2) - Number(a.status === 2) || a.check_in_date.localeCompare(b.check_in_date)).map(s => {
         const from = Math.max(0, dayIndex(s.check_in_date));
-        const to = Math.min(days, dayIndex(s.check_out_date));
+        const to = Math.min(days, dayIndex(lastDay(s)));
         const status = STATUS[Number(s.status)] ?? STATUS[0];
-        const n = nights(s.check_in_date, s.check_out_date);
-        const label = [s.guest_name, `${t('ui.col.room')} ${s.room_name}`, `${thaiDate(s.check_in_date)} – ${thaiDate(s.check_out_date)}`, t('ui.nights_count', { n }), t('ui.guests_count', { n: s.guests }), status.label].join(' · ');
-        const classes = ['tl-bar', `tone-${status.tone}`, dayIndex(s.check_in_date) < 0 ? 'is-cont-start' : '', dayIndex(s.check_out_date) > days ? 'is-cont-end' : ''].filter(Boolean).join(' ');
+        const short = isShortStay(s);
+        const label = [s.guest_name, `${t('ui.col.room')} ${s.room_name}`, short ? thaiDate(s.check_in_date) : `${thaiDate(s.check_in_date)} – ${thaiDate(s.check_out_date)}`, stayLength(s), t('ui.guests_count', { n: s.guests }), status.label].join(' · ');
+        const classes = ['tl-bar', `tone-${short ? 'violet' : status.tone}`, dayIndex(s.check_in_date) < 0 ? 'is-cont-start' : '', dayIndex(lastDay(s)) > days ? 'is-cont-end' : ''].filter(Boolean).join(' ');
         return `<button type="button" class="${classes}" style="grid-row:${row};grid-column:${from + 2} / ${to + 2}" data-action="stay-summary" data-id="${s.id}" title="${h(label)}">
-          ${icon(status.icon, 'h-3.5 w-3.5 flex-none')}<span class="truncate">${h(barName(s.guest_name))}</span>${to - from > 2 ? `<span class="tl-bar-meta">${h(t('ui.nights_count', { n }))}</span>` : ''}<span class="sr-only"> · ${h(label)}</span>
+          ${icon(short ? 'clock' : status.icon, 'h-3.5 w-3.5 flex-none')}<span class="truncate">${h(barName(s.guest_name))}</span>${to - from > 2 ? `<span class="tl-bar-meta">${h(stayLength(s))}</span>` : ''}<span class="sr-only"> · ${h(label)}</span>
         </button>`;
       }).join('');
       return `<div class="tl-room" style="grid-row:${row}"><span class="room-no">${h(room.name)}</span><span class="tl-room-meta">${h(room.type)}</span></div>${cells}${bars}`;
@@ -869,7 +884,7 @@ if ($('#app')) {
         label: channelLabel(code),
         count: stays.length,
         guests: stays.reduce((sum, s) => sum + Number(s.guests), 0),
-        nights: stays.reduce((sum, s) => sum + nights(s.check_in_date, s.check_out_date), 0),
+        nights: stays.reduce((sum, s) => sum + stayNights(s), 0),
         revenue: billable.reduce((sum, s) => sum + Number(s.total_amount_satang), 0),
       };
     }).filter(r => r.count).sort((x, y) => (x.code === '') - (y.code === '') || y.count - x.count);
@@ -1337,9 +1352,17 @@ if ($('#app')) {
     f.elements.check_in_date.value = state.data.today;
     f.elements.check_out_date.value = iso(tomorrow);
     f.elements.guests.value = 2;
+    f.elements.start_time.value = nowTime();
+    f.elements.short_price.value = SHORT_PRICE;
+    let mode = 'overnight';
     if (id) {
       const s = state.data.stays.find(x => x.id === id);
+      mode = isShortStay(s) ? 'short' : 'overnight';
       fillForm(f, { ...s, id: s.id, deposit_amount: Number(s.deposit_amount_satang) / 100, discount_amount: Number(s.discount_amount_satang) / 100, check_in_now: Number(s.status) === 1 });
+      if (mode === 'short') {
+        f.elements.short_price.value = Number(s.short_price_satang ?? SHORT_PRICE * 100) / 100;
+        f.elements.check_out_date.value = iso(tomorrow);
+      }
       f.elements.room_id.innerHTML = roomOptions(s.room_id);
       if (s.pet_type && !PET_LISTED.includes(s.pet_type)) {
         f.elements.pet_type.value = PET_OTHER;
@@ -1347,6 +1370,7 @@ if ($('#app')) {
       }
     }
     syncPetOther(f);
+    setBookingMode(f, mode);
     $('#booking-dialog [data-dialog-title]').textContent = t(id ? 'ui.booking.edit' : 'ui.booking.new');
     f.querySelector('[data-submit-label]').textContent = t(id ? 'ui.save' : 'ui.booking.new');
     $('#booking-receipt').href = id ? `/receipt?stay=${encodeURIComponent(id)}` : '/receipt';
@@ -1356,11 +1380,42 @@ if ($('#app')) {
     $('#booking-dialog').showModal();
   }
 
+  // "ค้างคืน" or "พักชั่วคราว": the short mode hides the check-out date, extra bed, pets and deposit (the server ignores them too).
+  function setBookingMode(f, mode) {
+    f.elements.stay_mode.value = mode;
+    const short = mode === 'short';
+    for (const item of f.querySelectorAll('[data-booking-mode]')) item.setAttribute('aria-pressed', String(item.dataset.bookingMode === mode));
+    for (const el of f.querySelectorAll('[data-overnight-only]')) el.hidden = short;
+    if (short) $('#booking-pet-other-field').hidden = true;
+    else syncPetOther(f);
+    f.querySelector('[data-short-only]').hidden = !short;
+    f.elements.check_out_date.required = !short;
+    f.elements.start_time.required = short;
+  }
+
   function updatePrice() {
     const f = $('#booking-form');
     const room = state.data.rooms.find(r => r.id === f.elements.room_id.value);
     if (!room) {
       $('#price-preview').innerHTML = `<p class="text-sm text-ink-muted">${h(t('ui.price.choose_room'))}</p>`;
+      return;
+    }
+    if (f.elements.stay_mode.value === 'short') {
+      const stay = state.data.stays.find(x => x.id === f.elements.id.value);
+      const base = Math.round(Number(f.elements.short_price.value || 0) * 100);
+      const extension = isShortStay(stay) ? Number(stay.extension_fee_satang || 0) : 0;
+      const discount = Number(f.elements.discount_amount.value || 0) * 100;
+      const net = Math.max(0, base + extension - discount);
+      const line = (label, value, cls = 'text-ink') => `<div class="flex items-baseline justify-between gap-4"><dt class="text-ink-muted">${h(label)}</dt><dd class="tabular-nums ${cls}">${value}</dd></div>`;
+      const hours = isShortStay(stay) ? Number(stay.duration_hours || SHORT_HOURS) : SHORT_HOURS;
+      $('#price-preview').innerHTML = `
+        <h3 class="mb-3 text-sm font-semibold text-ink">${h(t('ui.price.title'))}</h3>
+        <dl class="space-y-1.5 text-sm">
+          ${line(t('ui.short.price_line', { hours }), money(base))}
+          ${extension ? line(t('ui.short.extended_value', { n: stay.extension_hours, amount: '' }).trim(), money(extension)) : ''}
+          ${discount ? line(t('ui.price.discount'), `−${money(discount)}`, 'text-success') : ''}
+        </dl>
+        <div class="mt-3 flex items-baseline justify-between border-t border-line pt-3"><span class="font-semibold text-ink">${h(t('ui.price.net'))}</span><span class="text-lg font-semibold tabular-nums text-ink">${money(net)}</span></div>`;
       return;
     }
     const count = nights(f.elements.check_in_date.value, f.elements.check_out_date.value);
@@ -1431,7 +1486,7 @@ if ($('#app')) {
     $('#guest-history').innerHTML = history.length ? `<ul class="divide-y divide-line rounded-lg border border-line">${history.map(s => `
       <li class="flex flex-wrap items-center gap-3 px-4 py-3">
         <span class="room-no">${h(s.room_name)}</span>
-        <span class="min-w-0 flex-1"><span class="block text-sm text-ink"><time datetime="${s.check_in_date}">${h(thaiDate(s.check_in_date))}</time> – <time datetime="${s.check_out_date}">${h(thaiDate(s.check_out_date))}</time></span><span class="cell-sub">${h(t('ui.nights_count', { n: nights(s.check_in_date, s.check_out_date) }))} · ${money(s.total_amount_satang)}</span></span>
+        <span class="min-w-0 flex-1"><span class="block text-sm text-ink"><time datetime="${s.check_in_date}">${h(thaiDate(s.check_in_date))}</time> – <time datetime="${s.check_out_date}">${h(thaiDate(s.check_out_date))}</time></span><span class="cell-sub">${h(stayLength(s))} · ${money(s.total_amount_satang)}</span></span>
         ${statusPill(s.status)}
       </li>`).join('')}</ul>` : emptyState({ iconName: 'bookings', title: t('ui.guest.no_stays') });
 
@@ -1598,6 +1653,12 @@ if ($('#app')) {
       extend: `
         <div><label class="label" for="extend-date">${h(t('ui.extend.date'))}<span class="req" aria-hidden="true">*</span></label><input id="extend-date" class="field" type="date" name="check_out_date" min="${s.check_out_date}" value="${s.check_out_date}" required aria-describedby="extend-hint"><p id="extend-hint" class="hint">${h(t('ui.extend.hint', { date: thaiDate(s.check_out_date) }))}</p></div>
         <div><label class="label" for="extend-discount">${h(t('ui.extend.discount'))}</label><input id="extend-discount" class="field num" type="number" name="discount_amount" min="0" value="${Number(s.discount_amount_satang) / 100}" inputmode="decimal"></div>`,
+      'extend-time': `
+        <p class="text-sm text-ink-muted">${h(t('ui.short.extend_intro', { window: isShortStay(s) ? shortWindow(s) : '' }))}</p>
+        <div class="form-grid">
+          <div><label class="label" for="extend-hours">${h(t('ui.short.extend_hours'))}<span class="req" aria-hidden="true">*</span></label><input id="extend-hours" class="field num" type="number" name="hours" min="1" max="24" value="1" required inputmode="numeric"></div>
+          <div><label class="label" for="extend-fee">${h(t('ui.short.extend_fee'))}</label><input id="extend-fee" class="field num" type="number" name="fee" min="0" step="0.01" value="0" inputmode="decimal" aria-describedby="extend-fee-hint"><p id="extend-fee-hint" class="hint">${h(t('ui.short.extend_fee_hint'))}</p></div>
+        </div>`,
       upload: `
         <div><label class="label" for="upload-file">${h(t('ui.upload.file'))}<span class="req" aria-hidden="true">*</span></label><input id="upload-file" class="field" type="file" name="file" accept="image/jpeg,image/png,image/webp,application/pdf" required aria-describedby="upload-hint"><p id="upload-hint" class="hint">${h(t('ui.upload.hint'))}</p></div>
         <p id="upload-selected" class="text-sm text-ink-muted" aria-live="polite"></p>
@@ -1908,7 +1969,11 @@ if ($('#app')) {
       $('#stay-search').value = state.data.stays.find(s => s.id === id)?.guest_name || '';
       renderBookings();
     }
-    if (['checkout', 'extend', 'upload'].includes(a)) openAction(a, id);
+    if (['checkout', 'extend', 'extend-time', 'upload'].includes(a)) openAction(a, id);
+    if (a === 'booking-mode') {
+      setBookingMode(b.form, b.dataset.bookingMode);
+      updatePrice();
+    }
     if (a === 'feedback-link') await openFeedbackLink(id);
     if (a === 'receipt') window.open(`/receipt?stay=${encodeURIComponent(id)}`, '_blank', 'noopener');
     if (a === 'copy-feedback-link') await copyFeedbackLink();

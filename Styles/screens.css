@@ -154,6 +154,9 @@
   .tonight-grid { @apply grid gap-3 sm:grid-cols-2 2xl:grid-cols-3; }
   .tonight-room { @apply flex min-w-0 items-center gap-3 rounded border border-line px-3 py-2.5; }
   .attention-card { @apply border-danger/40; }
+  /* Booking form: overnight / short stay switch above the sections. */
+  .booking-mode { @apply mb-6 flex flex-wrap items-center gap-x-4 gap-y-2; }
+  .booking-mode .label { @apply mb-0; }
   /* Test-data wipe (staff accounts page, only with Maintenance__AllowWipe). */
   .wipe-card { @apply border-danger/40; }
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }

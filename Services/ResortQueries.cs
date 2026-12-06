@@ -162,6 +162,12 @@ public sealed class ResortQueries(AppDbContext db)
             IsRegular = s.Guest != null && s.Guest.IsRegular,
             FeedbackRating = s.Feedback == null ? null : s.Feedback.OverallRating,
             BookingChannel = s.BookingChannel,
+            StayMode = s.StayMode,
+            StartTime = s.StartTime,
+            DurationHours = s.DurationHours,
+            ExtensionHours = s.ExtensionHours,
+            ShortPriceSatang = s.ShortPriceSatang,
+            ExtensionFeeSatang = s.ExtensionFeeSatang,
         });
 
     private static GuestSummaryDto Summarize(Guest g, List<GuestStayRow> stays)
@@ -198,7 +204,8 @@ public sealed class ResortQueries(AppDbContext db)
             DiscountAmountSatang = first?.DiscountAmountSatang,
             RoomName = first?.RoomName,
             CompletedStays = completed.Count,
-            TotalNights = completed.Sum(s => (long)PriceCalculator.Nights(s.CheckInDate, s.CheckOutDate)),
+            // Short stays (same check-in and check-out date) are not nights.
+            TotalNights = completed.Sum(s => s.CheckOutDate == s.CheckInDate ? 0L : PriceCalculator.Nights(s.CheckInDate, s.CheckOutDate)),
             LifetimeValueSatang = completed.Sum(s => s.TotalAmountSatang),
             TotalDiscountSatang = completed.Sum(s => s.DiscountAmountSatang),
             LastStayDate = last?.CheckInDate,

@@ -24,7 +24,7 @@ public sealed class TestServices : IAsyncDisposable
         IdPhotos = new IdPhotoService(db, Storage, audit, clock, Microsoft.Extensions.Options.Options.Create(new IdPhotoOptions()), Microsoft.Extensions.Logging.Abstractions.NullLogger<IdPhotoService>.Instance);
         Rooms = new RoomService(db, audit, Categories, IdPhotos);
         Guests = new GuestService(db, Queries, audit);
-        Stays = new StayService(db, Queries, audit, clock, IdPhotos);
+        Stays = new StayService(db, Queries, audit, clock, IdPhotos, Microsoft.Extensions.Options.Options.Create(new ShortStayOptions()));
         Snapshots = new SnapshotService(Queries, clock);
         Users = new UserService(db, audit, new LegacyBcryptPasswordHasher(), clock, Microsoft.Extensions.Options.Options.Create(new AuthOptions()));
     }
