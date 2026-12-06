@@ -283,6 +283,8 @@
     print-color-adjust: exact;
   }
   .rc-value:empty { background: none; }
+  /* The date stands alone once written: no full stops trail after it. */
+  .rc-field-date .rc-fill:has(.rc-value:not(:empty))::before { content: none; }
   .rc-value:empty::before { content: '\200b'; }
 
   /* ---------- Error page ---------- */

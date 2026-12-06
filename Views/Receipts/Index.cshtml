@@ -18,7 +18,7 @@
     // One copy of the receipt. The values come from the form (Scripts/receipt.js fills every [data-receipt]).
     void Line(string y, string label, string field, string x1 = "28.32", string x2 = "567")
     {
-        <div class="rc-line" style="@At(y, x1, x2)"><b>@label</b><span class="rc-fill"><span class="rc-value" data-receipt="@field"></span></span></div>
+        <div class="rc-line rc-field-@field" style="@At(y, x1, x2)"><b>@label</b><span class="rc-fill"><span class="rc-value" data-receipt="@field"></span></span></div>
     }
     void Caption(string y, string text, string x1 = "28.32")
     {
