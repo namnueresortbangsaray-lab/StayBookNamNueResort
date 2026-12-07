@@ -1,0 +1,207 @@
+@* User guide ("คู่มือการใช้งาน", #page-help): one card per task with numbered steps. The sample buttons are spans with
+   the real classes, icons and resx labels, so they look exactly like the controls on screen but cannot be pressed
+   (the click dispatcher only reacts to button and a). Booking topics follow data-booking-control, room settings
+   data-manager-only and staff accounts the admin role, like the real pages. *@
+@inject Microsoft.Extensions.Options.IOptions<StayBook.Helpers.Options.ShortStayOptions> ShortStaySettings
+@{
+    var isAdmin = User.IsInRole("admin");
+    var shortPrice = ShortStaySettings.Value.PriceBaht.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+    var shortHours = ShortStaySettings.Value.Hours;
+    // id, icon, page to open (or null), visibility attribute
+    var topics = new List<(string Id, string Icon, string? Page, string? Gate)>
+    {
+        ("start", "menu", null, null),
+        ("today", "today", "today", null),
+        ("booking", "plus", null, "data-booking-control"),
+        ("short", "clock", null, "data-booking-control"),
+        ("checkin", "arrive", null, "data-booking-control"),
+        ("checkout", "depart", null, null),
+        ("room-map", "roomMap", "room-map", null),
+        ("bookings", "bookings", "bookings", null),
+        ("receipt", "receipt", null, "data-booking-control"),
+        ("guests", "guests", "guests", null),
+        ("reports", "reports", "dashboard", null),
+        ("feedback", "star", "feedback", null),
+        ("suggest", "message", "suggest", null),
+        ("rooms", "rooms", "rooms", "data-manager-only"),
+        ("users", "userCog", "users", "admin"),
+        ("account", "key", null, null),
+    };
+    topics = topics.Where(x => x.Gate != "admin" || isAdmin).ToList();
+
+    async Task Btn(string variant, string? iconName, object label, bool small = false)
+    {
+        <span class="btn btn-@variant @(small ? "btn-sm" : "") help-fake">@if (iconName != null) {<icon name="@iconName" />}<span>@label</span></span>
+    }
+    async Task IconBtn(string variant, string iconName, object label)
+    {
+        <span class="btn btn-@variant btn-icon help-fake" title="@label"><icon name="@iconName" /><span class="sr-only">@label</span></span>
+    }
+    async Task Pill(string tone, string iconName, object label)
+    {
+        <span class="pill tone-@tone"><icon name="@iconName" /><span>@label</span></span>
+    }
+    async Task MenuItem(string iconName, object label, bool danger = false)
+    {
+        <span class="action-menu-item help-fake @(danger ? "action-menu-item-danger" : "")"><icon name="@iconName" /><span>@label</span></span>
+    }
+    async Task Tile(string tone, string iconName, object no, object state, object meta)
+    {
+        <span class="room-tile tone-@tone help-fake"><span class="room-tile-icon" aria-hidden="true"><icon name="@iconName" /></span><span class="room-tile-no">@no</span><span class="room-tile-state">@state</span><span class="room-tile-meta">@meta</span></span>
+    }
+    async Task NavItem(string iconName, object label, bool active = false)
+    {
+        <span class="nav-item help-fake @(active ? "active" : "")"><icon name="@iconName" /><span class="nav-label">@label</span></span>
+    }
+    async Task Check(object label, bool on = true)
+    {
+        <span class="check-row help-fake"><span class="help-check @(on ? "is-on" : "")" aria-hidden="true">@if (on) {<icon name="check" />}</span><span>@label</span></span>
+    }
+    async Task Tag(string kind)
+    {
+        <span class="help-demo-tag"><icon name="@(kind == "press" ? "tap" : "eye")" /><span>@T[kind == "press" ? "ui.help.press" : "ui.help.looks"]</span></span>
+    }
+}
+<div class="help-page">
+  <section class="card help-intro" aria-labelledby="help-title">
+    <div class="card-body">
+      <div class="flex items-start gap-3">
+        <span class="help-topic-icon" aria-hidden="true"><icon name="guide" /></span>
+        <div class="min-w-0">
+          <h2 id="help-title" class="text-lg font-semibold" tabindex="-1">@T["ui.help.title"]</h2>
+          <p class="mt-1 text-sm text-ink-muted">@T["ui.help.intro"]</p>
+        </div>
+      </div>
+      <nav class="help-toc" aria-label="@T["ui.help.topics"]">
+        @foreach (var topic in topics)
+        {
+          var gate = topic.Gate is "data-booking-control" or "data-manager-only" ? topic.Gate : null;
+          <button type="button" class="help-toc-item" data-help-topic="@topic.Id" data-booking-control="@(gate == "data-booking-control" ? "" : null)" data-manager-only="@(gate == "data-manager-only" ? "" : null)"><icon name="@topic.Icon" /><span>@T[$"ui.help.{topic.Id}.title"]</span></button>
+        }
+      </nav>
+    </div>
+  </section>
+
+  @foreach (var topic in topics)
+  {
+    var gate = topic.Gate is "data-booking-control" or "data-manager-only" ? topic.Gate : null;
+    <section id="help-@topic.Id" class="card help-topic" aria-labelledby="help-@topic.Id-title" data-booking-control="@(gate == "data-booking-control" ? "" : null)" data-manager-only="@(gate == "data-manager-only" ? "" : null)">
+      <div class="card-header help-topic-head">
+        <span class="help-topic-icon" aria-hidden="true"><icon name="@topic.Icon" /></span>
+        <h2 id="help-@topic.Id-title" class="card-title min-w-0 flex-1" tabindex="-1">@T[$"ui.help.{topic.Id}.title"]</h2>
+        @if (topic.Page != null)
+        {
+          <button type="button" class="btn btn-secondary btn-sm" data-page="@topic.Page"><icon name="external" /><span>@T["ui.help.go"]</span></button>
+        }
+      </div>
+      <div class="card-body">
+        <p class="text-sm text-ink-muted">@T[$"ui.help.{topic.Id}.intro"]</p>
+        <ol class="help-steps">
+          @switch (topic.Id)
+          {
+            case "start":
+              <li class="help-step"><p>@T["ui.help.start.s1"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ await NavItem("today", T["ui.nav.today"], true); await NavItem("roomMap", T["ui.nav.room_map"]); await NavItem("bookings", T["ui.nav.bookings"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.start.s2"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ <span class="help-tabbar"><span class="tab-item active"><icon name="today" /><span>@T["ui.nav.today"]</span></span><span class="tab-item"><icon name="roomMap" /><span>@T["ui.nav.room_map_short"]</span></span><span class="tab-item tab-center"><span class="tab-center-circle" aria-hidden="true"><icon name="bookings" /></span><span>@T["ui.nav.bookings_short"]</span></span><span class="tab-item"><icon name="guests" /><span>@T["ui.nav.guests"]</span></span></span> await IconBtn("ghost", "menu", T["ui.nav.open"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.start.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="btn btn-secondary help-fake"><icon name="search" /><span>@T["ui.search"]</span><kbd class="hidden lg:inline">Ctrl K</kbd></span> await IconBtn("ghost", "search", T["ui.search"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.start.s4"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="btn btn-ghost btn-icon alert-bell help-fake" title="@T["ui.alerts.title"]"><icon name="bell" /><span class="sr-only">@T["ui.alerts.title"]</span><span class="alert-count" aria-hidden="true">2</span></span> }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.start.s5"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await IconBtn("ghost", "moon", T["ui.theme.toggle"]); await IconBtn("ghost", "help", T["ui.help.button"]); }</div></div></li>
+              break;
+            case "today":
+              <li class="help-step"><p>@T["ui.help.today.s1"]</p></li>
+              <li class="help-step"><p>@T["ui.help.today.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "depart", T["ui.action.inspect"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.today.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "arrive", T["ui.action.check_in"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.today.s4"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "depart", T["ui.action.inspect"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.today.s5"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "wallet", T["ui.deposit.mark_paid"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.today.s6"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "plus", T["ui.today.book"], true); }</div></div></li>
+              break;
+            case "booking":
+              <li class="help-step"><p>@T["ui.help.booking.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "plus", T["ui.booking.new"]); await IconBtn("primary", "plus", T["ui.booking.new"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.booking.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="mode-choice help-mode"><span class="mode-option help-fake is-on"><span class="mode-option-icon"><icon name="bed" /></span><span class="min-w-0"><span class="mode-option-title">@T["ui.short.overnight"]</span><span class="mode-option-sub">@T["ui.short.overnight_sub"]</span></span></span><span class="mode-option help-fake"><span class="mode-option-icon"><icon name="clock" /></span><span class="min-w-0"><span class="mode-option-title">@T["ui.short.short"]</span><span class="mode-option-sub">@T["ui.short.short_sub", shortPrice, shortHours]</span></span></span></span> }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.booking.s3"]</p></li>
+              <li class="help-step"><p>@T["ui.help.booking.s4"]</p></li>
+              <li class="help-step"><p>@T["ui.help.booking.s5"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Check(T["ui.booking.id_verified"]); await Btn("secondary", "camera", T["ui.id_photo.take"], true); await Check(T["ui.booking.check_in_now"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.booking.s6"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", null, T["ui.booking.new"]); }</div></div></li>
+              break;
+            case "short":
+              <li class="help-step"><p>@T["ui.help.short.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="mode-option help-fake is-on help-mode-one"><span class="mode-option-icon"><icon name="clock" /></span><span class="min-w-0"><span class="mode-option-title">@T["ui.short.short"]</span><span class="mode-option-sub">@T["ui.short.short_sub", shortPrice, shortHours]</span></span></span> await Btn("secondary", "plus", T["ui.short.new"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.short.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", null, T["ui.short.now"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.short.s3", shortPrice, shortHours]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", null, T["ui.booking.new"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.short.s4"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "clock", T["ui.short.extend"], true); await Btn("secondary", null, T["ui.help.demo.plus_hour"], true); await Btn("primary", null, T["ui.action.extend-time_submit"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.short.s5"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ await Pill("violet", "clock", T["ui.room_state.short"]); await Pill("danger", "clock", T["ui.help.demo.over"]); }</div></div></li>
+              break;
+            case "checkin":
+              <li class="help-step"><p>@T["ui.help.checkin.s1"]</p></li>
+              <li class="help-step"><p>@T["ui.help.checkin.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await MenuItem("edit", T["ui.booking.edit"]); await Check(T["ui.booking.id_verified"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.checkin.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "arrive", T["ui.action.check_in"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.checkin.s4"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ await Pill("primary", "bed", T["ui.status.in_house"]); }</div></div></li>
+              break;
+            case "checkout":
+              <li class="help-step"><p>@T["ui.help.checkout.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "depart", T["ui.action.inspect"], true); await Btn("primary", "depart", T["ui.action.checkout"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.checkout.s2"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ await Check(T["ui.checkout.key"]); await Check(T["ui.checkout.clean"]); await Check(T["ui.checkout.no_damage"], false); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.checkout.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", null, T["ui.action.checkout_submit"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.checkout.s4"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "copy", T["ui.feedback_link.copy"], true); }</div></div></li>
+              break;
+            case "room-map":
+              <li class="help-step"><p>@T["ui.help.room-map.s1"]</p></li>
+              <li class="help-step"><p>@T["ui.help.room-map.s2"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ await Pill("success", "vacant", T["ui.room_state.vacant"]); await Pill("info", "arrive", T["ui.room_state.arriving"]); await Pill("primary", "bed", T["ui.room_state.occupied"]); await Pill("warning", "depart", T["ui.room_state.departing"]); await Pill("violet", "clock", T["ui.room_state.short"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.room-map.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Tile("success", "vacant", "1", T["ui.room_state.vacant"], T["ui.help.demo.price"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.room-map.s4"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Tile("primary", "bed", "2", T["ui.room_state.occupied"], T["ui.help.demo.guest"]); }</div></div></li>
+              break;
+            case "bookings":
+              <li class="help-step"><p>@T["ui.help.bookings.s1"]</p></li>
+              <li class="help-step"><p>@T["ui.help.bookings.s2"]</p><div class="help-demo">@{ await Tag("looks"); }<div class="help-demo-items">@{ await Pill("info", "clock", T["ui.status.booked"]); await Pill("primary", "bed", T["ui.status.in_house"]); await Pill("neutral", "check", T["ui.status.checked_out"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.bookings.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="segmented"><span class="segmented-item is-on">@T["ui.bookings.list"]</span><span class="segmented-item">@T["ui.bookings.calendar"]</span></span> }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.bookings.s4"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await IconBtn("ghost", "more", T["ui.menu.more"]); <span class="help-menu">@{ await MenuItem("info", T["ui.summary.view"]); await MenuItem("wallet", T["ui.deposit.mark_paid"]); await MenuItem("edit", T["ui.booking.edit"]); await MenuItem("clock", T["ui.action.extend"]); await MenuItem("receipt", T["ui.receipt.action"]); await MenuItem("upload", T["ui.action.upload"]); await MenuItem("trash", T["ui.booking.delete"], true); }</span> }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.bookings.s5"]</p></li>
+              break;
+            case "receipt":
+              <li class="help-step"><p>@T["ui.help.receipt.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="help-menu">@{ await MenuItem("receipt", T["ui.receipt.action"]); }</span> }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.receipt.s2"]</p></li>
+              <li class="help-step"><p>@T["ui.help.receipt.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "print", T["ui.receipt.print"]); }</div></div></li>
+              break;
+            case "guests":
+              <li class="help-step"><p>@T["ui.help.guests.s1"]</p></li>
+              <li class="help-step"><p>@T["ui.help.guests.s2"]</p></li>
+              <li class="help-step"><p>@T["ui.help.guests.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "edit", T["ui.edit"], true); await Btn("primary", null, T["ui.save"]); }</div></div></li>
+              break;
+            case "reports":
+              <li class="help-step"><p>@T["ui.help.reports.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ <span class="segmented"><span class="segmented-item">@T["ui.reports.today"]</span><span class="segmented-item">@T["ui.reports.7days"]</span><span class="segmented-item is-on">@T["ui.reports.month"]</span></span> }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.reports.s2"]</p></li>
+              <li class="help-step"><p>@T["ui.help.reports.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "download", T["ui.reports.csv"]); await Btn("secondary", "print", T["ui.reports.print"]); }</div></div></li>
+              break;
+            case "feedback":
+              <li class="help-step"><p>@T["ui.help.feedback.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "qr", T["ui.feedback_page.show_qr"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.feedback.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("secondary", "print", T["ui.feedback_page.print_qr"], true); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.feedback.s3"]</p></li>
+              break;
+            case "suggest":
+              <li class="help-step"><p>@T["ui.help.suggest.s1"]</p></li>
+              <li class="help-step"><p>@T["ui.help.suggest.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "send", T["ui.suggest.send"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.suggest.s3"]</p></li>
+              break;
+            case "rooms":
+              <li class="help-step"><p>@T["ui.help.rooms.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "plus", T["ui.rooms.new"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.rooms.s2"]</p></li>
+              <li class="help-step"><p>@T["ui.help.rooms.s3"]</p></li>
+              break;
+            case "users":
+              <li class="help-step"><p>@T["ui.help.users.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await Btn("primary", "plus", T["ui.users.new"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.users.s2"]</p></li>
+              <li class="help-step"><p>@T["ui.help.users.s3"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await IconBtn("ghost", "more", T["ui.menu.more"]); <span class="help-menu">@{ await MenuItem("key", T["ui.users.reset_title"]); await MenuItem("userX", T["ui.users.deactivate"], true); }</span> }</div></div></li>
+              break;
+            case "account":
+              <li class="help-step"><p>@T["ui.help.account.s1"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await NavItem("key", T["ui.account.change_password"]); }</div></div></li>
+              <li class="help-step"><p>@T["ui.help.account.s2"]</p><div class="help-demo">@{ await Tag("press"); }<div class="help-demo-items">@{ await NavItem("signout", T["ui.nav.signout"]); }</div></div></li>
+              break;
+          }
+        </ol>
+        @{ var tip = T[$"ui.help.{topic.Id}.tip"]; }
+        @if (!tip.ResourceNotFound)
+        {
+          <p class="alert tone-info help-tip"><icon name="info" /><span><b>@T["ui.help.tip"]</b> @tip</span></p>
+        }
+        <button type="button" class="link mt-4 text-sm" data-help-topic="top">@T["ui.help.back_top"]</button>
+      </div>
+    </section>
+  }
+</div>

@@ -167,6 +167,10 @@ stays and with overnight stays covering the whole day; 162 tests green. Then: sw
 choices, "ตอนนี้" time button, quick +1/+2/+3 hours with a preview, "พักชั่วคราววันนี้" card on Today (short stays leave the
 arrivals/departures lists), short-stay figures in Reports.
 
+User guide (2026-12-07): nav "คู่มือการใช้งาน" and a top-bar `?` (opens the current page's topic); `#page-help` from
+`Views/Dashboard/_Manual.cshtml`, 16 topics with numbered steps and sample controls built from the real classes and
+resx labels (`span.help-fake`, cannot be pressed); text in `ui.help.*`; included in `tests/ui/a11y.mjs`.
+
 ## Next steps
 - Optional: concurrency tokens if staff report conflicting edits; off-site copies of the daily backups.
 

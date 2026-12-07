@@ -177,6 +177,51 @@
   .extend-preview { @apply rounded-lg border border-line bg-sunken px-4 py-3 text-sm text-ink; }
   /* Today page: short stays with time left. */
   .short-today .room-no { @apply flex-none; }
+  /* User guide (#page-help): topic list, numbered steps and sample controls. Samples are spans with the real classes;
+     .help-fake keeps them from reacting, .is-on stands in for aria-pressed / :checked, which spans cannot carry. */
+  .help-page { @apply mx-auto max-w-4xl space-y-6; }
+  .help-toc { @apply mt-5 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4; }
+  .help-toc-item {
+    @apply flex min-h-11 items-center gap-2 rounded-lg border border-line bg-raised px-3 py-2 text-left text-sm font-medium text-ink hover:border-primary/50 hover:bg-primary-subtle;
+    transition: border-color var(--motion-fast) var(--ease-out), background-color var(--motion-fast) var(--ease-out);
+  }
+  .help-toc-item .icon { @apply h-5 w-5 flex-none text-primary; }
+  .help-topic { scroll-margin-top: 5rem; }
+  .help-topic-head { @apply gap-3; }
+  .help-topic-icon { @apply flex h-10 w-10 flex-none items-center justify-center rounded-full bg-primary-subtle text-primary; }
+  .help-topic-icon .icon { @apply h-5 w-5; }
+  .help-steps { @apply mt-4 space-y-5; counter-reset: help-step; }
+  .help-step { @apply relative min-w-0 pl-11; counter-increment: help-step; }
+  .help-step::before {
+    @apply absolute left-0 top-0 flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-on;
+    content: counter(help-step);
+  }
+  .help-step > p { @apply pt-1 text-ink; }
+  .help-demo { @apply mt-2 rounded-lg border border-dashed border-line-strong bg-sunken p-3; }
+  .help-demo-tag { @apply mb-2 flex items-center gap-1.5 text-xs font-medium text-ink-muted; }
+  .help-demo-tag .icon { @apply h-4 w-4; }
+  .help-demo-items { @apply flex min-w-0 flex-wrap items-center gap-2; }
+  .help-demo-items:has(.help-menu) { @apply items-start; }
+  .help-fake { @apply pointer-events-none select-none; }
+  /* Show sidebar samples with their labels even while the real sidebar is an icon rail. */
+  html .help-demo .nav-item { @apply w-auto justify-start bg-surface px-3; }
+  html .help-demo .nav-item .nav-label { @apply not-sr-only; }
+  html .help-demo .nav-item.active { @apply bg-primary-subtle; }
+  .help-demo .nav-item.active::before { content: none; }
+  .help-mode { @apply w-full max-w-md; }
+  .help-mode-one { @apply w-full max-w-[16rem]; }
+  .help-demo .mode-option.is-on { @apply border-primary bg-primary-subtle; box-shadow: 0 0 0 1px rgb(var(--c-primary)); }
+  .help-demo .mode-option.is-on .mode-option-icon { @apply bg-primary text-primary-on; }
+  .help-demo .segmented-item.is-on { @apply bg-raised text-ink; box-shadow: 0 0 0 1px rgb(var(--c-line-strong)); }
+  .help-demo .room-tile { @apply w-36; }
+  .help-menu { @apply flex w-full max-w-xs flex-col rounded-lg border border-line bg-raised p-1 shadow-pop; }
+  .help-tabbar { @apply grid w-full max-w-sm grid-cols-4 rounded-lg border border-line bg-surface pt-6; }
+  .help-check { @apply flex h-4 w-4 flex-none items-center justify-center rounded-sm border border-control bg-raised text-primary-on; }
+  .help-check.is-on { @apply border-transparent bg-primary; }
+  .help-check .icon { @apply h-3 w-3; }
+  .check-row:has(.help-check.is-on) { @apply border-primary/50 bg-primary-subtle/50; }
+  .help-tip { @apply mt-5 flex items-start gap-2; }
+  .help-tip .icon { @apply mt-0.5 h-4 w-4 flex-none; }
   /* Test-data wipe (staff accounts page, only with Maintenance__AllowWipe). */
   .wipe-card { @apply border-danger/40; }
   .guest-card { @apply mt-6 rounded-lg border border-line bg-surface p-5 sm:p-8; }

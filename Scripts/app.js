@@ -67,7 +67,10 @@ if ($('#app')) {
     users: ['ui.nav.users', 'ui.nav.group.records'],
     feedback: ['ui.nav.feedback', 'ui.nav.group.records'],
     suggest: ['ui.nav.suggest', 'ui.nav.group.records'],
+    help: ['ui.nav.help', 'ui.nav.group.help'],
   };
+  // The guide topic for each page, so the "?" button opens the part about what is on screen.
+  const HELP_TOPICS = { today: 'today', 'room-map': 'room-map', bookings: 'bookings', guests: 'guests', dashboard: 'reports', rooms: 'rooms', users: 'users', feedback: 'feedback', suggest: 'suggest' };
 
   const STATUS = [
     { tone: 'info', icon: 'clock', label: t('ui.status.booked'), short: t('ui.status.booked_short') },
@@ -1312,6 +1315,15 @@ if ($('#app')) {
     if (updateHash && window.location.hash !== `#${page}`) history.pushState(null, '', `#${page}`);
   }
 
+  // Scrolls the guide to a topic card (or its top) and moves focus to its heading.
+  function showHelpTopic(topic) {
+    const target = topic === 'top' ? $('#help-title') : $(`#help-${topic}-title`);
+    const card = topic === 'top' ? $('#page-help') : $(`#help-${topic}`);
+    if (!target || card?.hidden) return;
+    card.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    target.focus({ preventScroll: true });
+  }
+
   function syncExportLink() {
     const link = $('a[href^="/api/v1/reports/bookings.csv"]');
     if (!link) return;
@@ -1329,6 +1341,7 @@ if ($('#app')) {
       ['guests', 'guests', 'ui.nav.guests', 'ui.command.guests'],
       ['dashboard', 'reports', 'ui.nav.reports', 'ui.command.reports'],
       ...(canManageRooms ? [['rooms', 'rooms', 'ui.nav.rooms', 'ui.command.rooms']] : []),
+      ['help', 'guide', 'ui.nav.help', 'ui.help.command'],
     ].map(([page, iconName, title, detail]) => [page, iconName, t(title), t(detail)])
       .filter(([, , title, detail]) => !needle || `${title} ${detail}`.toLocaleLowerCase('th').includes(needle));
     const stays = state.data.stays.filter(s => !needle || [s.guest_name, s.phone, s.room_name].some(v => String(v || '').toLocaleLowerCase('th').includes(needle))).slice(0, 6);
@@ -1874,6 +1887,17 @@ if ($('#app')) {
 
     if (b.closest('.action-menu')) closeDropdownMenu();
 
+    if (b.dataset.helpTopic) {
+      showHelpTopic(b.dataset.helpTopic);
+      return;
+    }
+    if (b.dataset.action === 'open-help') {
+      const topic = HELP_TOPICS[state.page] || 'top';
+      b.closest('dialog')?.close();
+      navigate('help');
+      showHelpTopic(topic);
+      return;
+    }
     if (b.dataset.page) {
       b.closest('dialog')?.close();
       navigate(b.dataset.page);

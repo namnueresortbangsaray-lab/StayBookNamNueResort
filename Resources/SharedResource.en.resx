@@ -2286,4 +2286,349 @@
   <data name="ui.guest_feedback.follow_tiktok" xml:space="preserve">
     <value>Follow on TikTok</value>
   </data>
+  <data name="ui.nav.help" xml:space="preserve">
+    <value>User guide</value>
+  </data>
+  <data name="ui.nav.group.help" xml:space="preserve">
+    <value>Help</value>
+  </data>
+  <data name="ui.help.button" xml:space="preserve">
+    <value>Guide for this page</value>
+  </data>
+  <data name="ui.help.command" xml:space="preserve">
+    <value>Step-by-step help with sample buttons</value>
+  </data>
+  <data name="ui.help.title" xml:space="preserve">
+    <value>Stay Book user guide</value>
+  </data>
+  <data name="ui.help.intro" xml:space="preserve">
+    <value>Pick a topic. Each one shows, step by step, where to tap. The buttons in the dashed boxes look exactly like the real ones on screen (they are samples and cannot be pressed here). Use "Go to this page" to do it for real.</value>
+  </data>
+  <data name="ui.help.topics" xml:space="preserve">
+    <value>Guide topics</value>
+  </data>
+  <data name="ui.help.go" xml:space="preserve">
+    <value>Go to this page</value>
+  </data>
+  <data name="ui.help.press" xml:space="preserve">
+    <value>Tap this</value>
+  </data>
+  <data name="ui.help.looks" xml:space="preserve">
+    <value>What you will see</value>
+  </data>
+  <data name="ui.help.tip" xml:space="preserve">
+    <value>Tip:</value>
+  </data>
+  <data name="ui.help.back_top" xml:space="preserve">
+    <value>Back to the topics</value>
+  </data>
+  <data name="ui.help.demo.price" xml:space="preserve">
+    <value>฿500</value>
+  </data>
+  <data name="ui.help.demo.guest" xml:space="preserve">
+    <value>Somchai</value>
+  </data>
+  <data name="ui.help.demo.plus_hour" xml:space="preserve">
+    <value>+1 h</value>
+  </data>
+  <data name="ui.help.demo.over" xml:space="preserve">
+    <value>10 min over</value>
+  </data>
+  <data name="ui.help.start.title" xml:space="preserve">
+    <value>Getting around</value>
+  </data>
+  <data name="ui.help.start.intro" xml:space="preserve">
+    <value>The menu and the buttons at the top that you use most.</value>
+  </data>
+  <data name="ui.help.start.s1" xml:space="preserve">
+    <value>On a computer the menu is on the left (icons only on a tablet). Tap a page name to open it; the open page is highlighted in blue.</value>
+  </data>
+  <data name="ui.help.start.s2" xml:space="preserve">
+    <value>On a phone use the bar at the bottom; the round button in the middle opens Bookings. Every other page is in the menu button (three lines) at the top left.</value>
+  </data>
+  <data name="ui.help.start.s3" xml:space="preserve">
+    <value>To find a guest, phone number, room or booking, tap Search at the top and type (Ctrl + K on a computer).</value>
+  </data>
+  <data name="ui.help.start.s4" xml:space="preserve">
+    <value>The bell shows how many guests arrive within three days. Tap it to see what to prepare.</value>
+  </data>
+  <data name="ui.help.start.s5" xml:space="preserve">
+    <value>The moon button switches to the dark screen (tap again to go back). The question-mark button opens the guide for the page you are on.</value>
+  </data>
+  <data name="ui.help.today.title" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="ui.help.today.intro" xml:space="preserve">
+    <value>The first page after signing in: everything to do today, from top to bottom.</value>
+  </data>
+  <data name="ui.help.today.s1" xml:space="preserve">
+    <value>Check the figures at the top: arrivals, departures, rooms in use and deposits not yet received.</value>
+  </data>
+  <data name="ui.help.today.s2" xml:space="preserve">
+    <value>If the red "Needs fixing" box is there, start with it: for a guest past the check-out date tap Inspect; for a booking past its arrival date edit or delete it.</value>
+  </data>
+  <data name="ui.help.today.s3" xml:space="preserve">
+    <value>"Arriving today" lists what to prepare. When the guest arrives and the ID card is checked, tap Check in.</value>
+  </data>
+  <data name="ui.help.today.s4" xml:space="preserve">
+    <value>"Departing today" shows the balance to collect. Collect it, then tap Inspect.</value>
+  </data>
+  <data name="ui.help.today.s5" xml:space="preserve">
+    <value>When a deposit comes in, tap Deposit received and confirm.</value>
+  </data>
+  <data name="ui.help.today.s6" xml:space="preserve">
+    <value>Walk-in guest: in "Free tonight" tap Book under the room they want.</value>
+  </data>
+  <data name="ui.help.booking.title" xml:space="preserve">
+    <value>New booking (overnight)</value>
+  </data>
+  <data name="ui.help.booking.intro" xml:space="preserve">
+    <value>Record a new booking, in advance or for a guest who is already here.</value>
+  </data>
+  <data name="ui.help.booking.s1" xml:space="preserve">
+    <value>Tap New booking at the top right (the blue + on a phone), or tap a green room on the room board.</value>
+  </data>
+  <data name="ui.help.booking.s2" xml:space="preserve">
+    <value>At the top of the form, under "Stay type", choose Overnight (already selected).</value>
+  </data>
+  <data name="ui.help.booking.s3" xml:space="preserve">
+    <value>Type the phone number first; for a returning guest the name is found for you. Then type the name.</value>
+  </data>
+  <data name="ui.help.booking.s4" xml:space="preserve">
+    <value>Choose the check-in and check-out dates, the room and the number of guests. Add extra bed, pets and booking channel if any.</value>
+  </data>
+  <data name="ui.help.booking.s5" xml:space="preserve">
+    <value>Enter the deposit and discount if any. If the guest is here, tick "ID card checked" (you can take a photo of the card) and "Check in now".</value>
+  </data>
+  <data name="ui.help.booking.s6" xml:space="preserve">
+    <value>Check the total at the bottom, then tap New booking at the bottom right.</value>
+  </data>
+  <data name="ui.help.booking.tip" xml:space="preserve">
+    <value>Red text under a field means something is missing or the room is taken on those dates. Fix it and save again.</value>
+  </data>
+  <data name="ui.help.short.title" xml:space="preserve">
+    <value>Short stay (by the hour)</value>
+  </data>
+  <data name="ui.help.short.intro" xml:space="preserve">
+    <value>In and out on the same day, charged by the hour.</value>
+  </data>
+  <data name="ui.help.short.s1" xml:space="preserve">
+    <value>Open New booking and choose Short stay, or on Today tap + Short stay in the "Short stays today" box.</value>
+  </data>
+  <data name="ui.help.short.s2" xml:space="preserve">
+    <value>Choose the room and the arrival time; if the guest is here tap Now. There is no check-out date to choose.</value>
+  </data>
+  <data name="ui.help.short.s3" xml:space="preserve">
+    <value>The price starts at {0} baht for {1} hours and can be changed. Then tap New booking.</value>
+  </data>
+  <data name="ui.help.short.s4" xml:space="preserve">
+    <value>Guest wants more time: tap Extend time (in the short-stay box or the ⋯ menu), pick +1 / +2 / +3 h, enter the extra charge (0 for none) and tap Extend.</value>
+  </data>
+  <data name="ui.help.short.s5" xml:space="preserve">
+    <value>Short stays are purple; when time is up they turn red on Today.</value>
+  </data>
+  <data name="ui.help.checkin.title" xml:space="preserve">
+    <value>Check in</value>
+  </data>
+  <data name="ui.help.checkin.intro" xml:space="preserve">
+    <value>When a booked guest arrives.</value>
+  </data>
+  <data name="ui.help.checkin.s1" xml:space="preserve">
+    <value>Find the guest on Today (Arriving today) or on the Bookings page.</value>
+  </data>
+  <data name="ui.help.checkin.s2" xml:space="preserve">
+    <value>The ID card must be checked first. If it is not ticked yet, open the ⋯ menu, choose Edit booking and tick "ID card checked".</value>
+  </data>
+  <data name="ui.help.checkin.s3" xml:space="preserve">
+    <value>Tap Check in and confirm.</value>
+  </data>
+  <data name="ui.help.checkin.s4" xml:space="preserve">
+    <value>The status becomes In house and the room changes colour on the room board.</value>
+  </data>
+  <data name="ui.help.checkin.tip" xml:space="preserve">
+    <value>If the room is still occupied, check the previous guest out first.</value>
+  </data>
+  <data name="ui.help.checkout.title" xml:space="preserve">
+    <value>Check out and inspect</value>
+  </data>
+  <data name="ui.help.checkout.intro" xml:space="preserve">
+    <value>Inspect the room before the guest leaves, then ask for feedback.</value>
+  </data>
+  <data name="ui.help.checkout.s1" xml:space="preserve">
+    <value>Tap Inspect (on Today) or Check out (on Bookings).</value>
+  </data>
+  <data name="ui.help.checkout.s2" xml:space="preserve">
+    <value>Tick the five checks. If something is damaged, leave "No damage" unticked and describe it in the note.</value>
+  </data>
+  <data name="ui.help.checkout.s3" xml:space="preserve">
+    <value>Tap Confirm check-out; the room becomes vacant.</value>
+  </data>
+  <data name="ui.help.checkout.s4" xml:space="preserve">
+    <value>A feedback QR code appears: let the guest scan it, or tap Copy link and send it by LINE.</value>
+  </data>
+  <data name="ui.help.room-map.title" xml:space="preserve">
+    <value>Room board</value>
+  </data>
+  <data name="ui.help.room-map.intro" xml:space="preserve">
+    <value>Every room on one page: which are free and which are in use.</value>
+  </data>
+  <data name="ui.help.room-map.s1" xml:space="preserve">
+    <value>The top shows free rooms, rooms in use and all rooms; each zone shows "free x / y".</value>
+  </data>
+  <data name="ui.help.room-map.s2" xml:space="preserve">
+    <value>The colour and word on each room show its state:</value>
+  </data>
+  <data name="ui.help.room-map.s3" xml:space="preserve">
+    <value>Tap a free (green) room to start a booking for it.</value>
+  </data>
+  <data name="ui.help.room-map.s4" xml:space="preserve">
+    <value>Tap a room in use to see its booking and the next steps, such as check-out.</value>
+  </data>
+  <data name="ui.help.bookings.title" xml:space="preserve">
+    <value>Bookings and the ⋯ menu</value>
+  </data>
+  <data name="ui.help.bookings.intro" xml:space="preserve">
+    <value>See, search and manage every booking.</value>
+  </data>
+  <data name="ui.help.bookings.s1" xml:space="preserve">
+    <value>Type a name, phone, room or note in the search box; the list filters as you type.</value>
+  </data>
+  <data name="ui.help.bookings.s2" xml:space="preserve">
+    <value>Tap a status to show only waiting, in-house or checked-out bookings.</value>
+  </data>
+  <data name="ui.help.bookings.s3" xml:space="preserve">
+    <value>Switch between List and Calendar. In the calendar, tap a booking bar to open its menu.</value>
+  </data>
+  <data name="ui.help.bookings.s4" xml:space="preserve">
+    <value>Tap ⋯ at the end of a row for that booking's menu: details, deposit received, edit, extend, receipt, attach a file or delete.</value>
+  </data>
+  <data name="ui.help.bookings.s5" xml:space="preserve">
+    <value>Overnight guest staying longer: choose Extend stay in the ⋯ menu, pick the new check-out date and save.</value>
+  </data>
+  <data name="ui.help.bookings.tip" xml:space="preserve">
+    <value>A deleted booking cannot be restored. Delete only bookings that were never checked in.</value>
+  </data>
+  <data name="ui.help.receipt.title" xml:space="preserve">
+    <value>Print a receipt</value>
+  </data>
+  <data name="ui.help.receipt.intro" xml:space="preserve">
+    <value>A receipt for company guests, printed on half an A4 sheet.</value>
+  </data>
+  <data name="ui.help.receipt.s1" xml:space="preserve">
+    <value>Open the booking's ⋯ menu and choose Issue receipt; the receipt opens in a new tab.</value>
+  </data>
+  <data name="ui.help.receipt.s2" xml:space="preserve">
+    <value>Room, dates and amount are filled in. Type the company in "Received from", its address and tax ID.</value>
+  </data>
+  <data name="ui.help.receipt.s3" xml:space="preserve">
+    <value>Check the preview, tap Print receipt and choose A4 at 100%.</value>
+  </data>
+  <data name="ui.help.receipt.tip" xml:space="preserve">
+    <value>Receipts are not stored, so note the receipt number yourself.</value>
+  </data>
+  <data name="ui.help.guests.title" xml:space="preserve">
+    <value>Guests</value>
+  </data>
+  <data name="ui.help.guests.intro" xml:space="preserve">
+    <value>Stay history, spending and what each guest likes.</value>
+  </data>
+  <data name="ui.help.guests.s1" xml:space="preserve">
+    <value>Search by name or phone; tick "Regulars only" to see regular guests.</value>
+  </data>
+  <data name="ui.help.guests.s2" xml:space="preserve">
+    <value>Tap a name to open the profile with Overview, Stays, Notes and Files.</value>
+  </data>
+  <data name="ui.help.guests.s3" xml:space="preserve">
+    <value>Tap Edit to change the name, phone, regular flag, notes or preferences, then tap Save changes.</value>
+  </data>
+  <data name="ui.help.reports.title" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="ui.help.reports.intro" xml:space="preserve">
+    <value>Revenue, occupancy and guest ratings for the dates you choose.</value>
+  </data>
+  <data name="ui.help.reports.s1" xml:space="preserve">
+    <value>Pick Today, Last 7 days or This month, or choose the start and end dates.</value>
+  </data>
+  <data name="ui.help.reports.s2" xml:space="preserve">
+    <value>See revenue, occupancy, deposits, channels, short stays and ratings. Every chart can be shown as a table.</value>
+  </data>
+  <data name="ui.help.reports.s3" xml:space="preserve">
+    <value>Tap Export CSV to open it in Excel, or Print to print or save as PDF.</value>
+  </data>
+  <data name="ui.help.feedback.title" xml:space="preserve">
+    <value>Guest feedback</value>
+  </data>
+  <data name="ui.help.feedback.intro" xml:space="preserve">
+    <value>Guests rate their stay themselves by QR code; staff never fill it in.</value>
+  </data>
+  <data name="ui.help.feedback.s1" xml:space="preserve">
+    <value>Checked-out bookings without an answer are listed here. Tap Show QR for the guest to scan.</value>
+  </data>
+  <data name="ui.help.feedback.s2" xml:space="preserve">
+    <value>Tap Print room QR codes, cut along the dashed lines and leave one in each room for guests to scan during their stay.</value>
+  </data>
+  <data name="ui.help.feedback.s3" xml:space="preserve">
+    <value>Answers appear at the bottom of this page and in Reports.</value>
+  </data>
+  <data name="ui.help.suggest.title" xml:space="preserve">
+    <value>Tell us</value>
+  </data>
+  <data name="ui.help.suggest.intro" xml:space="preserve">
+    <value>Send an idea or report a problem to the administrators.</value>
+  </data>
+  <data name="ui.help.suggest.s1" xml:space="preserve">
+    <value>Choose Idea or Problem.</value>
+  </data>
+  <data name="ui.help.suggest.s2" xml:space="preserve">
+    <value>Write which page, what you did and what happened, then tap Send.</value>
+  </data>
+  <data name="ui.help.suggest.s3" xml:space="preserve">
+    <value>Your messages are listed beside the form with their status: new, read or done.</value>
+  </data>
+  <data name="ui.help.rooms.title" xml:space="preserve">
+    <value>Room settings</value>
+  </data>
+  <data name="ui.help.rooms.intro" xml:space="preserve">
+    <value>Add or change rooms, prices, zones and room types.</value>
+  </data>
+  <data name="ui.help.rooms.s1" xml:space="preserve">
+    <value>Tap Add room, enter the name, zone, type, nightly price and guests, and save.</value>
+  </data>
+  <data name="ui.help.rooms.s2" xml:space="preserve">
+    <value>Zones and room types are managed on the same page; a room type sets the starting price of new rooms.</value>
+  </data>
+  <data name="ui.help.rooms.s3" xml:space="preserve">
+    <value>Tap a room to edit it; delete it from the ⋯ button.</value>
+  </data>
+  <data name="ui.help.rooms.tip" xml:space="preserve">
+    <value>Deleting a room also deletes all of its bookings.</value>
+  </data>
+  <data name="ui.help.users.title" xml:space="preserve">
+    <value>Staff accounts (admin)</value>
+  </data>
+  <data name="ui.help.users.intro" xml:space="preserve">
+    <value>Create staff accounts and set what they can do.</value>
+  </data>
+  <data name="ui.help.users.s1" xml:space="preserve">
+    <value>Tap Add user and enter the name, email, role and a password of at least 10 characters.</value>
+  </data>
+  <data name="ui.help.users.s2" xml:space="preserve">
+    <value>Roles: admin can do everything; front desk everything except staff accounts; housekeeping can view, check out and attach files.</value>
+  </data>
+  <data name="ui.help.users.s3" xml:space="preserve">
+    <value>Forgotten password or someone left: tap ⋯ on the account and choose Set new password or Deactivate (accounts are never deleted).</value>
+  </data>
+  <data name="ui.help.account.title" xml:space="preserve">
+    <value>Password and signing out</value>
+  </data>
+  <data name="ui.help.account.intro" xml:space="preserve">
+    <value>For everyone.</value>
+  </data>
+  <data name="ui.help.account.s1" xml:space="preserve">
+    <value>Tap Change password at the bottom of the menu (on a phone, in the three-line menu).</value>
+  </data>
+  <data name="ui.help.account.s2" xml:space="preserve">
+    <value>On a shared device, tap Sign out when you finish; you will be asked to confirm.</value>
+  </data>
 </root>

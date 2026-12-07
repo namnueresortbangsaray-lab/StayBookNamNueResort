@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const base = process.env.BASE_URL ?? 'http://localhost:8097';
 const password = process.env.DEMO_ADMIN_PASSWORD ?? 'ChangeMe123!';
 const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
-const sections = ['today', 'room-map', 'bookings', 'guests', 'dashboard', 'rooms', 'users', 'feedback', 'suggest'];
+const sections = ['today', 'room-map', 'bookings', 'guests', 'dashboard', 'rooms', 'users', 'feedback', 'suggest', 'help'];
 // On phones the account actions live in the menu drawer.
 const openPhoneMenu = async page => {
   const menu = page.locator('.topbar [data-action="mobile-more"]');

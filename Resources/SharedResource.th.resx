@@ -2286,4 +2286,349 @@
   <data name="ui.guest_feedback.follow_tiktok" xml:space="preserve">
     <value>ติดตามบน TikTok</value>
   </data>
+  <data name="ui.nav.help" xml:space="preserve">
+    <value>คู่มือการใช้งาน</value>
+  </data>
+  <data name="ui.nav.group.help" xml:space="preserve">
+    <value>ช่วยเหลือ</value>
+  </data>
+  <data name="ui.help.button" xml:space="preserve">
+    <value>คู่มือการใช้งานของหน้านี้</value>
+  </data>
+  <data name="ui.help.command" xml:space="preserve">
+    <value>วิธีใช้ทีละขั้น พร้อมตัวอย่างปุ่ม</value>
+  </data>
+  <data name="ui.help.title" xml:space="preserve">
+    <value>คู่มือการใช้งาน Stay Book</value>
+  </data>
+  <data name="ui.help.intro" xml:space="preserve">
+    <value>เลือกเรื่องที่อยากรู้ แต่ละเรื่องบอกทีละขั้นว่ากดตรงไหน ปุ่มในกรอบเส้นประหน้าตาเหมือนปุ่มจริงบนหน้าจอ (เป็นตัวอย่าง กดในคู่มือไม่ได้) กดปุ่ม "ไปที่หน้านี้" เพื่อไปทำจริง</value>
+  </data>
+  <data name="ui.help.topics" xml:space="preserve">
+    <value>หัวข้อในคู่มือ</value>
+  </data>
+  <data name="ui.help.go" xml:space="preserve">
+    <value>ไปที่หน้านี้</value>
+  </data>
+  <data name="ui.help.press" xml:space="preserve">
+    <value>ปุ่มที่ต้องกด</value>
+  </data>
+  <data name="ui.help.looks" xml:space="preserve">
+    <value>หน้าตาบนจอ</value>
+  </data>
+  <data name="ui.help.tip" xml:space="preserve">
+    <value>เคล็ดลับ:</value>
+  </data>
+  <data name="ui.help.back_top" xml:space="preserve">
+    <value>กลับไปเลือกหัวข้อ</value>
+  </data>
+  <data name="ui.help.demo.price" xml:space="preserve">
+    <value>฿500</value>
+  </data>
+  <data name="ui.help.demo.guest" xml:space="preserve">
+    <value>สมชาย</value>
+  </data>
+  <data name="ui.help.demo.plus_hour" xml:space="preserve">
+    <value>+1 ชม.</value>
+  </data>
+  <data name="ui.help.demo.over" xml:space="preserve">
+    <value>เกินเวลา 10 นาที</value>
+  </data>
+  <data name="ui.help.start.title" xml:space="preserve">
+    <value>เริ่มใช้งานและเมนู</value>
+  </data>
+  <data name="ui.help.start.intro" xml:space="preserve">
+    <value>รู้จักเมนูและปุ่มด้านบนที่ใช้บ่อย</value>
+  </data>
+  <data name="ui.help.start.s1" xml:space="preserve">
+    <value>บนคอมพิวเตอร์ เมนูอยู่แถบซ้ายมือ (บนแท็บเล็ตจะเป็นไอคอน) กดชื่อหน้าเพื่อเปลี่ยนหน้า หน้าที่เปิดอยู่จะเป็นสีฟ้า</value>
+  </data>
+  <data name="ui.help.start.s2" xml:space="preserve">
+    <value>บนมือถือ ใช้แถบด้านล่างจอ ปุ่มกลมตรงกลางคือหน้า Booking ส่วนหน้าอื่นทั้งหมดอยู่ในปุ่มเมนู (สามขีด) มุมซ้ายบน</value>
+  </data>
+  <data name="ui.help.start.s3" xml:space="preserve">
+    <value>อยากหาลูกค้า เบอร์โทร ห้อง หรือ Booking กดปุ่มค้นหาด้านบน แล้วพิมพ์ (บนคอมพิวเตอร์กด Ctrl + K ได้)</value>
+  </data>
+  <data name="ui.help.start.s4" xml:space="preserve">
+    <value>กระดิ่งมีตัวเลขบอกจำนวนลูกค้าที่จะมาถึงภายใน 3 วัน กดเพื่อดูว่าต้องเตรียมอะไร</value>
+  </data>
+  <data name="ui.help.start.s5" xml:space="preserve">
+    <value>ปุ่มพระจันทร์สลับเป็นหน้าจอสีเข้ม (กดอีกครั้งเพื่อกลับ) ปุ่มเครื่องหมายคำถามเปิดคู่มือเรื่องของหน้าที่กำลังดูอยู่</value>
+  </data>
+  <data name="ui.help.today.title" xml:space="preserve">
+    <value>หน้างานวันนี้</value>
+  </data>
+  <data name="ui.help.today.intro" xml:space="preserve">
+    <value>หน้าแรกหลังเข้าสู่ระบบ สรุปทุกอย่างที่ต้องทำวันนี้ ไล่ดูจากบนลงล่าง</value>
+  </data>
+  <data name="ui.help.today.s1" xml:space="preserve">
+    <value>ดูตัวเลขด้านบน: เช็กอินวันนี้ เช็กเอาต์วันนี้ ห้องที่มีคนพัก และมัดจำที่ยังไม่ได้รับ</value>
+  </data>
+  <data name="ui.help.today.s2" xml:space="preserve">
+    <value>ถ้ามีกล่องสีแดง "ต้องแก้สถานะ" ให้ทำก่อน: ลูกค้าที่เลยวันออกแล้วแต่ยังไม่เช็กเอาต์ กดปุ่ม ตรวจห้อง ส่วนลูกค้าที่เลยวันเข้าแล้วแต่ยังไม่เช็กอิน ให้แก้ไขหรือลบ Booking</value>
+  </data>
+  <data name="ui.help.today.s3" xml:space="preserve">
+    <value>กล่อง "ผู้เข้าพักที่จะมาถึงวันนี้" บอกสิ่งที่ต้องเตรียม เมื่อลูกค้ามาถึงและตรวจบัตรแล้ว กดปุ่ม เช็กอิน</value>
+  </data>
+  <data name="ui.help.today.s4" xml:space="preserve">
+    <value>กล่อง "ห้องที่ต้องเช็กเอาต์วันนี้" บอกยอดคงเหลือที่ต้องเก็บ เก็บเงินแล้วกดปุ่ม ตรวจห้อง</value>
+  </data>
+  <data name="ui.help.today.s5" xml:space="preserve">
+    <value>ได้รับเงินมัดจำจากลูกค้าแล้ว กดปุ่ม รับมัดจำแล้ว แล้วกดยืนยัน</value>
+  </data>
+  <data name="ui.help.today.s6" xml:space="preserve">
+    <value>ลูกค้า Walk-in: ดูกล่อง "ห้องว่างคืนนี้" แล้วกดปุ่ม จอง ใต้ห้องที่ลูกค้าเลือก</value>
+  </data>
+  <data name="ui.help.booking.title" xml:space="preserve">
+    <value>สร้าง Booking (ค้างคืน)</value>
+  </data>
+  <data name="ui.help.booking.intro" xml:space="preserve">
+    <value>บันทึกการจองใหม่ ใช้ได้ทั้งจองล่วงหน้าและลูกค้าที่มาถึงแล้ว</value>
+  </data>
+  <data name="ui.help.booking.s1" xml:space="preserve">
+    <value>กดปุ่ม สร้าง Booking มุมขวาบน (บนมือถือเป็นปุ่ม + สีฟ้า) หรือกดห้องสีเขียวในหน้าผังห้อง</value>
+  </data>
+  <data name="ui.help.booking.s2" xml:space="preserve">
+    <value>บนสุดของฟอร์ม หัวข้อ "ประเภทการเข้าพัก" เลือก ค้างคืน (เลือกไว้ให้แล้ว)</value>
+  </data>
+  <data name="ui.help.booking.s3" xml:space="preserve">
+    <value>พิมพ์เบอร์โทรก่อน ถ้าลูกค้าเคยมาพัก ระบบจะบอกชื่อให้ แล้วพิมพ์ชื่อลูกค้า</value>
+  </data>
+  <data name="ui.help.booking.s4" xml:space="preserve">
+    <value>เลือกวันเช็กอิน วันเช็กเอาต์ ห้อง และจำนวนคน ถ้ามีเตียงเสริม สัตว์เลี้ยง หรือรู้ช่องทางการจอง ให้ใส่ด้วย</value>
+  </data>
+  <data name="ui.help.booking.s5" xml:space="preserve">
+    <value>ใส่เงินมัดจำและส่วนลด (ถ้ามี) ถ้าลูกค้ามาถึงแล้ว ติ๊ก "ตรวจบัตรประชาชนแล้ว" ถ่ายรูปบัตรได้ แล้วติ๊ก "เช็กอินทันที"</value>
+  </data>
+  <data name="ui.help.booking.s6" xml:space="preserve">
+    <value>ดูราคารวมด้านล่างให้ถูก แล้วกดปุ่ม สร้าง Booking มุมขวาล่าง</value>
+  </data>
+  <data name="ui.help.booking.tip" xml:space="preserve">
+    <value>ถ้ามีข้อความสีแดงใต้ช่อง แปลว่ายังกรอกไม่ครบหรือห้องไม่ว่างในวันนั้น แก้ตามข้อความแล้วกดบันทึกอีกครั้ง</value>
+  </data>
+  <data name="ui.help.short.title" xml:space="preserve">
+    <value>พักชั่วคราว (รายชั่วโมง)</value>
+  </data>
+  <data name="ui.help.short.intro" xml:space="preserve">
+    <value>ลูกค้าเข้าและออกในวันเดียวกัน คิดเป็นชั่วโมง</value>
+  </data>
+  <data name="ui.help.short.s1" xml:space="preserve">
+    <value>กดสร้าง Booking แล้วเลือก พักชั่วคราว หรือในหน้างานวันนี้ กดปุ่ม + พักชั่วคราว ในกล่อง "พักชั่วคราววันนี้"</value>
+  </data>
+  <data name="ui.help.short.s2" xml:space="preserve">
+    <value>เลือกห้อง แล้วใส่เวลาเข้าพัก ถ้าลูกค้ามาถึงแล้วกดปุ่ม ตอนนี้ (ไม่ต้องเลือกวันเช็กเอาต์)</value>
+  </data>
+  <data name="ui.help.short.s3" xml:space="preserve">
+    <value>ราคาเริ่มต้น {0} บาท อยู่ได้ {1} ชั่วโมง แก้ราคาได้ในช่องราคา แล้วกด สร้าง Booking</value>
+  </data>
+  <data name="ui.help.short.s4" xml:space="preserve">
+    <value>ลูกค้าขออยู่ต่อ: กดปุ่ม ต่อเวลา (ในกล่องพักชั่วคราววันนี้ หรือในเมนู ⋯) เลือก +1 / +2 / +3 ชม. ใส่ราคาที่คิดเพิ่ม (ไม่คิดใส่ 0) แล้วกด ต่อเวลา</value>
+  </data>
+  <data name="ui.help.short.s5" xml:space="preserve">
+    <value>ห้องที่พักชั่วคราวเป็นสีม่วง ถ้าเกินเวลาแล้วจะขึ้นสีแดงในหน้างานวันนี้</value>
+  </data>
+  <data name="ui.help.checkin.title" xml:space="preserve">
+    <value>เช็กอิน</value>
+  </data>
+  <data name="ui.help.checkin.intro" xml:space="preserve">
+    <value>เมื่อลูกค้าที่จองไว้มาถึง</value>
+  </data>
+  <data name="ui.help.checkin.s1" xml:space="preserve">
+    <value>หาชื่อลูกค้าในหน้างานวันนี้ (กล่องผู้เข้าพักที่จะมาถึง) หรือในหน้าตารางเข้าพัก</value>
+  </data>
+  <data name="ui.help.checkin.s2" xml:space="preserve">
+    <value>ต้องตรวจบัตรประชาชนก่อน ถ้ายังไม่ได้ติ๊กไว้ เปิดเมนู ⋯ เลือก แก้ไข Booking แล้วติ๊ก "ตรวจบัตรประชาชนแล้ว"</value>
+  </data>
+  <data name="ui.help.checkin.s3" xml:space="preserve">
+    <value>กดปุ่ม เช็กอิน แล้วกดยืนยัน</value>
+  </data>
+  <data name="ui.help.checkin.s4" xml:space="preserve">
+    <value>สถานะจะเปลี่ยนเป็น กำลังเข้าพัก และห้องในผังห้องจะเปลี่ยนสี</value>
+  </data>
+  <data name="ui.help.checkin.tip" xml:space="preserve">
+    <value>ถ้าเช็กอินไม่ได้เพราะห้องยังมีคนพัก ให้เช็กเอาต์ลูกค้าคนเดิมก่อน</value>
+  </data>
+  <data name="ui.help.checkout.title" xml:space="preserve">
+    <value>เช็กเอาต์และตรวจห้อง</value>
+  </data>
+  <data name="ui.help.checkout.intro" xml:space="preserve">
+    <value>ตรวจห้องก่อนคืนห้อง แล้วให้ลูกค้าทำแบบประเมิน</value>
+  </data>
+  <data name="ui.help.checkout.s1" xml:space="preserve">
+    <value>กดปุ่ม ตรวจห้อง (หน้างานวันนี้) หรือ เช็กเอาต์ (หน้าตารางเข้าพัก)</value>
+  </data>
+  <data name="ui.help.checkout.s2" xml:space="preserve">
+    <value>ติ๊กรายการตรวจห้องทั้ง 5 ข้อ ถ้าพบของเสียหาย ไม่ต้องติ๊ก "ไม่พบความเสียหาย" และเขียนรายละเอียดในช่องหมายเหตุ</value>
+  </data>
+  <data name="ui.help.checkout.s3" xml:space="preserve">
+    <value>กดปุ่ม ยืนยันเช็กเอาต์ ห้องจะกลับเป็นห้องว่าง</value>
+  </data>
+  <data name="ui.help.checkout.s4" xml:space="preserve">
+    <value>จะมี QR แบบประเมินขึ้นมา ให้ลูกค้าสแกนด้วยมือถือ หรือกด คัดลอกลิงก์ แล้วส่งทาง LINE</value>
+  </data>
+  <data name="ui.help.room-map.title" xml:space="preserve">
+    <value>ผังห้อง</value>
+  </data>
+  <data name="ui.help.room-map.intro" xml:space="preserve">
+    <value>ดูทุกห้องในหน้าเดียว ว่าห้องไหนว่าง ห้องไหนมีคน</value>
+  </data>
+  <data name="ui.help.room-map.s1" xml:space="preserve">
+    <value>ด้านบนบอกจำนวนห้องว่าง ห้องที่มีคนพัก และห้องทั้งหมด แต่ละโซนบอก "ว่าง x / y"</value>
+  </data>
+  <data name="ui.help.room-map.s2" xml:space="preserve">
+    <value>สีและคำบนห้องบอกสถานะ:</value>
+  </data>
+  <data name="ui.help.room-map.s3" xml:space="preserve">
+    <value>กดห้องที่ว่าง (สีเขียว) เพื่อสร้าง Booking ของห้องนั้นทันที</value>
+  </data>
+  <data name="ui.help.room-map.s4" xml:space="preserve">
+    <value>กดห้องที่มีคนพัก เพื่อดูรายละเอียด Booking และปุ่มทำงานต่อ เช่น เช็กเอาต์</value>
+  </data>
+  <data name="ui.help.bookings.title" xml:space="preserve">
+    <value>ตารางเข้าพักและเมนู ⋯</value>
+  </data>
+  <data name="ui.help.bookings.intro" xml:space="preserve">
+    <value>ดู ค้นหา และจัดการ Booking ทั้งหมด</value>
+  </data>
+  <data name="ui.help.bookings.s1" xml:space="preserve">
+    <value>พิมพ์ชื่อ เบอร์โทร ห้อง หรือหมายเหตุ ในช่องค้นหา รายการจะกรองให้ทันที</value>
+  </data>
+  <data name="ui.help.bookings.s2" xml:space="preserve">
+    <value>กดปุ่มสถานะเพื่อดูเฉพาะ รอเช็กอิน กำลังเข้าพัก หรือเช็กเอาต์แล้ว</value>
+  </data>
+  <data name="ui.help.bookings.s3" xml:space="preserve">
+    <value>สลับดูแบบ รายการ หรือ ปฏิทิน ในปฏิทินกดแถบสีของ Booking เพื่อเปิดเมนู</value>
+  </data>
+  <data name="ui.help.bookings.s4" xml:space="preserve">
+    <value>กดปุ่ม ⋯ ท้ายแถว เพื่อเปิดเมนูของ Booking นั้น: ดูรายละเอียด รับมัดจำ แก้ไข ต่อระยะเวลา ใบเสร็จ แนบไฟล์ หรือลบ</value>
+  </data>
+  <data name="ui.help.bookings.s5" xml:space="preserve">
+    <value>ลูกค้าขออยู่ต่อ (ค้างคืน): เลือก ต่อระยะเวลาเข้าพัก ในเมนู ⋯ เลือกวันเช็กเอาต์ใหม่ แล้วกดบันทึก</value>
+  </data>
+  <data name="ui.help.bookings.tip" xml:space="preserve">
+    <value>ลบ Booking แล้วกู้คืนไม่ได้ ถ้าลูกค้ายกเลิก ให้ลบเฉพาะรายการที่ยังไม่เช็กอิน</value>
+  </data>
+  <data name="ui.help.receipt.title" xml:space="preserve">
+    <value>ออกใบเสร็จรับเงิน</value>
+  </data>
+  <data name="ui.help.receipt.intro" xml:space="preserve">
+    <value>ใบเสร็จสำหรับลูกค้าบริษัท พิมพ์ครึ่งแผ่น A4</value>
+  </data>
+  <data name="ui.help.receipt.s1" xml:space="preserve">
+    <value>เปิดเมนู ⋯ ของ Booking แล้วเลือก ออกใบเสร็จรับเงิน หน้าใบเสร็จจะเปิดในแท็บใหม่</value>
+  </data>
+  <data name="ui.help.receipt.s2" xml:space="preserve">
+    <value>ค่าห้อง วันที่ และยอดเงินเติมให้แล้ว พิมพ์ชื่อบริษัทในช่อง "ได้รับเงินจาก" ที่อยู่ และเลขประจำตัวผู้เสียภาษี</value>
+  </data>
+  <data name="ui.help.receipt.s3" xml:space="preserve">
+    <value>ดูตัวอย่างให้ถูก แล้วกดปุ่ม พิมพ์ใบเสร็จ เลือกกระดาษ A4 ขนาด 100%</value>
+  </data>
+  <data name="ui.help.receipt.tip" xml:space="preserve">
+    <value>ระบบไม่เก็บใบเสร็จไว้ จดเลขที่ใบเสร็จไว้เองทุกครั้ง</value>
+  </data>
+  <data name="ui.help.guests.title" xml:space="preserve">
+    <value>ข้อมูลลูกค้า</value>
+  </data>
+  <data name="ui.help.guests.intro" xml:space="preserve">
+    <value>ประวัติการพัก ยอดใช้จ่าย และสิ่งที่ลูกค้าชอบ</value>
+  </data>
+  <data name="ui.help.guests.s1" xml:space="preserve">
+    <value>พิมพ์ชื่อหรือเบอร์โทรในช่องค้นหา ติ๊ก "เฉพาะลูกค้าประจำ" ถ้าต้องการดูเฉพาะลูกค้าประจำ</value>
+  </data>
+  <data name="ui.help.guests.s2" xml:space="preserve">
+    <value>กดชื่อลูกค้าเพื่อเปิดประวัติ มีแท็บ ภาพรวม การเข้าพัก บันทึก และไฟล์</value>
+  </data>
+  <data name="ui.help.guests.s3" xml:space="preserve">
+    <value>กด แก้ไข เพื่อเปลี่ยนชื่อ เบอร์โทร ลูกค้าประจำ โน้ต หรือสิ่งที่ลูกค้าชอบ แล้วกด บันทึกการเปลี่ยนแปลง</value>
+  </data>
+  <data name="ui.help.reports.title" xml:space="preserve">
+    <value>รายงาน</value>
+  </data>
+  <data name="ui.help.reports.intro" xml:space="preserve">
+    <value>รายได้ อัตราเข้าพัก และคะแนนจากลูกค้า ตามช่วงวันที่เลือก</value>
+  </data>
+  <data name="ui.help.reports.s1" xml:space="preserve">
+    <value>เลือกช่วง วันนี้ 7 วันล่าสุด หรือเดือนนี้ หรือเลือกวันเริ่มและวันสิ้นสุดเอง</value>
+  </data>
+  <data name="ui.help.reports.s2" xml:space="preserve">
+    <value>ดูรายได้ อัตราเข้าพัก มัดจำ ช่องทางการจอง พักชั่วคราว และคะแนนลูกค้า กราฟทุกอันกด "ดูเป็นตาราง" ได้</value>
+  </data>
+  <data name="ui.help.reports.s3" xml:space="preserve">
+    <value>กด ส่งออก CSV เพื่อเปิดใน Excel หรือกด พิมพ์ เพื่อพิมพ์หรือบันทึกเป็น PDF</value>
+  </data>
+  <data name="ui.help.feedback.title" xml:space="preserve">
+    <value>แบบประเมินลูกค้า</value>
+  </data>
+  <data name="ui.help.feedback.intro" xml:space="preserve">
+    <value>ลูกค้าให้คะแนนเองผ่าน QR พนักงานไม่ต้องกรอกแทน</value>
+  </data>
+  <data name="ui.help.feedback.s1" xml:space="preserve">
+    <value>Booking ที่เช็กเอาต์แล้วและลูกค้ายังไม่ประเมินอยู่ในหน้านี้ กดปุ่ม แสดง QR ให้ลูกค้าสแกน</value>
+  </data>
+  <data name="ui.help.feedback.s2" xml:space="preserve">
+    <value>กดปุ่ม พิมพ์ QR ประจำห้อง ตัดตามเส้นประ แล้วแปะไว้ในห้อง ลูกค้าสแกนได้ระหว่างพัก</value>
+  </data>
+  <data name="ui.help.feedback.s3" xml:space="preserve">
+    <value>คำตอบของลูกค้าแสดงด้านล่างของหน้านี้ และในหน้ารายงาน</value>
+  </data>
+  <data name="ui.help.suggest.title" xml:space="preserve">
+    <value>บอกเราหน่อย</value>
+  </data>
+  <data name="ui.help.suggest.intro" xml:space="preserve">
+    <value>ส่งไอเดียหรือแจ้งปัญหาถึงผู้ดูแลระบบ</value>
+  </data>
+  <data name="ui.help.suggest.s1" xml:space="preserve">
+    <value>เลือก ไอเดีย หรือ เจอปัญหา</value>
+  </data>
+  <data name="ui.help.suggest.s2" xml:space="preserve">
+    <value>พิมพ์ว่าอยู่หน้าไหน ทำอะไรไป และเกิดอะไรขึ้น แล้วกดปุ่ม ส่งข้อความ</value>
+  </data>
+  <data name="ui.help.suggest.s3" xml:space="preserve">
+    <value>ข้อความที่ส่งแล้วอยู่ด้านข้าง พร้อมสถานะ ใหม่ ดูแล้ว หรือจัดการแล้ว</value>
+  </data>
+  <data name="ui.help.rooms.title" xml:space="preserve">
+    <value>ตั้งค่าห้องพัก</value>
+  </data>
+  <data name="ui.help.rooms.intro" xml:space="preserve">
+    <value>เพิ่มหรือแก้ไขห้อง ราคา โซน และประเภทห้อง</value>
+  </data>
+  <data name="ui.help.rooms.s1" xml:space="preserve">
+    <value>กดปุ่ม เพิ่มห้องพัก ใส่ชื่อห้อง โซน ประเภท ราคาต่อคืน และจำนวนคน แล้วกดบันทึก</value>
+  </data>
+  <data name="ui.help.rooms.s2" xml:space="preserve">
+    <value>เพิ่มหรือเปลี่ยนชื่อโซนและประเภทห้องได้ในหน้าเดียวกัน ประเภทห้องตั้งราคาเริ่มต้นให้ห้องใหม่ได้</value>
+  </data>
+  <data name="ui.help.rooms.s3" xml:space="preserve">
+    <value>กดชื่อห้องเพื่อแก้ไข ลบห้องได้จากปุ่ม ⋯</value>
+  </data>
+  <data name="ui.help.rooms.tip" xml:space="preserve">
+    <value>ลบห้องแล้ว Booking ทั้งหมดของห้องนั้นจะถูกลบไปด้วย</value>
+  </data>
+  <data name="ui.help.users.title" xml:space="preserve">
+    <value>ผู้ใช้งาน (ผู้ดูแลระบบ)</value>
+  </data>
+  <data name="ui.help.users.intro" xml:space="preserve">
+    <value>สร้างบัญชีให้พนักงานและกำหนดสิทธิ์</value>
+  </data>
+  <data name="ui.help.users.s1" xml:space="preserve">
+    <value>กดปุ่ม เพิ่มผู้ใช้ ใส่ชื่อ อีเมล สิทธิ์ และรหัสผ่านอย่างน้อย 10 ตัวอักษร</value>
+  </data>
+  <data name="ui.help.users.s2" xml:space="preserve">
+    <value>สิทธิ์: ผู้ดูแลระบบ ทำได้ทุกอย่าง / ฟรอนต์ ทำได้ทุกอย่างยกเว้นจัดการผู้ใช้ / แม่บ้าน ดูข้อมูล เช็กเอาต์ และแนบไฟล์</value>
+  </data>
+  <data name="ui.help.users.s3" xml:space="preserve">
+    <value>พนักงานลืมรหัสผ่าน หรือลาออก กดปุ่ม ⋯ ของบัญชีนั้น แล้วเลือก ตั้งรหัสผ่านใหม่ หรือ ปิดใช้งานบัญชี (บัญชีไม่ถูกลบ)</value>
+  </data>
+  <data name="ui.help.account.title" xml:space="preserve">
+    <value>รหัสผ่านและออกจากระบบ</value>
+  </data>
+  <data name="ui.help.account.intro" xml:space="preserve">
+    <value>สำหรับทุกคน</value>
+  </data>
+  <data name="ui.help.account.s1" xml:space="preserve">
+    <value>กด เปลี่ยนรหัสผ่าน ที่ด้านล่างของแถบเมนู (บนมือถืออยู่ในปุ่มเมนูสามขีด)</value>
+  </data>
+  <data name="ui.help.account.s2" xml:space="preserve">
+    <value>ใช้เครื่องร่วมกับคนอื่น กด ออกจากระบบ ทุกครั้งที่เลิกใช้ ระบบจะถามยืนยันก่อน</value>
+  </data>
 </root>

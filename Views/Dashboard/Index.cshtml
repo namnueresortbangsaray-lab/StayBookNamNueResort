@@ -60,6 +60,7 @@
         </button>
         <button type="button" class="btn btn-ghost btn-icon sm:hidden" data-action="command" aria-label="@T["ui.search"]"><icon name="search" /></button>
         <button type="button" class="btn btn-ghost btn-icon alert-bell" data-action="arrival-alerts" aria-haspopup="dialog" title="@T["ui.alerts.title"]"><icon name="bell" /><span class="sr-only">@T["ui.alerts.title"] </span><span id="alert-count" class="alert-count" hidden></span><span id="alert-count-unit" class="sr-only" hidden> @T["ui.alerts.count_unit"]</span></button>
+        <button type="button" class="btn btn-ghost btn-icon" data-action="open-help" aria-label="@T["ui.help.button"]" title="@T["ui.help.button"]"><icon name="help" /></button>
         <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-theme-toggle aria-pressed="false" aria-label="@T["ui.theme.dark_mode"]" title="@T["ui.theme.toggle"]"><icon name="moon" class="theme-icon-light" /><icon name="sun" class="theme-icon-dark" /></button>
         <button type="button" class="btn btn-ghost btn-icon hidden sm:inline-flex" data-action="toggle-density" aria-pressed="false" aria-label="@T["ui.density.compact"]" title="@T["ui.density.compact"]"><icon name="density" /></button>
         <button type="button" class="btn btn-primary" data-action="new-booking" data-booking-control>
@@ -201,6 +202,10 @@
             </div>
           </section>
         }
+      </section>
+
+      <section id="page-help" data-page-panel hidden aria-labelledby="page-title">
+        <partial name="_Manual" />
       </section>
 
       <section id="page-rooms" data-page-panel hidden aria-labelledby="page-title">
