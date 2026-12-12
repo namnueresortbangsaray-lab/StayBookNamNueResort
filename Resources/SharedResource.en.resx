@@ -2491,16 +2491,16 @@
     <value>See, search and manage every booking.</value>
   </data>
   <data name="ui.help.bookings.s1" xml:space="preserve">
-    <value>Type a name, phone, room or note in the search box; the list filters as you type.</value>
+    <value>Type a name, phone, room or note in the search box; the calendar and the list filter as you type.</value>
   </data>
   <data name="ui.help.bookings.s2" xml:space="preserve">
     <value>Tap a status to show only waiting, in-house or checked-out bookings.</value>
   </data>
   <data name="ui.help.bookings.s3" xml:space="preserve">
-    <value>Switch between List and Calendar. In the calendar, tap a booking bar to open its menu.</value>
+    <value>The page opens on the Calendar (rooms down, days across). Tap a booking bar to open its menu, or a date at the top to list that day below. Tap List to see a table instead.</value>
   </data>
   <data name="ui.help.bookings.s4" xml:space="preserve">
-    <value>Tap ⋯ at the end of a row for that booking's menu: details, deposit received, edit, extend, receipt, attach a file or delete.</value>
+    <value>In the List view, tap ⋯ at the end of a row (in the calendar, tap the bar) for that booking's menu: details, deposit received, edit, extend, receipt, attach a file or delete.</value>
   </data>
   <data name="ui.help.bookings.s5" xml:space="preserve">
     <value>Overnight guest staying longer: choose Extend stay in the ⋯ menu, pick the new check-out date and save.</value>

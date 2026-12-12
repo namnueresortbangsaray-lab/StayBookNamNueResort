@@ -27,9 +27,9 @@ const closeDialogs = page => page.evaluate(() => document.querySelectorAll('dial
 const screens = [
   ['01-today', p => go(p, 'today')],
   ['02-room-map', p => go(p, 'room-map')],
-  ['03-bookings-list', p => go(p, 'bookings')],
+  ['03-bookings-list', async p => { await go(p, 'bookings'); await p.locator('[data-view="list"]').click(); }],
   ['04-bookings-calendar', async p => { await go(p, 'bookings'); await p.locator('[data-view="calendar"]').click(); await p.locator('[data-calendar-today]').click(); await p.waitForTimeout(200); }],
-  ['05-reports', async p => { await go(p, 'bookings'); await p.locator('[data-view="list"]').click(); await go(p, 'dashboard'); }],
+  ['05-reports', async p => { await go(p, 'bookings'); await p.locator('[data-view="calendar"]').click(); await go(p, 'dashboard'); }],
   ['06-rooms', p => go(p, 'rooms')],
   ['06b-room-zones', async p => { await go(p, 'rooms'); await p.locator('#rooms-tab-zones').click(); }],
   ['06c-room-types', async p => { await go(p, 'rooms'); await p.locator('#rooms-tab-types').click(); }],

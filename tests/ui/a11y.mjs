@@ -70,8 +70,8 @@ const dialogs = [
   ['booking-id-photo', 'today', '[data-action="new-booking"]:visible', '#booking-dialog', null, pickIdPhoto],
   ['guest-profile', 'guests', '[data-action="guest-details"]:visible', '#guest-dialog'],
   ['room-form', 'rooms', '[data-action="new-room"]:visible', '#room-dialog', '#rooms-tab-rooms'],
-  ['checkout', 'bookings', '#booking-list [data-action="checkout"]:visible', '#action-dialog'],
-  ['confirm', 'bookings', '#booking-list [data-action="check-in"]:visible', '#confirm-dialog'],
+  ['checkout', 'bookings', '#booking-list [data-action="checkout"]:visible', '#action-dialog', '[data-view="list"]'],
+  ['confirm', 'bookings', '#booking-list [data-action="check-in"]:visible', '#confirm-dialog', '[data-view="list"]'],
   ['zone-form', 'rooms', '[data-action="new-zone"]:visible', '#zone-dialog', '#rooms-tab-zones'],
   ['type-form', 'rooms', '[data-action="new-type"]:visible', '#type-dialog', '#rooms-tab-types'],
   ['user-form', 'users', '[data-action="new-user"]:visible', '#user-dialog'],
@@ -160,10 +160,11 @@ for (const theme of ['light', 'dark']) {
       await axe(page, label(hash));
     }
     await go(page, 'bookings');
-    await page.locator('[data-view="calendar"]').click();
     await page.locator('[data-calendar-today]').click();
     await axe(page, label('calendar'));
     await page.locator('[data-view="list"]').click();
+    await axe(page, label('bookings-list'));
+    await page.locator('[data-view="calendar"]').click();
     for (const tab of ['zones', 'types']) {
       await go(page, 'rooms');
       await page.locator(`#rooms-tab-${tab}`).click();
@@ -200,9 +201,9 @@ for (const width of [390, 507, 640, 678, 768, 1024, 1180, 1440]) {
     await sweep(page, `${width}/${hash}`, touch);
   }
   await go(page, 'bookings');
-  await page.locator('[data-view="calendar"]').click();
-  await sweep(page, `${width}/calendar`, touch);
   await page.locator('[data-view="list"]').click();
+  await sweep(page, `${width}/bookings-list`, touch);
+  await page.locator('[data-view="calendar"]').click();
   for (const tab of ['zones', 'types']) {
     await go(page, 'rooms');
     await page.locator(`#rooms-tab-${tab}`).click();

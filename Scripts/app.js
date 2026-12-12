@@ -39,7 +39,7 @@ if ($('#app')) {
     me: $('#app').dataset.userId,
     data: null,
     page: 'today',
-    bookingView: 'list',
+    bookingView: 'calendar',
     calendar: new Date(),
     selectedDay: null,
     roomState: '',
@@ -794,6 +794,20 @@ if ($('#app')) {
     renderCalendar();
   }
 
+  // Opens the bookings page filtered to one booking, with the calendar on its month and arrival day (listed below it).
+  function showStay(id) {
+    const stay = state.data.stays.find(s => s.id === id);
+    $('#stay-search').value = stay?.guest_name || '';
+    if (stay) {
+      const [year, month] = stay.check_in_date.split('-').map(Number);
+      state.calendar = new Date(year, month - 1, 1);
+      state.selectedDay = stay.check_in_date;
+      state.calendarShown = null;
+    }
+    renderBookings();
+    navigate('bookings');
+  }
+
   const clearSearchButton = list => button({ label: t('ui.search.clear'), iconName: 'close', attributes: { 'data-action': 'clear-search', 'data-list': list } });
 
   // Room chart: one row per room, one column per night of the month, one bar per booking (guest name + status icon).
@@ -1304,6 +1318,8 @@ if ($('#app')) {
     if (page === 'users' && !isAdmin) page = 'today';
     state.page = page;
     $$('[data-page-panel]').forEach(x => { x.hidden = x.id !== `page-${page}`; });
+    // The calendar (the default view) can only scroll to the selected day once its page is visible.
+    if (page === 'bookings' && state.bookingView === 'calendar') scrollCalendar();
     $$('.nav-item[data-page], .tab-item[data-page]').forEach(x => {
       const current = x.dataset.page === page;
       x.classList.toggle('active', current);
@@ -1913,9 +1929,7 @@ if ($('#app')) {
     }
     if (b.dataset.commandStay) {
       $('#command-dialog').close();
-      navigate('bookings');
-      $('#stay-search').value = state.data.stays.find(s => s.id === b.dataset.commandStay)?.guest_name || '';
-      renderBookings();
+      showStay(b.dataset.commandStay);
     }
     if (b.dataset.sort) {
       const table = tableOf(b.dataset.table);
@@ -2059,9 +2073,7 @@ if ($('#app')) {
     if (a === 'enable-alert-popups') await turnOnAlertPopups();
     if (a === 'stay-details') {
       b.closest('dialog')?.close();
-      navigate('bookings');
-      $('#stay-search').value = state.data.stays.find(s => s.id === id)?.guest_name || '';
-      renderBookings();
+      showStay(id);
     }
     if (['checkout', 'extend', 'extend-time', 'upload'].includes(a)) openAction(a, id);
     if (a === 'start-now') {
